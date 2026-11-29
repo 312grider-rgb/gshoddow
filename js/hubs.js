@@ -11,7 +11,7 @@
       student: {
         title: 'Learn', intro: 'Everything for your studies, in one place.',
         sections: [
-          { title: 'My classes', links: [
+          { title: 'My classes', feature: true, links: [
             L('chat', 'Classrooms', 'Your classes, lessons and work', 'skillstream-classrooms.html'),
             L('ai', 'AI teacher', 'Your personal tutor, step by step', 'skillstream-ai-hub.html'),
             L('teach', 'AI classroom', 'Learn a topic at your own pace', 'skillstream-ai-hub.html#classroom')
@@ -156,11 +156,14 @@
       '.hub-card{min-width:0;display:flex;flex-direction:column;gap:6px;background:#fff;border:1px solid #E9E2D2;border-radius:14px;padding:14px 12px;color:#141F38;text-decoration:none;box-shadow:0 2px 10px rgba(20,31,56,.06);min-height:92px}' +
       '.hub-card:active{background:#FBF4E2;border-color:#C9A24E}' +
       '.hub-card .hub-ic{color:#8A6A1F;display:flex;line-height:0}' +
+      '.hub-t{display:flex;flex-direction:column;gap:6px;min-width:0}.hub-tiles .hub-t{gap:4px}' +
       '.hub-card b{font-size:14.5px;line-height:1.25;overflow-wrap:break-word}' +
       '.hub-card span.hub-d{font-size:12.5px;line-height:1.4;color:#6B6558;overflow-wrap:break-word}' +
       '.hub-card:focus-visible{outline:3px solid #C9A24E;outline-offset:2px}' +
       '.hub-more{margin-top:20px}.hub-more summary{cursor:pointer;list-style:none;text-align:center;padding:14px;border-radius:14px;border:1.5px dashed #C9A24E;color:#8A6A1F;font-weight:700;font-size:15px}.hub-more summary::-webkit-details-marker{display:none}.hub-more[open] summary{margin-bottom:12px}' +
       '.hub-grid.hub-tiles{display:flex;overflow-x:auto;gap:8px;padding:2px 2px 8px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}.hub-tiles .hub-card{flex:0 0 112px;align-items:center;text-align:center;padding:10px 4px;gap:4px;scroll-snap-align:start}.hub-tiles .hub-card b{font-size:12px;overflow-wrap:break-word;word-break:normal;hyphens:none}.hub-tiles .hub-ic{transform:scale(.7);margin:-8px 0}.hub-tiles .hub-d{display:none}' +
+      '.hub-feat .hub-card:first-child{grid-column:1/-1;flex-direction:row;align-items:center;gap:12px;background:linear-gradient(135deg,#FFF3D6,#F7DFA8);border-color:#E3C374;min-height:84px;padding:14px}.hub-feat .hub-card:first-child .hub-t{gap:3px}' +
+      '.hub-grid:not(.hub-tiles) .hub-card{background:linear-gradient(180deg,#fff,#FCF7EC)}' +
       '@media (min-width:700px){.hub-grid:not(.hub-tiles){grid-template-columns:repeat(3,minmax(0,1fr))}}';
     document.head.appendChild(st);
   }
@@ -192,13 +195,13 @@
       } else {
         var h = document.createElement('div'); h.className = 'hub-h'; h.textContent = sec.title; root.appendChild(h);
       }
-      var grid = document.createElement('div'); grid.className = 'hub-grid' + (sec.tiles ? ' hub-tiles' : '');
+      var grid = document.createElement('div'); grid.className = 'hub-grid' + (sec.tiles ? ' hub-tiles' : '') + (sec.feature ? ' hub-feat' : '');
       links.forEach(function (l) {
         var a = document.createElement('a'); a.className = 'hub-card'; a.href = l.href;
         var ic = document.createElement('span'); ic.className = 'hub-ic'; ic.setAttribute('data-c', C3D[l.icon] || 'sap'); ic.setAttribute('aria-hidden', 'true'); ic.innerHTML = icons[l.icon] || '';   // our own fixed icon markup, never user data
         var b = document.createElement('b'); b.textContent = l.label;
         var d = document.createElement('span'); d.className = 'hub-d'; d.textContent = l.desc;
-        a.appendChild(ic); a.appendChild(b); a.appendChild(d); grid.appendChild(a);
+        var t = document.createElement('span'); t.className = 'hub-t'; t.appendChild(b); t.appendChild(d); a.appendChild(ic); a.appendChild(t); grid.appendChild(a);
       });
       host.appendChild(grid);
     });
