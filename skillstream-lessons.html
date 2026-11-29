@@ -10,6 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.5/dist/umd/supabase.js"></script>
 <script src="js/lne-board.js"></script>
+<script src="js/lne-helpers.js"></script>
 <style>
   :root{ --ink:#141F38; --ink-2:#1F2E52; --gold:#C9A24E; --cream:#FBF7EF; --line:#E9E2D2; --danger:#A33A2B; --muted:#6B6558; --sage:#6B8F71; }
   *{box-sizing:border-box;}
@@ -306,6 +307,60 @@ function renderText(){
     if(!s.say && !texts.length) kids.push(el('p', { class:'hint', text:T('Voice and drawing only.'), style:'margin:8px 0 0' }));
     box.appendChild(el('div', { class:'q' }, kids));
   });
+  fcSetup(box);
+}
+
+/* ---- flashcards from this lesson (only when the button is pressed) ---- */
+function fcSetup(box){
+  const wrap = el('div', { class:'q' });
+  const btn = el('button', { class:'act main', type:'button', text:'＋ ' + T('Make flashcards from this lesson') });
+  const out = el('div', { style:'margin-top:8px' });
+  wrap.appendChild(btn); wrap.appendChild(out); box.appendChild(wrap);
+  const note = txt => { out.textContent = ''; out.appendChild(el('p', { class:'hint', text:txt, style:'margin:6px 0' })); };
+  btn.onclick = async () => {
+    const parts = [];
+    scenesData.forEach((s, i) => {
+      const line = [ s.title || '', s.say || '' ];
+      s.items.forEach(it => { if((it.t === 'text' || it.t === 'box') && it.s) line.push(it.s); });
+      const t = line.filter(Boolean).join('. '); if(t) parts.push((i + 1) + ') ' + t);
+    });
+    const lessonText = parts.join('\n').slice(0, 6000);
+    if(lessonText.length < 40){ note(T('This lesson has too little text to make flashcards.')); return; }
+    const LN = { en:'English', ar:'Arabic', fr:'French', es:'Spanish', zh:'Simplified Chinese' };
+    const lang = LN[(window.LNE_I18N && LNE_I18N.lang) || 'en'] || 'English';
+    btn.disabled = true; note(T('Thinking…'));
+    try {
+      const prompt = 'Make 4 to 8 revision flashcards from this lesson. Use ONLY facts that are in the lesson text; do not add outside facts. Each card is a question and a short answer, each question under 120 characters and each answer under 250 characters. Write them in ' + lang + '. Reply with ONLY a JSON array like [{"q":"...","a":"..."}].\n\nLesson: ' + (lesson.title || '') + '\n' + lessonText;
+      const r = await fetch('/api/ask-ai', { method:'POST', headers:await aiHeaders(sb), body:JSON.stringify({ prompt:prompt, maxTokens:900, feature:'lesson-cards' }) });
+      let d; try { d = await r.json(); } catch(e) { throw new Error(T('The AI could not be reached. Please try again.')); }
+      if(d.error) throw new Error(d.error);
+      const t = String(d.text || ''); const a = t.indexOf('['), b = t.lastIndexOf(']');
+      let arr = JSON.parse(t.slice(a, b + 1));
+      arr = arr.map(x => ({ q:String(x && x.q || '').trim().slice(0, 300), a:String(x && x.a || '').trim().slice(0, 600) })).filter(x => x.q && x.a).slice(0, 8);
+      if(!arr.length) throw new Error('empty');
+      out.textContent = '';
+      out.appendChild(el('p', { class:'hint', text:T('Flashcards from this lesson. Untick any you do not want.'), style:'margin:6px 0' }));
+      const boxes = [];
+      arr.forEach(x => {
+        const cb = el('input', { type:'checkbox', style:'margin-inline-end:8px' }); cb.checked = true; boxes.push(cb);
+        out.appendChild(el('label', { style:'display:block; padding:6px 0; border-top:1px solid #E9E2D2' }, [ cb, el('b', { text:x.q, 'data-no-i18n':'' }), el('br'), el('span', { text:x.a, 'data-no-i18n':'' }) ]));
+      });
+      const save = el('button', { class:'act main', type:'button', text:T('Save selected cards') });
+      out.appendChild(save);
+      out.appendChild(el('p', { class:'hint', text:T('Written by AI. Check it before you rely on it.'), style:'margin:6px 0' }));
+      save.onclick = async () => {
+        const rows = arr.filter((x, i) => boxes[i].checked).map(x => ({ front:x.q, back:x.a }));
+        if(!rows.length) return; save.disabled = true;
+        const ins = await sb.from('lne_cards').insert(rows);
+        if(ins.error){ save.disabled = false; note(T('Could not save the cards. Please try again.')); return; }
+        out.textContent = '';
+        out.appendChild(el('p', { style:'margin:6px 0' }, [ document.createTextNode(rows.length + ' ' + T('cards saved') + '. '), el('a', { href:'skillstream-revise.html', text:T('Revise now ›') }) ]));
+      };
+    } catch(e) {
+      note(e && e.message && e.message !== 'empty' && !(e instanceof SyntaxError) ? e.message : T('The AI could not make flashcards. Please try again.'));
+    }
+    btn.disabled = false;
+  };
 }
 
 /* ---- questions ---- */
