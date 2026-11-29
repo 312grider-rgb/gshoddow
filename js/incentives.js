@@ -77,7 +77,8 @@ window.Incentives = (function () {
       { data: goal },
       { data: earned },
       { data: challenges },
-      { data: challengeProgress }
+      { data: challengeProgress },
+      { count: dueCards }
     ] = await Promise.all([
       sb.from('lesson_progress').select('lesson_id, completed, lessons(course_id, courses(title))').eq('user_id', userId),
       sb.from('certificates').select('id').eq('user_id', userId),
@@ -88,7 +89,8 @@ window.Incentives = (function () {
       sb.from('user_achievements').select('earned_at, achievements(code, title, description, icon, category)')
         .eq('user_id', userId).order('earned_at', { ascending: false }),
       sb.from('challenges').select('id, title').order('created_at').limit(20),
-      sb.from('challenge_progress').select('challenge_id, status').eq('user_id', userId)
+      sb.from('challenge_progress').select('challenge_id, status').eq('user_id', userId),
+      sb.from('lne_cards').select('id', { count: 'exact', head: true }).lte('due', todayKey(new Date()))
     ]);
 
     const rows = progressRows || [];
@@ -115,6 +117,7 @@ window.Incentives = (function () {
       certsCount,
       streak,
       goal: goal || null,
+      dueCards: dueCards || 0,
       achievements: earned || [],
       level: levelInfo(lessonsDone)
     };
@@ -129,6 +132,13 @@ window.Incentives = (function () {
   function computeNextAction(stats, courseMap, openChallenge) {
     const courses = Object.values(courseMap);
 
+    if (stats.dueCards > 0) {
+      return {
+        text: 'Your flashcards are due today.',
+        ctaLabel: 'Revise Now', ctaHref: 'skillstream-revise.html'
+      };
+    }
+
     const nearlyDone = courses.find(c => c.total - c.done > 0 && c.total - c.done <= 2);
     if (nearlyDone) {
       const left = nearlyDone.total - nearlyDone.done;
@@ -139,7 +149,7 @@ window.Incentives = (function () {
     }
     if (stats.goal) {
       return {
-        text: `Keep working toward your goal: ${stats.goal.subject}.`,
+        text: stats.goal.subject ? `Keep working toward your goal: ${stats.goal.subject}.` : 'Keep working toward your learning goal.',
         ctaLabel: 'What should I do next?', ctaHref: 'skillstream-dashboard.html?rec=1'
       };
     }
