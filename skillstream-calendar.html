@@ -54,6 +54,11 @@ h1{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;margin-bottom:4p
 .dot{width:6px;height:6px;border-radius:50%}
 .dot.assignment{background:var(--yellow)}
 .dot.announcement{background:var(--blue)}
+.dot.goal{background:#5E8A3A}
+.dot.plan{background:#B0603A}
+.event-icon.goal{background:rgba(94,138,58,.14)}
+.event-icon.plan{background:rgba(176,96,58,.14)}
+a.event-card{text-decoration:none;color:inherit}
 .group-label{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:22px 0 10px}
 .event-card{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:8px}
 .event-icon{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
@@ -61,7 +66,7 @@ h1{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;margin-bottom:4p
 .event-icon.announcement{background:rgba(75,158,255,.12)}
 .event-title{font-size:13px;font-weight:700}
 .event-meta{font-size:11px;color:var(--muted);margin-top:2px}
-.legend{display:flex;gap:16px;font-size:11px;color:var(--muted);margin-bottom:18px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:11px;color:var(--muted);margin-bottom:18px}
 .legend span{display:inline-flex;align-items:center;gap:5px}
 .empty{color:var(--muted);font-size:13px;text-align:center;padding:24px;background:var(--surface);border:1px dashed var(--border);border-radius:var(--radius)}
 @media(max-width:480px){.day{min-height:44px;font-size:10px;padding:3px;overflow:hidden;min-width:0}.dow{font-size:9px;overflow:hidden}}
@@ -88,10 +93,12 @@ h1{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;margin-bottom:4p
 </div>
 <div class="page">
   <h1>Calendar</h1>
-  <div class="sub">Assignment due dates and announcements across all your classes.</div>
+  <div class="sub">Assignment due dates and announcements across all your classes, plus your own goal and plan dates.</div>
   <div class="legend">
     <span><span class="dot assignment"></span> Assignment due</span>
     <span><span class="dot announcement"></span> Announcement</span>
+    <span><span class="dot goal"></span> My goal</span>
+    <span><span class="dot plan"></span> My idea or plan</span>
   </div>
 
   <div class="month-nav">
@@ -126,6 +133,15 @@ async function renderCalendar() {
   let events = [];
   try { events = await SSClass.upcomingEvents(); }
   catch (err) { console.warn('calendar:', err && err.message); document.getElementById('agendaList').innerHTML = '<div class="empty">Could not load your events right now.</div>'; }
+  // Your own dates: learning goal deadline and ideas/plans with a due date (private to you).
+  try {
+    const sbx = SSAuth.client, uid = (await sbx.auth.getSession()).data.session.user.id;
+    const g = await sbx.from('learning_goals').select('subject,deadline').eq('user_id', uid).eq('status', 'active').not('deadline', 'is', null).limit(5);
+    (g.data || []).forEach(x => { if (x.deadline) events.push({ type:'goal', date:x.deadline, title:x.subject || 'My learning goal', className:'My learning goal', href:'skillstream-profile.html' }); });
+    const n = await sbx.from('lne_notes').select('id,title,due,kind').not('due', 'is', null).order('due', { ascending:true }).limit(100);
+    (n.data || []).forEach(x => { if (x.due) events.push({ type:'plan', date:String(x.due).slice(0, 10), title:x.title || 'Untitled', className:'My ideas & plans', href:'skillstream-ideas.html#n=' + x.id }); });
+    events.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+  } catch (err) { console.warn('calendar (own dates):', err && err.message); }
   const byDate = {};
   events.forEach(e => { (byDate[e.date] = byDate[e.date] || []).push(e); });
 
@@ -152,14 +168,15 @@ async function renderCalendar() {
   // Agenda: upcoming events from today forward
   const upcoming = events.filter(e => e.date >= todayStr).slice(0, 15);
   const agenda = document.getElementById('agendaList');
+  const ICON = { assignment:'📝', announcement:'📢', goal:'🎯', plan:'💡' };
   agenda.innerHTML = upcoming.length ? upcoming.map(e => `
-    <div class="event-card">
-      <div class="event-icon ${e.type}">${e.type === 'assignment' ? '📝' : '📢'}</div>
+    <${e.href ? 'a href="' + esc(e.href) + '"' : 'div'} class="event-card">
+      <div class="event-icon ${e.type}">${ICON[e.type] || '📢'}</div>
       <div>
         <div class="event-title">${esc(e.title)}</div>
         <div class="event-meta">${esc(e.className)} · ${parseYmd(e.date).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</div>
       </div>
-    </div>`).join('') : '<div class="empty">Nothing scheduled — you\'re all caught up.</div>';
+    </${e.href ? 'a' : 'div'}>`).join('') : '<div class="empty">Nothing scheduled — you\'re all caught up.</div>';
 }
 
 function changeMonth(delta) {
