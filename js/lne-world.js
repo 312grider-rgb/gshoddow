@@ -49,7 +49,7 @@
         var nx = RK[ri + 1], pc = nx ? Math.min(100, Math.round((xp - RK[ri][1]) / (nx[1] - RK[ri][1]) * 100)) : 100;
         /* the AI guide: one short, kind tip that follows how the day is going */
         var g = d.createElement('a'); g.className = 'lne-guide'; g.href = 'skillstream-ai-hub.html';
-        if (!save) { var gi = new Image(); gi.alt = ''; gi.width = 44; gi.height = 44; gi.src = 'css/logo-mark.png?v=2'; g.appendChild(gi); }
+        if (!save) { var gi = new Image(); gi.alt = ''; gi.width = 44; gi.height = 44; gi.src = 'css/logo-mark2.png'; g.appendChild(gi); }
         var gt = d.createElement('div'); gt.className = 'lg-tx';
         var gb = d.createElement('b'); gb.textContent = 'Your AI guide'; gt.appendChild(gb);
         var gs = d.createElement('span'); gs.textContent = done ? 'Mission complete. Great work, see you tomorrow.' : (streak > 0 ? 'Your streak is alive. Today\'s mission keeps it going.' : 'Three puzzles are waiting. A few minutes keeps your learning sharp.'); gt.appendChild(gs);
