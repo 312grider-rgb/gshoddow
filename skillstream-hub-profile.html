@@ -19,13 +19,28 @@
   header.top .eyebrow{font-size:11.5px; letter-spacing:2.2px; text-transform:uppercase; color:var(--gold-light); margin-bottom:6px; font-weight:600;}
   header.top h1{margin:0; font-size:24px;}
   header.top p{margin:8px 0 0; font-size:14px; color:rgba(251,247,239,.82); line-height:1.5;}
+  .pf-row{display:flex; align-items:center; gap:14px;}
+  .pf-av{width:64px; height:64px; border-radius:50%; flex:0 0 auto; background:rgba(255,255,255,.2); border:2.5px solid #F7C65A; display:flex; align-items:center; justify-content:center; font:800 26px 'Syne',sans-serif; color:#fff; overflow:hidden; text-decoration:none;}
+  .pf-av img{width:100%; height:100%; object-fit:cover; display:block;}
+  .pf-row h1{font-size:21px !important; line-height:1.25;}
+  .pf-name{font-size:15px; font-weight:700; margin-top:3px; overflow-wrap:anywhere;}
+  .pf-role{font-size:12.5px; opacity:.85; margin-top:1px;}
+  .pf-chips{display:flex; gap:8px; margin-top:14px;}
+  .pf-chips:empty{display:none;}
+  .pf-chip{flex:1; min-width:0; background:rgba(255,255,255,.16); border-radius:14px; padding:9px 4px; text-align:center;}
+  .pf-chip b{display:block; font-size:20px; line-height:1.15;}
+  .pf-chip span{display:block; font-size:11.5px !important; opacity:.9; margin-top:2px; line-height:1.3;}
 </style>
 </head>
 <body>
 <header class="top">
   <div class="eyebrow">Learning Never Ends</div>
-  <h1 id="hubTitle">Profile</h1>
+  <div class="pf-row">
+    <a class="pf-av" id="pfAv" href="skillstream-profile.html" aria-label="My details"></a>
+    <div><h1 id="hubTitle">Profile</h1><div class="pf-name" id="pfName" data-no-i18n></div><div class="pf-role" id="pfRole"></div></div>
+  </div>
   <p id="hubIntro"></p>
+  <div class="pf-chips" id="pfChips"></div>
 </header>
   <div class="lne-art" data-art="city" data-h="190" data-pos="50% 45%" style="margin:18px 18px 0"></div>
 <div class="hub-wrap" id="portfolioRoot" style="padding-bottom:0"></div>
@@ -40,6 +55,27 @@
   var done; window.lnAuthReady = new Promise(function(r){ done = r; });
   function show(role){ if(window.LNE_HUB) LNE_HUB.render('profile', role); else addEventListener('DOMContentLoaded', function(){ LNE_HUB.render('profile', role); }); }
   var cached = ''; try { cached = localStorage.getItem('lne_role') || ''; } catch(e){}
+  var TT = function(x){ try { return (window.LNE_I18N && LNE_I18N.t) ? LNE_I18N.t(x) : x; } catch(e){ return x; } };
+  function header(p, uid){
+    if(!p) return;
+    var nm = (p.full_name || p.name || '').trim(), av = document.getElementById('pfAv');
+    document.getElementById('pfName').textContent = nm;
+    var teacher = (p.role === 'teacher' || p.role === 'both');
+    document.getElementById('pfRole').textContent = TT(teacher ? 'Mentor' : (p.role === 'admin' ? 'Administrator' : 'Learner'));
+    av.textContent = '';
+    if(/^https:\/\//.test(p.avatar_url || '')){ var im = document.createElement('img'); im.alt = ''; im.src = p.avatar_url; im.onerror = function(){ av.textContent = (nm || '?').charAt(0).toUpperCase(); }; av.appendChild(im); }
+    else av.textContent = (nm || '?').charAt(0).toUpperCase();
+    // real numbers only: a chip appears only when its count was really read
+    var box = document.getElementById('pfChips'); box.textContent = '';
+    function chip(n, label){ if(n === null || n === undefined) return; var c = document.createElement('div'); c.className = 'pf-chip'; var b = document.createElement('b'); b.textContent = n; var sp = document.createElement('span'); sp.textContent = TT(label); c.appendChild(b); c.appendChild(sp); box.appendChild(c); }
+    async function cnt(q){ try { var r = await q; return r.error ? null : (r.count || 0); } catch(e){ return null; } }
+    var d = new Date(), today = d.getFullYear() + '-' + ('0'+(d.getMonth()+1)).slice(-2) + '-' + ('0'+d.getDate()).slice(-2);
+    Promise.all([
+      teacher ? cnt(sb.from('classrooms').select('id', { count:'exact', head:true }).eq('teacher_id', uid)) : cnt(sb.from('classroom_members').select('classroom_id', { count:'exact', head:true }).eq('student_id', uid)),
+      cnt(sb.from('passport_entries').select('id', { count:'exact', head:true }).eq('user_id', uid)),
+      teacher ? Promise.resolve(null) : cnt(sb.from('lne_cards').select('id', { count:'exact', head:true }).lte('due', today))
+    ]).then(function(v){ chip(v[0], 'Classes'); chip(v[1], 'Passport entries'); chip(v[2], 'Cards due today'); });
+  }
   (async function(){
     var s = await sb.auth.getSession();
     if(!(s.data && s.data.session)){ location.href = 'skillstream-login.html'; return; }
@@ -49,7 +85,8 @@
     function portfolio(r){ try { if(localStorage.getItem('lne_view') === 'parent'){ pf.dataset.off = '1'; pf.textContent = ''; return; } } catch(e){} if(r === 'student' && !pfDone){ pfDone = true; try { LNE_PORTFOLIO.mount(pf, sb, uid); } catch(e){} } if(r === 'teacher'){ pf.dataset.off = '1'; pf.textContent = ''; } }
     if(cached === 'student') portfolio('student');                              // show something at once, then correct it if the real role differs
     try {
-      var r = await sb.from('profiles').select('role').eq('id', s.data.session.user.id).maybeSingle();
+      var r = await sb.from('profiles').select('role,full_name,name,avatar_url').eq('id', s.data.session.user.id).maybeSingle();
+      try { header(r && r.data, uid); } catch(e){}
       var rr = r && r.data && r.data.role; var real = (rr === 'teacher' || rr === 'both' || (rr === 'admin' && cached === 'teacher')) ? 'teacher' : 'student';
       window.currentProfile = { role: real }; try { localStorage.setItem('lne_role', real); } catch(e){}
       if(real !== role) show(real);
