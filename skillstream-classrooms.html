@@ -725,6 +725,7 @@ function renderAssignment(c, a, teaching) {
         <textarea id="subtext_${a.id}" placeholder="Type your answer or notes…" style="margin-bottom:8px"></textarea>
         <input type="file" id="subfile_${a.id}" style="font-size:12px;margin-bottom:8px"/><br/>
         <button class="btn btn-primary" style="padding:8px 16px;font-size:12px" onclick="submitWork('${a.id}')">Submit</button>
+        <a class="btn btn-ghost" style="padding:8px 14px;font-size:12px;margin-inline-start:6px;text-decoration:none;display:inline-block" href="skillstream-ai-hub.html?tab=homework&q=${encodeURIComponent((a.title + '. ' + (a.description || '')).slice(0, 600))}">🧠 Stuck? Get a hint</a>
       </div>`;
     }
   }

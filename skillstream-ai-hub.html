@@ -756,6 +756,7 @@ function applyDeepLink(){
     }
     if(t==='level')pickSubj('levelSubjectGrid','levelSubject','levelSubjectOther');
     if(t==='homework')pickSubj('hwSubjectGrid','hwSubject','hwSubjectOther');
+    if(q&&t==='homework'){var hq=document.getElementById('hwQuestion');if(hq&&!hq.value)hq.value=q.slice(0,1500)}
     if(q&&(t==='teacher'||!t)){var i=document.getElementById('teacherInput');if(i)i.value=q.slice(0,200)}
   }catch(e){ console.warn('deeplink',e) }
 }
