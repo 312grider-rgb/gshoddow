@@ -93,8 +93,16 @@ a.back{display:block;text-align:center;margin-top:14px;color:var(--ink);font-wei
       Array.prototype.forEach.call(ctl.querySelectorAll('button'),function(b){b.onclick=function(){answer(c,b.getAttribute('data-k'))}});
     };
   }
+  var logged=false;
+  async function logToday(){
+    if(logged)return;logged=true;
+    try{
+      var d=today(),r=await sb.from('lne_study_log').select('id').eq('kind','revise').eq('day',d).limit(1);
+      if(r&&r.data&&!r.data.length)await sb.from('lne_study_log').insert({kind:'revise',day:d});
+    }catch(e){}
+  }
   async function answer(c,k){
-    stat[k]++;var u=schedule(c,k);
+    stat[k]++;var u=schedule(c,k);logToday();
     sb.from('lne_cards').update(u).eq('id',c.id).then(function(){},function(){});
     Object.assign(c,u);
     if(k==='f'&&!c._again){c._again=true;queue.push(c)}
