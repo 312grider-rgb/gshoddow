@@ -110,6 +110,7 @@
         sections: [
           { title: 'My identity', links: [
             L('user', 'My details', 'Your name, photo and bio', 'skillstream-profile.html'),
+            L('star', 'My progress', 'Your week, your goal and your cards', 'skillstream-progress.html'),
             L('star', 'My Passport', 'What you really did, with a link you can share', 'skillstream-passport.html')
           ] },
           { title: 'Account', links: [

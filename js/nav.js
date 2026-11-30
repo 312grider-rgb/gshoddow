@@ -85,7 +85,7 @@
     'skillstream-hub-discover.html': ['skillstream-hub-discover.html', 'skillstream-future-architect.html', 'skillstream-discoveries.html', 'skillstream-opportunities.html', 'skillstream-discover.html', 'skillstream-world.html', 'skillstream-edge.html', 'skillstream-research.html', 'skillstream-futurewatch.html', 'skillstream-scholarships.html', 'skillstream-jobs.html', 'skillstream-careers.html'],
     'skillstream-hub-community.html': ['skillstream-hub-community.html', 'skillstream-messages.html', 'skillstream-community.html', 'skillstream-shared.html', 'skillstream-whiteboard.html',
       'skillstream-showcase.html', 'skillstream-puzzle.html', 'skillstream-games.html', 'skillstream-xo.html', 'skillstream-leaderboard.html', 'skillstream-challenges.html', 'skillstream-recognition.html', 'skillstream-chess.html', 'skillstream-ludo.html'],
-    'skillstream-hub-profile.html': ['skillstream-hub-profile.html', 'skillstream-profile.html', 'skillstream-passport.html', 'skillstream-vault.html', 'skillstream-family.html',
+    'skillstream-hub-profile.html': ['skillstream-hub-profile.html', 'skillstream-progress.html', 'skillstream-profile.html', 'skillstream-passport.html', 'skillstream-vault.html', 'skillstream-family.html',
       'skillstream-settings.html', 'skillstream-pricing.html', 'skillstream-feedback.html', 'skillstream-teach-apply.html']
   };
 
