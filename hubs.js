@@ -1,6 +1,6 @@
 /* Learning Never Ends — the three "hub" pages behind the bottom tabs: Learn, Community, Profile.
    Each hub only groups links to pages that already exist; it changes no data and rewrites no page.
-   A hub page calls  LNE_HUB.render('learn' | 'community' | 'profile', role)  where role is 'teacher' or 'student'.
+   A hub page calls  LNE_HUB.render('learn' | 'discover' | 'community' | 'profile', role)  where role is 'teacher' or 'student'.
    Texts are plain English strings: js/i18n.js translates them like everywhere else.
    Load after js/nav.js (it provides the icons):  <script src="js/nav.js" defer></script><script src="js/hubs.js" defer></script> */
 (function () {
@@ -11,27 +11,31 @@
       student: {
         title: 'Learn', intro: 'Everything for your studies, in one place.',
         sections: [
+          { title: 'My classes', feature: true, links: [
+            L('chat', 'Classrooms', 'Your classes, lessons and work', 'skillstream-classrooms.html'),
+            L('ai', 'AI teacher', 'Your personal tutor, step by step', 'skillstream-ai-hub.html'),
+            L('teach', 'AI classroom', 'Learn a topic at your own pace', 'skillstream-ai-hub.html#classroom')
+          ] },
+          { title: 'AI helpers', links: [
+            L('ai', 'Stuck on a problem?', 'Get a hint, step by step', 'skillstream-ai-hub.html#homework'),
+            L('book', 'Summarise', 'Turn long content into key points', 'skillstream-ai-hub.html#summary'),
+            L('star', 'Quiz me', 'Test yourself on any topic', 'skillstream-ai-hub.html#quiz'),
+            L('compass', 'Translate', 'Translate content instantly', 'skillstream-ai-hub.html#translate'),
+            L('calendar', 'Build a plan', 'A plan to reach your goal', 'skillstream-ai-hub.html#plan')
+          ] },
           { title: 'My learning', links: [
-            L('compass', 'Discover', 'Explore worlds of knowledge and start learning', 'skillstream-discover.html'),
-            L('compass', 'World', 'See how countries are progressing, with real data', 'skillstream-world.html'),
-            L('star', 'The Edge', 'What is new at the frontier of science and technology', 'skillstream-edge.html'),
-            L('trophy', 'Scholarships', 'Official scholarship programmes and how to prepare', 'skillstream-scholarships.html'),
-            L('people', 'Jobs', 'Real job links and jobs posted by schools and employers', 'skillstream-jobs.html'),
-            L('book', 'Careers', 'Careers and what each subject leads to', 'skillstream-careers.html'),
+            L('plan', 'Ideas & Plans', 'Capture ideas and turn them into plans', 'skillstream-ideas.html'),
+            L('quiz', 'Revise', 'Your flashcards due today', 'skillstream-revise.html'),
             L('ai', 'My Learning', 'Your goals and a path of steps to tick off', 'skillstream-engine.html'),
             L('book', 'My courses', 'The courses you are taking', 'skillstream-courses.html'),
             L('library', 'Academic studies', 'School and university subjects', 'skillstream-academic.html')
           ] },
-          { title: 'Lessons and materials', links: [
-            L('book', 'Lessons', 'Recorded lessons from your teachers', 'skillstream-lessons.html'),
-            L('library', 'Library', 'Books, PDFs and videos', 'skillstream-library.html'),
-            L('book', 'My work', 'Assignments and quizzes from your classes', 'skillstream-mywork.html'),
+          { title: 'Materials', links: [
+            L('library', 'Library', 'Books, PDFs and photos', 'skillstream-library.html'),
             L('calendar', 'Calendar', 'Schedules, deadlines and classes', 'skillstream-calendar.html')
           ] },
-          { title: 'Classes', links: [
-            L('chat', 'Classrooms', 'Join a class with a code from your teacher', 'skillstream-classrooms.html')
-          ] },
           { title: 'More', more: true, links: [
+            L('book', 'My work', 'Assignments and quizzes from all your classes', 'skillstream-mywork.html'),
             L('home', 'My school', 'Your school and its activities', 'skillstream-school.html'),
             L('teach', 'Our teachers', 'Meet the teachers', 'skillstream-teachers-directory.html'),
             L('compass', 'Focus mode', 'Study without distractions', 'skillstream-focus.html')
@@ -43,16 +47,36 @@
         sections: [
           { title: 'Your teaching', links: [
             L('book', 'Courses', 'Create and manage your courses', 'skillstream-courses.html'),
-            L('chat', 'Classrooms', 'Your classes and students', 'skillstream-classrooms.html'),
+            L('chat', 'Classrooms', 'Your classes, lessons and students', 'skillstream-classrooms.html'),
+            L('plan', 'Ideas & Plans', 'Capture ideas and turn them into plans', 'skillstream-ideas.html'),
             L('ai', 'Teacher AI', 'Plan lessons, make quizzes and understand your students', 'skillstream-teacher-ai.html'),
-            L('teach', 'Record a lesson', 'Talk and write on a board for your class', 'skillstream-record.html'),
-            L('book', 'Lessons', 'The recorded lessons in your classes', 'skillstream-lessons.html')
+            L('teach', 'Record a lesson', 'Talk and write on a board for your class', 'skillstream-record.html')
           ] },
           { title: 'More', more: true, links: [
-            L('library', 'Library', 'Books, PDFs and videos', 'skillstream-library.html'),
+            L('library', 'Library', 'Books, PDFs and photos', 'skillstream-library.html'),
             L('calendar', 'Calendar', 'Schedules, deadlines and classes', 'skillstream-calendar.html'),
             L('home', 'My school', 'Your school and its activities', 'skillstream-school.html'),
             L('compass', 'Focus mode', 'Work without distractions', 'skillstream-focus.html')
+          ] }
+        ]
+      }
+    },
+    discover: {
+      all: {
+        title: 'Discover', intro: 'The future, the world and your next step.',
+        sections: [
+          { title: 'Explore', tiles: true, links: [
+            L('ai', 'Future Architect', 'Understand change and design your future', 'skillstream-future-architect.html'),
+            L('library', 'Discoveries', 'Things you found and records you set', 'skillstream-discoveries.html'),
+            L('star', 'The Edge', 'What is new at the frontier of science and technology', 'skillstream-edge.html'),
+            L('book', 'Research', 'Scientific papers and new studies', 'skillstream-research.html'),
+            L('ai', 'Future Watch', 'Emerging technologies and scientific breakthroughs', 'skillstream-futurewatch.html'),
+            L('compass', 'World', 'See how countries are progressing, with real data', 'skillstream-world.html'),
+            L('people', 'Opportunities', 'Opportunities to explore and save', 'skillstream-opportunities.html'),
+            L('trophy', 'Scholarships', 'Official scholarship programmes and how to prepare', 'skillstream-scholarships.html'),
+            L('teach', 'Jobs', 'Real job links and jobs posted by schools and employers', 'skillstream-jobs.html'),
+            L('book', 'Explore Careers', 'Future careers and skills', 'skillstream-careers.html'),
+            L('compass', 'Worlds of knowledge', 'Explore and start learning', 'skillstream-discover.html')
           ] }
         ]
       }
@@ -85,7 +109,8 @@
         title: 'Profile', intro: 'Your identity, your growth and your settings.',
         sections: [
           { title: 'My identity', links: [
-            L('user', 'Profile', 'Your name, photo and details', 'skillstream-profile.html'),
+            L('user', 'My details', 'Your name, photo and bio', 'skillstream-profile.html'),
+            L('star', 'My progress', 'Your week, your goal and your cards', 'skillstream-progress.html'),
             L('star', 'My Passport', 'What you really did, with a link you can share', 'skillstream-passport.html')
           ] },
           { title: 'Account', links: [
@@ -132,11 +157,15 @@
       '.hub-card{min-width:0;display:flex;flex-direction:column;gap:6px;background:#fff;border:1px solid #E9E2D2;border-radius:14px;padding:14px 12px;color:#141F38;text-decoration:none;box-shadow:0 2px 10px rgba(20,31,56,.06);min-height:92px}' +
       '.hub-card:active{background:#FBF4E2;border-color:#C9A24E}' +
       '.hub-card .hub-ic{color:#8A6A1F;display:flex;line-height:0}' +
+      '.hub-t{display:flex;flex-direction:column;gap:6px;min-width:0}.hub-tiles .hub-t{gap:4px}' +
       '.hub-card b{font-size:14.5px;line-height:1.25;overflow-wrap:break-word}' +
       '.hub-card span.hub-d{font-size:12.5px;line-height:1.4;color:#6B6558;overflow-wrap:break-word}' +
       '.hub-card:focus-visible{outline:3px solid #C9A24E;outline-offset:2px}' +
       '.hub-more{margin-top:20px}.hub-more summary{cursor:pointer;list-style:none;text-align:center;padding:14px;border-radius:14px;border:1.5px dashed #C9A24E;color:#8A6A1F;font-weight:700;font-size:15px}.hub-more summary::-webkit-details-marker{display:none}.hub-more[open] summary{margin-bottom:12px}' +
-      '@media (min-width:700px){.hub-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}';
+      '.hub-grid.hub-tiles{display:flex;overflow-x:auto;gap:8px;padding:2px 2px 8px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}.hub-tiles .hub-card{flex:0 0 112px;align-items:center;text-align:center;padding:10px 4px;gap:4px;scroll-snap-align:start}.hub-tiles .hub-card b{font-size:12px;overflow-wrap:break-word;word-break:normal;hyphens:none}.hub-tiles .hub-ic{transform:scale(.7);margin:-8px 0}.hub-tiles .hub-d{display:none}' +
+      '.hub-feat .hub-card:first-child{grid-column:1/-1;flex-direction:row;align-items:center;gap:12px;background:linear-gradient(135deg,#FFF3D6,#F7DFA8);border-color:#E3C374;min-height:84px;padding:14px}.hub-feat .hub-card:first-child .hub-t{gap:3px}' +
+      '.hub-grid:not(.hub-tiles) .hub-card{background:linear-gradient(180deg,#fff,#FCF7EC)}' +
+      '@media (min-width:700px){.hub-grid:not(.hub-tiles){grid-template-columns:repeat(3,minmax(0,1fr))}}';
     document.head.appendChild(st);
   }
 
@@ -167,13 +196,13 @@
       } else {
         var h = document.createElement('div'); h.className = 'hub-h'; h.textContent = sec.title; root.appendChild(h);
       }
-      var grid = document.createElement('div'); grid.className = 'hub-grid';
+      var grid = document.createElement('div'); grid.className = 'hub-grid' + (sec.tiles ? ' hub-tiles' : '') + (sec.feature ? ' hub-feat' : '');
       links.forEach(function (l) {
         var a = document.createElement('a'); a.className = 'hub-card'; a.href = l.href;
         var ic = document.createElement('span'); ic.className = 'hub-ic'; ic.setAttribute('data-c', C3D[l.icon] || 'sap'); ic.setAttribute('aria-hidden', 'true'); ic.innerHTML = icons[l.icon] || '';   // our own fixed icon markup, never user data
         var b = document.createElement('b'); b.textContent = l.label;
         var d = document.createElement('span'); d.className = 'hub-d'; d.textContent = l.desc;
-        a.appendChild(ic); a.appendChild(b); a.appendChild(d); grid.appendChild(a);
+        var t = document.createElement('span'); t.className = 'hub-t'; t.appendChild(b); t.appendChild(d); a.appendChild(ic); a.appendChild(t); grid.appendChild(a);
       });
       host.appendChild(grid);
     });

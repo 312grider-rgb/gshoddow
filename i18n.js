@@ -50,14 +50,16 @@
     }
   } catch (e) {}
   try { var dj = document.createElement('script'); dj.src = 'js/lne-daily.js?v=1'; dj.defer = true; (document.head || root).appendChild(dj); } catch (e) {}
+  // App feel: smooth page change (no white flash) and an optional 'Install the app' card (js/lne-app.js).
+  try { var aj = document.createElement('script'); aj.src = 'js/lne-app.js?v=1'; aj.defer = true; (document.head || root).appendChild(aj); } catch (e) {}
   // Slow connection or Data Saver on: switch off animations and big pictures.
   try { var cn = navigator.connection; if (cn && (cn.saveData || /(^|-)2g$|3g/.test(cn.effectiveType || ''))) root.classList.add('lne-lite'); } catch (e) {}
   // Open the connection to the database early.
   try { [['https://vauudtedojtcveiqajlr.supabase.co', true], ['https://cdn.jsdelivr.net', false]].forEach(function (u) { var pc = document.createElement('link'); pc.rel = 'preconnect'; pc.href = u[0]; if (u[1]) pc.crossOrigin = ''; (document.head || root).appendChild(pc); }); } catch (e) {}
   // App icon, home-screen icon and install info (the logo: a gold infinity above an open book).
-  try { if (!document.getElementById('lneIcon')) { var hd = document.head || root; [['icon', 'css/favicon-64.png', 'image/png', 'lneIcon'], ['apple-touch-icon', 'css/apple-touch-icon.png', '', 'lneIcon2'], ['manifest', 'manifest.json', '', 'lneManifest']].forEach(function (r) { var l = document.createElement('link'); l.id = r[3]; l.rel = r[0]; l.href = r[1]; if (r[2]) l.type = r[2]; hd.appendChild(l); }); if (!document.querySelector('meta[name="theme-color"]')) { var m = document.createElement('meta'); m.name = 'theme-color'; m.content = '#6B3A14'; hd.appendChild(m); } } } catch (e) {}
-  try { if (!document.getElementById('lneScifiCss')) { var sf = document.createElement('link'); sf.id = 'lneScifiCss'; sf.rel = 'stylesheet'; sf.href = 'css/scifi.css?v=13'; (document.head || root).appendChild(sf); } } catch (e) {}
-  try { if (!document.getElementById('lneWorldJs')) { var wj = document.createElement('script'); wj.id = 'lneWorldJs'; wj.src = 'js/lne-world.js?v=7'; wj.async = true; (document.head || root).appendChild(wj); } } catch (e) {}
+  try { if (!document.getElementById('lneIcon')) { var hd = document.head || root; [['icon', 'css/favicon2-64.png', 'image/png', 'lneIcon'], ['apple-touch-icon', 'css/apple-touch2.png', '', 'lneIcon2'], ['manifest', 'manifest.json', '', 'lneManifest']].forEach(function (r) { var l = document.createElement('link'); l.id = r[3]; l.rel = r[0]; l.href = r[1]; if (r[2]) l.type = r[2]; hd.appendChild(l); }); if (!document.querySelector('meta[name="theme-color"]')) { var m = document.createElement('meta'); m.name = 'theme-color'; m.content = '#6B3A14'; hd.appendChild(m); } } } catch (e) {}
+  try { if (!document.getElementById('lneScifiCss')) { var sf = document.createElement('link'); sf.id = 'lneScifiCss'; sf.rel = 'stylesheet'; sf.href = 'css/scifi.css?v=15'; (document.head || root).appendChild(sf); } } catch (e) {}
+  try { if (!document.getElementById('lneWorldJs')) { var wj = document.createElement('script'); wj.id = 'lneWorldJs'; wj.src = 'js/lne-world.js?v=8'; wj.async = true; (document.head || root).appendChild(wj); } } catch (e) {}
   // The page is already in the chosen language: stop the browser's own auto-translate (Chrome) from re-translating it.
   root.setAttribute('translate', 'no');
   if (lang !== 'en') {
@@ -108,7 +110,7 @@
   })();
 
   if (lang !== 'en') {
-    document.write('<script src="js/i18n-' + lang + '.js?v=20261128"><\/script>');
+    document.write('<script src="js/i18n-' + lang + '.js?v=20261208"><\/script>');
     // The data script has run by the time this next one executes (document.write scripts load in order).
     document.write('<script>window.LNE_I18N_START&&window.LNE_I18N_START()<\/script>');
   }
