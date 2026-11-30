@@ -27,7 +27,9 @@
   button:active, a:active, .course-row:active{ transform:scale(0.97); }
 
   header.top{background:linear-gradient(160deg, rgba(20,31,56,0.88) 0%, rgba(31,46,82,0.88) 100%), url('https://images.unsplash.com/photo-1758685848174-e061c6486651?fm=jpg&q=60&w=1200&auto=format&fit=crop'); background-size:cover; background-position:center; color:var(--cream); padding:22px 18px 28px; position:relative;}
-  header.top .eyebrow{font-size:15px; letter-spacing:1.5px; text-transform:uppercase; color:var(--gold-light); margin-bottom:4px; font-weight:700;}
+  header.top{padding-top:70px; padding-bottom:22px;}
+  .hd-logo{position:absolute; top:14px; inset-inline-start:16px; width:104px; height:auto; display:block}
+  header.top .eyebrow{display:none; font-size:15px; letter-spacing:1.5px; text-transform:uppercase; color:var(--gold-light); margin-bottom:4px; font-weight:700;}
   header.top h1{margin:0; font-size:25px;}
   header.top p{margin:6px 0 0; font-size:17px; opacity:0.85;}
 
@@ -73,7 +75,7 @@
   .tool{display:flex; flex-direction:column; align-items:center; gap:8px; background:#fff; border-radius:14px; padding:16px 4px; text-align:center; text-decoration:none; color:var(--ink); box-shadow:var(--shadow-soft); font-size:15px; overflow-wrap:normal; hyphens:none;}
   .tool .icon{font-size:22px;}
   .stats-row{display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:24px;}
-  .stat{flex:1; min-width:0; overflow-wrap:anywhere; background:#fff; border-radius:14px; padding:14px 10px; text-align:center; box-shadow:var(--shadow-soft);}
+  .stat{flex:1; min-width:0; overflow-wrap:break-word; word-break:normal; background:#fff; border-radius:14px; padding:14px 10px; text-align:center; box-shadow:var(--shadow-soft);}
   .stat .val{font-family:'Inter',sans-serif; font-size:26px; font-weight:700; color:var(--ink); letter-spacing:-0.5px;}
   .stat .lbl{font-size:15.5px; color:#8a8474; margin-top:4px;}
 
@@ -140,9 +142,10 @@
 <body>
 
 <header class="top">
+  <img class="hd-logo" src="css/logo-hero.webp" alt="Learning Never Ends" width="108" height="48">
   <div class="eyebrow">Learning Never Ends</div>
   <h1 id="greeting">Welcome back</h1>
-  <p>Paradise Of The Eternal Learners — your teaching hub.</p>
+  <p>Your teaching hub.</p>
   <button class="bell-btn" onclick="openNotifications()" aria-label="Notifications"><span data-ic="bell"></span></button>
   <span class="bell-dot" id="bellDot"></span>
   <div class="live-clock-badge" id="liveClockBadge"><span data-ic="clock"></span><span id="liveClockT" data-no-i18n>--:--:--</span></div>
