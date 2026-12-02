@@ -1129,6 +1129,7 @@ async function submitQuizAnswers() {
   closeModal('takeQuizModal');
   await renderDetail();
   showToast(`✅ Scored ${result.score}/${result.total}`);
+  if (result.total && result.score / result.total >= 0.6 && window.LNEFx) window.LNEFx.celebrate();
 }
 
 /* ---------- GRADES ---------- */

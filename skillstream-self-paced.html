@@ -753,6 +753,7 @@ async function toggleComplete(){
   checkCertificateEligibility();
 
   if(newState && window.Incentives){
+    if(window.LNEFx) window.LNEFx.celebrate();
     toast(Incentives.feedback.lessonComplete());
     Incentives.checkAchievements(sb).then(earned => Incentives.showToasts(earned));
     setTimeout(() => Incentives.showReflectionPrompt(sb, currentUser.id, 'lesson', activeLesson.id), 900);

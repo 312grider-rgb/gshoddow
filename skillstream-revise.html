@@ -110,6 +110,7 @@ a.back{display:block;text-align:center;margin-top:14px;color:var(--ink);font-wei
   }
   function done(){
     var n=stat.f+stat.h+stat.e,ok=n?Math.round((stat.h+stat.e)/n*100):0;
+    if(window.LNEFx)window.LNEFx.celebrate();
     app.innerHTML='<div class="big">🎉</div><div class="msg" style="padding-top:0"><b>'+esc(T('Well done!'))+'</b><br>'+n+' '+esc(T('answers'))+' · '+ok+'% '+esc(T('remembered'))+'</div>'+
       '<div class="li"><span>'+esc(T('Easy'))+'</span><b>'+stat.e+'</b></div><div class="li"><span>'+esc(T('Hard'))+'</span><b>'+stat.h+'</b></div><div class="li"><span>'+esc(T('Forgot'))+'</span><b>'+stat.f+'</b></div>'+
       '<a class="back" href="skillstream-ideas.html">'+esc(T('Open Ideas & Plans'))+'</a>';
