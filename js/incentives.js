@@ -274,6 +274,7 @@ window.Incentives = (function () {
   }
 
   function showToasts(achievements) {
+    if ((achievements || []).length && window.LNEFx) window.LNEFx.celebrate();
     (achievements || []).forEach((a, i) => setTimeout(() => showToast(a), i * 3500));
   }
 

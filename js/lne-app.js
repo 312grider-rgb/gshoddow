@@ -56,4 +56,73 @@
   });
   window.addEventListener('appinstalled', function () { deferred = null; hide(); });
   window.LNE_INSTALL = { canInstall: function () { return !!deferred && !standalone(); }, ask: function () { if (deferred) { var d = deferred; deferred = null; try { d.prompt(); } catch (e) {} } } };
+
+  /* 3) gentle card reveal while scrolling + small celebration.
+     Both are skipped when the phone asks for reduced motion, in lite mode, or if the browser lacks IntersectionObserver.
+     Cards are never left hidden: a safety timer shows everything after 2.5 seconds. */
+  var calm2 = false;
+  try { calm2 = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
+  function lite() { return root.classList.contains('lne-lite'); }
+
+  var RVOK = /^(skillstream-dashboard|skillstream-teacher-dashboard|skillstream-progress|skillstream-home|skillstream-hub-[a-z]+|skillstream-discover)\.html$/.test(page);
+  if (RVOK && !calm2 && 'IntersectionObserver' in window) {
+    var rvSt = document.createElement('style');
+    rvSt.textContent = '.lne-rv{opacity:0;transform:translateY(10px)}.lne-rv.lne-in{opacity:1;transform:none;transition:opacity .35s ease,transform .35s ease;transition-delay:var(--rvd,0ms)}';
+    (document.head || root).appendChild(rvSt);
+    var SEL = '.hub-card,.card,.ins,.nx,.stat,.journey-card,.next-action,.ex-wrap';
+    var io = new IntersectionObserver(function (ents) {
+      var n = 0;
+      ents.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        var el = en.target; io.unobserve(el);
+        el.style.setProperty('--rvd', Math.min(n++ * 45, 270) + 'ms');
+        el.classList.add('lne-in');
+      });
+    }, { rootMargin: '0px 0px -4% 0px', threshold: 0.05 });
+    var marked = 0, timer = null;
+    function mark() {
+      if (lite()) return;
+      var list = document.querySelectorAll(SEL);
+      for (var k = 0; k < list.length && marked < 90; k++) {
+        var el = list[k];
+        if (el.getAttribute('data-rv')) continue;
+        el.setAttribute('data-rv', '1'); marked++;
+        el.classList.add('lne-rv'); io.observe(el);
+      }
+    }
+    function showAll() {
+      var hid = document.querySelectorAll('.lne-rv:not(.lne-in)');
+      for (var k = 0; k < hid.length; k++) hid[k].classList.add('lne-in');
+    }
+    function later() { clearTimeout(timer); timer = setTimeout(function () { mark(); setTimeout(showAll, 2500); }, 120); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', later); else later();
+    window.addEventListener('load', later);
+    try { new MutationObserver(later).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
+  }
+
+  var fxBusy = false;
+  window.LNEFx = {
+    celebrate: function () {
+      try {
+        if (calm2 || lite() || fxBusy) return;
+        fxBusy = true;
+        var box = document.createElement('div');
+        box.setAttribute('aria-hidden', 'true');
+        box.style.cssText = 'position:fixed;left:0;right:0;top:0;height:0;z-index:9999;pointer-events:none;overflow:visible';
+        var cols = ['#F7C65A', '#D4872A', '#FFFBF2', '#2E6F8E', '#8A4B1C'];
+        var st2 = document.createElement('style');
+        st2.textContent = '@keyframes lneFx{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--fx),var(--fy)) rotate(var(--fr))}}';
+        box.appendChild(st2);
+        for (var k = 0; k < 18; k++) {
+          var s2 = document.createElement('span');
+          var ang = (Math.PI * (0.15 + 0.7 * k / 17)), dist = 110 + Math.random() * 150;
+          s2.style.cssText = 'position:absolute;left:50%;top:' + Math.round(window.innerHeight * 0.45) + 'px;width:8px;height:12px;border-radius:2px;background:' + cols[k % cols.length] +
+            ';--fx:' + Math.round(Math.cos(ang) * dist * (k % 2 ? 1 : -1)) + 'px;--fy:' + Math.round(Math.sin(ang) * dist - 140) + 'px;--fr:' + Math.round(Math.random() * 540 - 270) + 'deg;animation:lneFx 1.1s ease-out forwards';
+          box.appendChild(s2);
+        }
+        document.body.appendChild(box);
+        setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); fxBusy = false; }, 1300);
+      } catch (e) { fxBusy = false; }
+    }
+  };
 })();
