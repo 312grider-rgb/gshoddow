@@ -268,19 +268,54 @@ body.classroom-comfort-mode .speak-toggle-btn.muted{ background:#343747; color:#
   0%{ transform:translateY(0) rotate(0deg); opacity:1; }
   100%{ transform:translateY(110vh) rotate(360deg); opacity:0; }
 }
+
+  /* ===== AI hub "Intelligence" look (page-only) ===== */
+  html[dir] header.top.ai-hd,html[dir="rtl"] header.top.ai-hd{background:radial-gradient(120% 90% at 50% 0%,#17406B 0%,#0E1B3D 55%,#0A1228 100%)!important;background-image:radial-gradient(120% 90% at 50% 0%,#17406B 0%,#0E1B3D 55%,#0A1228 100%)!important}
+  html header.top.ai-hd{background:radial-gradient(120% 90% at 50% 0%,#17406B 0%,#0E1B3D 55%,#0A1228 100%)!important;background-image:radial-gradient(120% 90% at 50% 0%,#17406B 0%,#0E1B3D 55%,#0A1228 100%)!important;color:#EAF4FF;padding-bottom:22px}
+  .ai-hd .eyebrow{color:#9FD8E6!important}
+  .ai-hd h1{color:#fff}.ai-hd p{color:#CFE8F5;opacity:.9}
+  .ai-hd .live-clock-badge{background:rgba(255,255,255,.12);color:#F7C65A}
+  .ai-orb{width:68px;height:68px;border-radius:50%;margin:12px auto 4px;position:relative;background:radial-gradient(circle at 35% 30%,#FFF1C2 0%,#F7C65A 22%,#2A8C9A 55%,#12395F 80%);box-shadow:0 0 34px rgba(42,140,154,.55),inset 0 0 16px rgba(255,255,255,.35)}
+  .ai-orb:before{content:"";position:absolute;inset:-12px;border-radius:50%;border:1.5px solid rgba(247,198,90,.55);transform:rotate(-18deg) scaleY(.38)}
+  .ai-orb:after{content:"\2726";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:26px;color:#fffbe8;text-shadow:0 0 12px #fff}
+  .ai-ask{display:flex;gap:8px;margin-top:12px;background:rgba(255,255,255,.12);border:1.5px solid rgba(127,208,224,.45);border-radius:16px;padding:6px 6px 6px 12px;align-items:center}
+  .ai-ask input{flex:1;min-width:0;background:transparent!important;border:none!important;color:#fff;font-size:14px;padding:8px 4px;text-overflow:ellipsis}
+  .ai-ask input::placeholder{color:#B9D9E8;opacity:1}
+  .ai-ask button{flex:0 0 44px;height:44px;border:none;border-radius:12px;background:linear-gradient(#F7C65A,#D4872A);color:#4a2a0c;font-size:18px;font-weight:800;cursor:pointer}
+  .ai-chips{display:flex;gap:8px;overflow-x:auto;margin:0 0 14px;padding-bottom:4px;scrollbar-width:none}.ai-chips::-webkit-scrollbar{display:none}
+  .ai-chip{flex:0 0 auto;white-space:nowrap;background:#fff;border:1px solid #E3C374;border-radius:999px;padding:9px 14px;font-size:14px;font-weight:700;color:#5A3214;cursor:pointer}
+  .ai-hub .tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .ai-hub .tab-btn{min-width:0;display:flex;flex-direction:column;align-items:flex-start;text-align:start;gap:8px;padding:12px;border:1px solid #E9E2D2;font-size:15px;line-height:1.25;overflow-wrap:break-word}
+  .ai-hub .tab-btn .ai-ic{background:linear-gradient(135deg,#17406B,#2A8C9A)!important;margin:0!important}
+  .ai-hub .tab-btn.active{background:linear-gradient(135deg,#12395F,#0E1B3D);color:#F7C65A;border-color:transparent}
+  .ai-hub #tabTeacherBtn{grid-column:1/-1;flex-direction:row;align-items:center;gap:12px;padding:14px;font-size:17px;background:linear-gradient(135deg,#12395F,#0E1B3D);color:#EAF4FF;box-shadow:0 6px 18px rgba(14,27,61,.3)}
+  .ai-hub #tabTeacherBtn .ai-ic{background:linear-gradient(#F7C65A,#D4872A)!important}
+  .ai-hub .tab-btn:not(.active):not(#tabTeacherBtn){background:#fff}
+  .ai-hub .grp-h{margin:14px 2px 8px}
 </style>
 </head>
 <body>
 
-<header class="top">
+<header class="top ai-hd">
   <div class="eyebrow">Learning Never Ends</div>
   <h1>AI Tools</h1>
   <p>Your study companion — beyond the lesson.</p>
   <div class="live-clock-badge" id="liveClockBadge"><span data-ic="clock"></span><span id="liveClockT" data-no-i18n>--:--:--</span></div>
+  <div class="ai-orb" aria-hidden="true"></div>
+  <form class="ai-ask" onsubmit="return aiAskGo(event)">
+    <input id="aiAskIn" type="text" maxlength="400" autocomplete="off" placeholder="Ask me anything you are studying…">
+    <button type="submit" aria-label="Ask">➤</button>
+  </form>
 </header>
 
-<div class="wrap">
-  <div class="lne-art" data-art="sky" data-h="190" data-pos="50% 50%"></div>
+<div class="wrap ai-hub">
+  <div class="grp-h">Start with</div>
+  <div class="ai-chips">
+    <button type="button" class="ai-chip" onclick="aiChip('ask',this)">Explain fractions</button>
+    <button type="button" class="ai-chip" onclick="aiChip('quiz')">Quiz me</button>
+    <button type="button" class="ai-chip" onclick="aiChip('summary')">Summarize my notes</button>
+    <button type="button" class="ai-chip" onclick="aiChip('plan')">Plan my week</button>
+  </div>
   <a class="card" href="skillstream-future-architect.html" style="display:block; text-decoration:none; color:inherit; border:2px solid var(--gold-light);">
     <div class="kicker">New</div>
     <h3><span data-ic="fa"></span>Future Architect</h3>
@@ -291,22 +326,27 @@ body.classroom-comfort-mode .speak-toggle-btn.muted{ background:#343747; color:#
     <h3><span data-ic="teach"></span>Teacher AI</h3>
     <div class="desc" style="margin-bottom:0;">Lesson plans, quizzes, a lesson that writes, draws and speaks on the board, and advice about your students.</div>
   </a>
-  <div class="grp-h">What do you need help with?</div>
+  <div class="tabs">
+    <button class="tab-btn active" id="tabTeacherBtn" data-ic="teach" onclick="switchTab('teacher')">AI Teacher</button>
+  </div>
+  <div class="grp-h">Learn with me</div>
   <div class="tabs">
     <button class="tab-btn" id="tabLevelBtn" data-ic="lvl" onclick="switchTab('level')">Test Your Level</button>
-    <button class="tab-btn active" id="tabTeacherBtn" data-ic="teach" onclick="switchTab('teacher')">AI Teacher</button>
     <button class="tab-btn" id="tabHomeworkBtn" data-ic="hw" onclick="switchTab('homework')">Homework Helper</button>
     <button class="tab-btn" id="tabAskBtn" data-ic="ask" onclick="switchTab('ask')">Ask & Explain</button>
-    <button class="tab-btn" id="tabSummaryBtn" data-ic="sum" onclick="switchTab('summary')">Summarize</button>
     <button class="tab-btn" id="tabQuizBtn" data-ic="quiz" onclick="switchTab('quiz')">Quiz</button>
+  </div>
+  <div class="grp-h">Create & plan</div>
+  <div class="tabs">
+    <button class="tab-btn" id="tabSummaryBtn" data-ic="sum" onclick="switchTab('summary')">Summarize</button>
+    <button class="tab-btn" id="tabPlanBtn" data-ic="plan" onclick="switchTab('plan')">Study Plan</button>
+    <button class="tab-btn" id="tabTranslateBtn" data-ic="tr" onclick="switchTab('translate')">Translate</button>
+    <button class="tab-btn" id="tabCareerBtn" data-ic="car" onclick="switchTab('career')">Career Coach</button>
   </div>
   <details class="ai-more">
     <summary>More</summary>
     <div class="tabs">
-      <button class="tab-btn" id="tabPlanBtn" data-ic="plan" onclick="switchTab('plan')">Study Plan</button>
-      <button class="tab-btn" id="tabTranslateBtn" data-ic="tr" onclick="switchTab('translate')">Translate</button>
       <button class="tab-btn" id="tabClassroomBtn" data-ic="room" onclick="switchTab('classroom')">AI Classroom</button>
-      <button class="tab-btn" id="tabCareerBtn" data-ic="car" onclick="switchTab('career')">Career Coach</button>
       <a class="tab-btn" data-ic="opp" href="skillstream-opportunities.html">Opportunities</a>
       <a class="tab-btn" data-ic="learn" href="skillstream-engine.html">My Learning</a>
       <a class="tab-btn" data-ic="hist" href="skillstream-ai-history.html">AI History</a>
@@ -641,6 +681,20 @@ function switchTab(tab){
     applyClassroomComfortUI();
     startClassroomBreakTimer();
   }
+}
+
+/* Ask box + chips: only open the right tool and pre-fill the text; nothing is sent until the student presses the tool's own button */
+function aiAskGo(ev){
+  if(ev&&ev.preventDefault)ev.preventDefault();
+  var v=(document.getElementById('aiAskIn').value||'').trim();
+  switchTab('ask');
+  var q=document.getElementById('askQuestion');
+  if(q){ if(v) q.value=v.slice(0,1500); try{q.focus()}catch(e){} }
+  return false;
+}
+function aiChip(tab,el){
+  switchTab(tab);
+  if(tab==='ask'&&el){ var q=document.getElementById('askQuestion'); if(q){ q.value=el.textContent.trim(); try{q.focus()}catch(e){} } }
 }
 
 function fillCareerPrompt(text){
