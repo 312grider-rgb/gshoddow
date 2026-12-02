@@ -51,7 +51,7 @@
   } catch (e) {}
   try { var dj = document.createElement('script'); dj.src = 'js/lne-daily.js?v=1'; dj.defer = true; (document.head || root).appendChild(dj); } catch (e) {}
   // App feel: smooth page change (no white flash) and an optional 'Install the app' card (js/lne-app.js).
-  try { var aj = document.createElement('script'); aj.src = 'js/lne-app.js?v=1'; aj.defer = true; (document.head || root).appendChild(aj); } catch (e) {}
+  try { var aj = document.createElement('script'); aj.src = 'js/lne-app.js?v=2'; aj.defer = true; (document.head || root).appendChild(aj); } catch (e) {}
   // Slow connection or Data Saver on: switch off animations and big pictures.
   try { var cn = navigator.connection; if (cn && (cn.saveData || /(^|-)2g$|3g/.test(cn.effectiveType || ''))) root.classList.add('lne-lite'); } catch (e) {}
   // Open the connection to the database early.
@@ -110,7 +110,7 @@
   })();
 
   if (lang !== 'en') {
-    document.write('<script src="js/i18n-' + lang + '.js?v=20261208"><\/script>');
+    document.write('<script src="js/i18n-' + lang + '.js?v=20261210"><\/script>');
     // The data script has run by the time this next one executes (document.write scripts load in order).
     document.write('<script>window.LNE_I18N_START&&window.LNE_I18N_START()<\/script>');
   }
