@@ -205,6 +205,17 @@ async function paintAdmin(){
         loadSchool();
       };
       row.appendChild(rm);
+      if(x.role === 'teacher' || x.role === 'admin'){
+        const mk = x.role === 'teacher';
+        const rl = el('button', { type:'button', class:'linkbtn', text:T(mk ? 'Make administrator' : 'Make teacher') });
+        rl.onclick = async () => {
+          if(!confirm(T(mk ? 'Make this person a school administrator? They will see the codes, reports and people.' : 'Make this person a teacher again? They will lose administrator access.'))) return;
+          const r = await sb.rpc('school_set_role', { p_user:x.user_id, p_role: mk ? 'admin' : 'teacher' });
+          if(r.error){ say('codeMsg', friendly(r.error), 'err'); return; }
+          loadSchool();
+        };
+        row.appendChild(rl);
+      }
     }
     pb.appendChild(row);
   });
