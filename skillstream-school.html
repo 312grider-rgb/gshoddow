@@ -42,14 +42,26 @@
   .code{font-family:ui-monospace,Menlo,monospace; font-size:22px; letter-spacing:3px; font-weight:700; color:var(--ink); direction:ltr; text-align:center; background:#F7F3EA; border-radius:10px; padding:10px; margin:6px 0;}
   .linkbtn{background:none; border:none; color:var(--danger); font:inherit; font-size:13px; font-weight:600; cursor:pointer; padding:10px 12px 10px 0; min-height:44px;}
   .pct{display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;}
+  .sp-row{display:flex; gap:12px; align-items:center;} .sp-txt{min-width:0; flex:1;}
+  .sp-badge{flex:0 0 56px; height:56px; border-radius:16px; background:#FFFAEF; color:#8F3C29; border:2px solid #F7C65A; font-weight:900; font-size:22px; display:flex; align-items:center; justify-content:center;}
+  .sp-stats{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px;}
+  .sp-stat{background:#fff; border:1.5px solid var(--line); border-radius:14px; text-align:center; padding:10px 4px; min-width:0;}
+  .sp-stat b{display:block; font-size:22px; color:var(--ink);} .sp-stat span{font-size:11px; color:var(--muted); overflow-wrap:normal; word-break:keep-all;}
+  .roster{margin-top:8px; border-top:1px dashed var(--line);} .rrow{padding:8px 0; border-bottom:1px solid var(--line);} .rrow .t{font-weight:600; font-size:14px;}
+  .rrow select{margin-top:6px; padding:8px; font-size:14px;}
   .pill{font-size:12px; background:#F3EEE2; border-radius:999px; padding:4px 10px;}
 </style>
 </head>
 <body>
 <header class="top">
-  <div class="eyebrow">Learning Never Ends</div>
-  <h1 id="title">My school</h1>
-  <p id="sub">Your school, your classes and your teachers in one place.</p>
+  <div class="sp-row">
+    <div class="sp-badge hidden" id="spBadge" data-no-i18n aria-hidden="true"></div>
+    <div class="sp-txt">
+      <div class="eyebrow">Learning Never Ends</div>
+      <h1 id="title">My school</h1>
+      <p id="sub">Your school, your classes and your teachers in one place.</p>
+    </div>
+  </div>
 </header>
 
 <div class="wrap">
@@ -69,6 +81,7 @@
   </div>
 
   <div id="memberView" class="hidden">
+    <div class="card hidden" id="summaryCard"><div class="sp-stats" id="summary"></div></div>
     <div class="card">
       <h2 id="roleLine"></h2>
       <div id="classes"></div>
@@ -120,7 +133,8 @@ const T = s => (window.LNE_I18N && LNE_I18N.t) ? LNE_I18N.t(s) : s;
 const ROLE = { admin:'You are the school administrator', teacher:'You are a teacher here', student:'You are a student here' };
 const KNOWN = ['That code was not found.', 'Only approved teachers can use the teacher code.', 'You are already in a school.',
   'Too many requests today. Please try again tomorrow.', 'You can only add your own classes.', 'This class is already in a school.',
-  'Only teachers of a school can add classes.', 'The only school administrator cannot leave.', 'Person not found.', 'Use Leave school instead.'];
+  'Only teachers of a school can add classes.', 'The only school administrator cannot leave.', 'Person not found.', 'Use Leave school instead.',
+  'That class is not in your school.', 'Already in that class.', 'Student not found in this class.', 'School administrators only.'];
 let me = null, school = null;
 function el(tag, props, kids){
   const n = document.createElement(tag);
@@ -146,6 +160,15 @@ function paintClasses(){
     const row = el('div', { class:'row' });
     row.appendChild(el('a', { href:'skillstream-classrooms.html' }, [ el('div', { class:'t', text:c.name, 'data-no-i18n':'' }) ]));
     row.appendChild(el('div', { class:'m' }, [ el('span', { text:c.subject || T('General'), 'data-no-i18n':'' }), el('span', { text:' · ' }), el('span', { text:c.students + ' ' + T('students'), 'data-no-i18n':'' }) ]));
+    if(school.role === 'admin'){
+      const rb = el('button', { type:'button', class:'linkbtn', style:'color:var(--ink)', text:T('Roster') });
+      const box = el('div', { class:'roster hidden' });
+      rb.onclick = () => {
+        if(!box.classList.contains('hidden')){ box.classList.add('hidden'); rb.textContent = T('Roster'); return; }
+        box.classList.remove('hidden'); rb.textContent = T('Hide roster'); paintRoster(c, box);
+      };
+      row.appendChild(rb); row.appendChild(box);
+    }
     if(c.mine || school.role === 'admin'){
       const rm = el('button', { type:'button', class:'linkbtn', text:T('Remove from school') });
       rm.onclick = async () => {
@@ -158,6 +181,50 @@ function paintClasses(){
     }
     box.appendChild(row);
   });
+}
+async function paintRoster(c, box){
+  box.textContent = '';
+  box.appendChild(el('p', { class:'hint', text:T('Loading…') }));
+  const r = await sb.rpc('school_class_roster', { p_class:c.id });
+  box.textContent = '';
+  if(r.error){ box.appendChild(el('p', { class:'msg err', text:friendly(r.error) })); return; }
+  const list = r.data || [];
+  if(!list.length){ box.appendChild(el('p', { class:'hint', text:T('No students in this class yet.') })); return; }
+  const others = (school.classes || []).filter(x => x.id !== c.id);
+  list.forEach(x => {
+    const row = el('div', { class:'rrow' });
+    row.appendChild(el('div', { class:'t', text:x.name, 'data-no-i18n':'' }));
+    if(others.length){
+      const sel = el('select', { 'aria-label':T('Move to…') });
+      sel.appendChild(el('option', { value:'', text:T('Move to…') }));
+      others.forEach(o => sel.appendChild(el('option', { value:o.id, text:o.name, 'data-no-i18n':'' })));
+      sel.onchange = async () => {
+        if(!sel.value) return;
+        if(!confirm(T('Move this student to the other class?'))){ sel.value = ''; return; }
+        const m = await sb.rpc('school_roster_move', { p_user:x.user_id, p_from:c.id, p_to:sel.value });
+        if(m.error){ say('addMsg', friendly(m.error), 'err'); sel.value = ''; return; }
+        loadSchool();
+      };
+      row.appendChild(sel);
+    }
+    const rm = el('button', { type:'button', class:'linkbtn', text:T('Remove from class') });
+    rm.onclick = async () => {
+      if(!confirm(T('Remove this student from the class? The student keeps their account and can join again with the class code.'))) return;
+      const d = await sb.rpc('school_roster_remove', { p_user:x.user_id, p_class:c.id });
+      if(d.error){ say('addMsg', friendly(d.error), 'err'); return; }
+      paintRoster(c, box);
+    };
+    row.appendChild(rm);
+    box.appendChild(row);
+  });
+}
+function paintSummary(t, s){
+  const box = $('summary'); box.textContent = '';
+  [['Teachers', t], ['Students', s], ['Classes', (school.classes || []).length]].forEach(x => {
+    if(x[1] === null || x[1] === undefined) return;
+    box.appendChild(el('div', { class:'sp-stat' }, [ el('b', { text:String(x[1]), 'data-no-i18n':'' }), el('span', { text:T(x[0]) }) ]));
+  });
+  $('summaryCard').classList.toggle('hidden', !box.children.length);
 }
 async function paintAddClass(){
   const can = school.role === 'teacher' || school.role === 'admin';
@@ -179,6 +246,7 @@ async function paintAdmin(){
   const [rep, ppl] = await Promise.all([ sb.rpc('school_report'), sb.rpc('school_people') ]);
   const tot = $('totals'); tot.textContent = ''; const rb = $('report'); rb.textContent = '';
   if(rep.data){
+    paintSummary(rep.data.teachers, rep.data.students);
     tot.appendChild(el('span', { class:'pill' }, [ el('span', { text:T('Teachers') + ' ' }), el('span', { text:String(rep.data.teachers), 'data-no-i18n':'' }) ]));
     tot.appendChild(el('span', { class:'pill' }, [ el('span', { text:T('Students') + ' ' }), el('span', { text:String(rep.data.students), 'data-no-i18n':'' }) ]));
     (rep.data.classes || []).forEach(c => {
@@ -225,10 +293,14 @@ async function loadSchool(){
   if(r.error) throw r.error;
   school = r.data;
   $('loading').classList.add('hidden');
-  if(!school){ $('joinView').classList.remove('hidden'); $('memberView').classList.add('hidden'); return; }
+  if(!school){ $('joinView').classList.remove('hidden'); $('memberView').classList.add('hidden'); $('spBadge').classList.add('hidden'); return; }
   $('joinView').classList.add('hidden'); $('memberView').classList.remove('hidden');
   $('title').textContent = school.name; $('title').setAttribute('data-no-i18n', '');
   $('roleLine').textContent = T(ROLE[school.role]);
+  const words = String(school.name || '').trim().split(/\s+/).filter(Boolean);
+  const ini = ((words[0] || '?').charAt(0) + (words.length > 1 ? words[1].charAt(0) : '')).toUpperCase();
+  $('spBadge').textContent = ini; $('spBadge').classList.remove('hidden');
+  if(school.role !== 'admin') paintSummary(null, null);
   paintClasses(); await paintAddClass(); await paintAdmin();
 }
 $('joinBtn').onclick = async () => {
