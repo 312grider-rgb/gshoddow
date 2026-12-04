@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/i18n.js?v=1"></script>
+<link href="css/rtl.css?v=2" rel="stylesheet">
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('theme')||'light');}catch(e){}</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Journal — Learning Never Ends</title>
+<meta name="theme-color" content="#6B3A14">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.5/dist/umd/supabase.js"></script>
+<script src="js/lne-helpers.js"></script>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#F8EFE0;--card:#FFFAEF;--line:#EBD9A8;--ink:#5A3214;--mut:#8a6a4a;--acc:#8A4B1C;--wa:#4E8A4F;--gold:linear-gradient(#F7C65A,#D4872A);--onGold:#4a2a0c;--bad:#B5483A;--hd:linear-gradient(135deg,#6B3A14,#A25A1C)}
+html[data-theme="dark"]{--bg:#1a120b;--card:#2a1d12;--line:#4a3420;--ink:#F3E6D3;--mut:#c9ab87;--acc:#F7C65A;--hd:linear-gradient(135deg,#2e1b0c,#5a3414)}
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:150px;-webkit-font-smoothing:antialiased}
+header.top{background:var(--hd);color:#fff;padding:20px 16px 18px}
+header.top small{display:block;color:#F7C65A;letter-spacing:2px;font-size:11px;font-weight:600;text-transform:uppercase}
+header.top h1{margin:6px 0 2px;font-size:23px}header.top p{margin:0;font-size:14px;opacity:.9}
+.wrap{max-width:720px;margin:0 auto;padding:14px 14px 0}
+.card{background:var(--card);border:1.5px solid var(--wa);border-top-width:5px;border-radius:18px;padding:14px;margin-bottom:14px;min-width:0;overflow-wrap:anywhere}
+h2{margin:0 0 8px;font-size:16px}
+.hint{font-size:13px;color:var(--mut);line-height:1.5;margin:4px 0}
+input,textarea,select{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:11px;font:inherit;font-size:16px;background:#fff;color:#3a210d;margin-top:8px}
+html[data-theme="dark"] input,html[data-theme="dark"] textarea,html[data-theme="dark"] select{background:#1a120b;color:#F3E6D3}
+textarea{min-height:84px;resize:vertical;line-height:1.5}
+.btn{background:var(--gold);color:var(--onGold);border:none;border-radius:12px;padding:12px 16px;font:inherit;font-size:15px;font-weight:800;cursor:pointer;min-height:46px;margin-top:10px}
+.btn.alt{background:transparent;color:var(--acc);border:1.5px solid var(--acc)}
+.btn[disabled]{opacity:.55}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 130px}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:6px}
+.tb{border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;padding:10px 4px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;min-height:44px}
+html[data-theme="dark"] .tb{background:#1a120b}
+.tb.on{background:var(--gold);color:var(--onGold);border-color:transparent}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.st{background:#fff;border:1.5px solid var(--line);border-radius:14px;text-align:center;padding:10px 4px;min-width:0}
+html[data-theme="dark"] .st{background:#1a120b}
+.st b{display:block;font-size:19px}.st span{font-size:11px;color:var(--mut);overflow-wrap:normal;word-break:keep-all}
+.bar{margin-top:8px;font-size:13px}.bar i{display:block;height:8px;border-radius:6px;background:var(--gold);margin-top:3px}
+.it{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0;font-size:14px;line-height:1.45}
+.it:last-child{border-bottom:none}.it .x{flex:0 0 auto;background:none;border:none;color:var(--bad);font-size:20px;cursor:pointer;padding:0 6px;min-height:32px}
+.k{font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--acc)}
+.dayh{font-size:13px;font-weight:800;color:var(--acc);margin:14px 0 2px}
+.out{margin-top:10px;background:#FFF1D6;border-radius:12px;padding:12px;font-size:14.5px;line-height:1.65;white-space:pre-wrap}
+html[data-theme="dark"] .out{background:#3a2814}
+.hidden{display:none}.msg{font-size:13px;margin-top:8px;min-height:16px}.msg.err{color:var(--bad)}
+</style>
+</head>
+<body>
+<header class="top"><small>Learning Never Ends</small><h1>My Journal</h1><p>Write your day. Let it guide you.</p></header>
+<div class="wrap">
+  <div class="card">
+    <div class="stats" id="stats"></div>
+    <div class="row"><input id="cur" type="text" maxlength="6" aria-label="Currency" placeholder="Currency, e.g. SDG"></div>
+  </div>
+
+  <div class="card">
+    <h2>Add to my day</h2>
+    <input id="fDay" type="date">
+    <div class="tabs" style="margin-top:8px">
+      <button class="tb on" type="button" data-k="win">I achieved</button>
+      <button class="tb" type="button" data-k="spend">I spent</button>
+      <button class="tb" type="button" data-k="note">Note</button>
+    </div>
+    <div class="row" id="amtRow" style="display:none">
+      <input id="fAmt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Amount">
+      <select id="fCat" aria-label="Category">
+        <option value="Food">Food</option><option value="Transport">Transport</option><option value="Study">Study</option><option value="Bills">Bills</option><option value="Health">Health</option><option value="Fun">Fun</option><option value="Savings">Savings</option><option value="Other">Other</option>
+      </select>
+    </div>
+    <textarea id="fBody" maxlength="2000" placeholder="What did you achieve today?"></textarea>
+    <button class="btn" id="addBtn" type="button">Add</button>
+    <div class="msg" id="aMsg" role="status"></div>
+  </div>
+
+  <div class="card">
+    <h2>Guide me</h2>
+    <p class="hint">The AI reads your last 30 days of this journal and suggests what to try next. It runs only when you press the button. It is a coach, not financial advice.</p>
+    <button class="btn" id="guideBtn" type="button">Guide me</button>
+    <input id="askQ" type="text" maxlength="300" autocomplete="off" placeholder="Or ask your journal a question">
+    <button class="btn alt" id="askBtn" type="button">Ask</button>
+    <div class="out hidden" id="out"></div>
+    <div class="msg err" id="gMsg" role="status"></div>
+  </div>
+
+  <div class="card">
+    <h2>My days</h2>
+    <div id="days"></div>
+    <p class="hint" id="empty">Loading…</p>
+  </div>
+</div>
+<script src="js/nav.js" defer></script>
+<script>
+(function(){
+var sb=window.supabase.createClient('https://vauudtedojtcveiqajlr.supabase.co','sb_publishable_mKrbrP7s7BLQgb6u0IQ8xg_wn--izVE');
+var $=function(i){return document.getElementById(i)};
+var T=function(s){return(window.LNE_I18N&&LNE_I18N.t)?LNE_I18N.t(s):s};
+var LN={en:'English',ar:'Arabic',fr:'French',es:'Spanish',zh:'Simplified Chinese'};
+var rows=[],kind='win';
+function ymd(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function daysAgo(n){var d=new Date();d.setDate(d.getDate()-n);return ymd(d)}
+function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!==undefined)n.textContent=x;return n}
+function say(id,t,ok){var m=$(id);m.textContent=t||'';m.className='msg'+(t&&!ok?' err':'')}
+function cur(){try{return localStorage.getItem('lne_journal_cur')||''}catch(e){return''}}
+function money(n){return (Math.round(n*100)/100).toLocaleString()+(cur()?' '+cur():'')}
+function sumSpend(list){return list.filter(function(r){return r.kind==='spend'}).reduce(function(a,r){return a+Number(r.amount||0)},0)}
+function stats(){
+  var t=ymd(new Date()),m=t.slice(0,7);
+  var today=sumSpend(rows.filter(function(r){return r.day===t})),month=sumSpend(rows.filter(function(r){return r.day.slice(0,7)===m}));
+  var wk=daysAgo(6),wins=rows.filter(function(r){return r.kind==='win'&&r.day>=wk}).length;
+  var b=$('stats');b.textContent='';
+  [[money(today),'Spent today'],[money(month),'Spent this month'],[String(wins),'Wins this week']].forEach(function(x){
+    var d=el('div','st');d.appendChild(el('b','',x[0])).setAttribute('data-no-i18n','');d.appendChild(el('span','',T(x[1])));b.appendChild(d)});
+}
+function label(r){
+  if(r.kind==='spend')return T('Spent')+': '+money(Number(r.amount||0))+' · '+T(r.category||'Other')+(r.body?' — '+r.body:'');
+  return (r.kind==='win'?'🏆 ':'📝 ')+r.body;
+}
+function paint(){
+  stats();
+  var box=$('days');box.textContent='';
+  var by={};rows.forEach(function(r){(by[r.day]=by[r.day]||[]).push(r)});
+  var ds=Object.keys(by).sort().reverse().slice(0,14);
+  ds.forEach(function(d){
+    var h=el('div','dayh',d);h.setAttribute('data-no-i18n','');box.appendChild(h);
+    var tot=sumSpend(by[d]);if(tot>0)box.appendChild(el('div','hint',T('Spent')+': '+money(tot))).setAttribute('data-no-i18n','');
+    by[d].forEach(function(r){
+      var it=el('div','it');var s=el('div','',label(r));s.setAttribute('data-no-i18n','');it.appendChild(s);
+      var x=el('button','x','×');x.type='button';x.setAttribute('aria-label',T('Delete'));
+      x.onclick=async function(){
+        if(!confirm(T('Delete this entry? This cannot be undone.')))return;
+        var e=await sb.from('lne_journal').delete().eq('id',r.id);
+        if(e.error){say('aMsg',T('Could not delete. Please try again.'));return}
+        await load();
+      };
+      it.appendChild(x);box.appendChild(it);
+    });
+  });
+  $('empty').textContent=ds.length?'':T('Your journal is empty. Add what you achieved or spent today.');
+}
+async function load(){
+  var r=await sb.from('lne_journal').select('*').gte('day',daysAgo(90)).order('day',{ascending:false}).order('created_at',{ascending:false}).limit(1000);
+  if(r.error){$('empty').textContent=T('Could not load your journal. Please try again.');return}
+  rows=r.data||[];paint();
+}
+document.querySelectorAll('.tb').forEach(function(b){b.onclick=function(){
+  kind=b.getAttribute('data-k');
+  document.querySelectorAll('.tb').forEach(function(x){x.classList.toggle('on',x===b)});
+  $('amtRow').style.display=kind==='spend'?'flex':'none';
+  $('fBody').placeholder=T(kind==='win'?'What did you achieve today?':kind==='spend'?'What was it for? (optional)':'Write about your day…');
+}});
+$('cur').value=cur();
+$('cur').onchange=function(){try{localStorage.setItem('lne_journal_cur',$('cur').value.trim().toUpperCase().slice(0,6))}catch(e){}$('cur').value=cur();paint()};
+$('fDay').value=ymd(new Date());$('fDay').max=ymd(new Date());
+$('addBtn').onclick=async function(){
+  var body=$('fBody').value.trim(),day=$('fDay').value||ymd(new Date()),row={kind:kind,day:day,body:body};
+  if(kind==='spend'){
+    var a=parseFloat($('fAmt').value);if(!(a>=0)||$('fAmt').value===''){say('aMsg',T('Enter the amount.'));return}
+    row.amount=a;row.category=$('fCat').value;
+  }else if(!body){say('aMsg',T('Write something first.'));return}
+  $('addBtn').disabled=true;
+  var r=await sb.from('lne_journal').insert(row);
+  $('addBtn').disabled=false;
+  if(r.error){say('aMsg',T('Could not save. Please try again.'));return}
+  $('fBody').value='';$('fAmt').value='';say('aMsg',T('Saved.'),true);await load();
+};
+function lang(){var l='en';try{l=localStorage.getItem('language')||'en'}catch(e){}return LN[l]||'English'}
+async function ask(prompt,max,feature){
+  var r=await fetch('/api/ask-ai',{method:'POST',headers:await aiHeaders(sb),body:JSON.stringify({prompt:prompt,maxTokens:max,feature:feature})});
+  var d;try{d=await r.json()}catch(e){throw new Error(T('The AI could not be reached. Please try again.'))}
+  if(d.error)throw new Error(d.error);return String(d.text||'');
+}
+function digest(){
+  var from=daysAgo(29),list=rows.filter(function(r){return r.day>=from});
+  var cats={};list.filter(function(r){return r.kind==='spend'}).forEach(function(r){var c=r.category||'Other';cats[c]=(cats[c]||0)+Number(r.amount||0)});
+  var w1=sumSpend(rows.filter(function(r){return r.day>=daysAgo(6)})),w0=sumSpend(rows.filter(function(r){return r.day>=daysAgo(13)&&r.day<daysAgo(6)}));
+  var s='Currency: '+(cur()||'(not set)')+'\nSpending last 7 days: '+w1+'; the 7 days before: '+w0+'\nSpending by category (30 days): '+JSON.stringify(cats)+'\nDays with an entry (30 days): '+new Set(list.map(function(r){return r.day})).size+'\n\nENTRIES (newest first):\n';
+  var used=s.length;
+  list.forEach(function(r){var l=r.day+' '+r.kind+(r.kind==='spend'?' '+r.amount+' '+(r.category||''):'')+': '+(r.body||'').slice(0,200)+'\n';if(used+l.length<9000){s+=l;used+=l.length}});
+  return s;
+}
+async function run(extra,feature){
+  if(!rows.length){say('gMsg',T('Your journal is empty. Add what you achieved or spent today.'));return}
+  $('guideBtn').disabled=true;$('askBtn').disabled=true;say('gMsg','');$('out').classList.add('hidden');
+  try{
+    var t=await ask('You are a warm, practical coach reading a personal journal of daily wins, spending and notes. Use ONLY the journal data below. Do not invent facts. Do not give investment, tax or legal advice. If there is little data, say what to record next. Reply in '+lang()+'. '+extra+'\n\nJOURNAL DATA:\n'+digest(),700,feature);
+    $('out').textContent=t;$('out').classList.remove('hidden');
+  }catch(e){say('gMsg',e.message||T('The AI could not be reached. Please try again.'))}
+  $('guideBtn').disabled=false;$('askBtn').disabled=false;
+}
+$('guideBtn').onclick=function(){run('Give: (1) What I notice, up to 3 short bullets. (2) What to try this week, up to 3 concrete steps. (3) One question to reflect on.','journal-guide')};
+$('askBtn').onclick=function(){var q=$('askQ').value.trim();if(!q)return;run('Answer this question from the journal: '+q,'journal-ask')};
+(async function(){
+  var s=await sb.auth.getSession();
+  if(!(s.data&&s.data.session)){location.href='skillstream-login.html';return}
+  await load();
+})();
+})();
+</script>
+</body>
+</html>
