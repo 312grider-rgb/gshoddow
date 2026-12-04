@@ -60,7 +60,9 @@ html[data-theme="dark"] .out{background:#3a2814}
     <input id="fDay" type="date">
     <div class="tabs" style="margin-top:8px">
       <button class="tb on" type="button" data-k="win">I achieved</button>
+      <button class="tb" type="button" data-k="learnt">I learnt</button>
       <button class="tb" type="button" data-k="spend">I spent</button>
+      <button class="tb" type="button" data-k="missed">I didn't do</button>
       <button class="tb" type="button" data-k="note">Note</button>
     </div>
     <div class="row" id="amtRow" style="display:none">
@@ -115,7 +117,7 @@ function stats(){
 }
 function label(r){
   if(r.kind==='spend')return T('Spent')+': '+money(Number(r.amount||0))+' · '+T(r.category||'Other')+(r.body?' — '+r.body:'');
-  return (r.kind==='win'?'🏆 ':'📝 ')+r.body;
+  return ({win:'🏆 ',learnt:'📚 ',missed:'⏳ '}[r.kind]||'📝 ')+r.body;
 }
 function paint(){
   stats();
@@ -148,7 +150,7 @@ document.querySelectorAll('.tb').forEach(function(b){b.onclick=function(){
   kind=b.getAttribute('data-k');
   document.querySelectorAll('.tb').forEach(function(x){x.classList.toggle('on',x===b)});
   $('amtRow').style.display=kind==='spend'?'flex':'none';
-  $('fBody').placeholder=T(kind==='win'?'What did you achieve today?':kind==='spend'?'What was it for? (optional)':'Write about your day…');
+  $('fBody').placeholder=T({win:'What did you achieve today?',learnt:'What did you learn today?',missed:'What did you not do, and why?',spend:'What was it for? (optional)'}[kind]||'Write about your day…');
 }});
 $('cur').value=cur();
 $('cur').onchange=function(){try{localStorage.setItem('lne_journal_cur',$('cur').value.trim().toUpperCase().slice(0,6))}catch(e){}$('cur').value=cur();paint()};
@@ -184,12 +186,12 @@ async function run(extra,feature){
   if(!rows.length){say('gMsg',T('Your journal is empty. Add what you achieved or spent today.'));return}
   $('guideBtn').disabled=true;$('askBtn').disabled=true;say('gMsg','');$('out').classList.add('hidden');
   try{
-    var t=await ask('You are a warm, practical coach reading a personal journal of daily wins, spending and notes. Use ONLY the journal data below. Do not invent facts. Do not give investment, tax or legal advice. If there is little data, say what to record next. Reply in '+lang()+'. '+extra+'\n\nJOURNAL DATA:\n'+digest(),700,feature);
+    var t=await ask('You are a warm, practical coach reading a personal journal. Entry kinds: win = something achieved, learnt = something learned, spend = money spent, missed = something the user meant to do but did not (be kind, look for patterns and gentle fixes), note = free note. Use ONLY the journal data below. Do not invent facts. Do not give investment, tax or legal advice. If there is little data, say what to record next. Reply in '+lang()+'. '+extra+'\n\nJOURNAL DATA:\n'+digest(),700,feature);
     $('out').textContent=t;$('out').classList.remove('hidden');
   }catch(e){say('gMsg',e.message||T('The AI could not be reached. Please try again.'))}
   $('guideBtn').disabled=false;$('askBtn').disabled=false;
 }
-$('guideBtn').onclick=function(){run('Give: (1) What I notice, up to 3 short bullets. (2) What to try this week, up to 3 concrete steps. (3) One question to reflect on.','journal-guide')};
+$('guideBtn').onclick=function(){run('Give: (1) What I notice, up to 3 short bullets (include patterns in what I learnt and what I did not do). (2) What to try this week, up to 3 concrete steps. (3) One question to reflect on.','journal-guide')};
 $('askBtn').onclick=function(){var q=$('askQ').value.trim();if(!q)return;run('Answer this question from the journal: '+q,'journal-ask')};
 (async function(){
   var s=await sb.auth.getSession();
