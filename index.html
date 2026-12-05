@@ -17,61 +17,94 @@ try {
 <link href="css/rtl.css?v=2" rel="stylesheet">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#6B3A14">
+<meta name="theme-color" content="#0A1440">
 <title>Paradise Of The Eternal Learners — Learning Never Ends</title>
 <style>
-  :root{--ink:#4a2a0c; --line:#E7D3B0; --mut:#7a5a3a;}
+  :root{--gold:#F7C65A;--ink:#fff;--glass:rgba(26,58,154,.35)}
   *{box-sizing:border-box}
-  body{margin:0; min-height:100vh; background:#F5EBD8; color:var(--ink); font-family:'Inter',system-ui,-apple-system,sans-serif; font-size:17px;}
-  header{position:relative; overflow:hidden; background:linear-gradient(170deg,#0F1B33 0%,#1d2b4a 55%,#3a3f55 100%); color:#fff; padding:26px 18px 46px; text-align:center;}
-  header:before{content:""; position:absolute; inset:0; background:radial-gradient(60% 60% at 82% 18%,rgba(247,198,90,.34),transparent 60%),radial-gradient(50% 40% at 8% 92%,rgba(247,198,90,.14),transparent 70%);}
-  header>*{position:relative}
-  header img{width:92px; height:92px; border-radius:23px; display:block; margin:0 auto 10px; box-shadow:0 0 30px rgba(247,198,90,.4);}
-  .eyebrow{color:#F7C65A; letter-spacing:3px; font-size:12px; font-weight:700; text-transform:uppercase;}
-  h1{margin:8px 0 8px; font-size:27px; line-height:1.2;}
-  header p{margin:0; opacity:.92; font-size:16px;}
-  .sheet{position:relative; margin-top:-24px; background:#F5EBD8; border-radius:26px 26px 0 0; box-shadow:0 -4px 18px rgba(247,198,90,.3); padding:6px 0 0;}
-  .wrap{max-width:520px; margin:0 auto; padding:16px 16px 40px;}
-  h2{display:flex; align-items:center; gap:10px; font-size:13px; letter-spacing:1.5px; text-transform:uppercase; color:#8A5A14; margin:6px 2px 12px; font-weight:800;}
-  h2:before,h2:after{content:""; flex:1; height:1px; background:rgba(212,135,42,.55);}
-  .opt{display:flex; align-items:center; gap:10px; background:linear-gradient(#FFFBF2,#F7EAD0); border:1.5px solid #D4872A; border-radius:20px; padding:10px 12px; margin-bottom:12px; text-decoration:none; color:var(--ink); box-shadow:0 3px 12px rgba(212,135,42,.25); min-height:70px;}
-  .opt b{display:block; font-size:17px; line-height:1.25;}
-  .opt small{display:block; color:var(--mut); font-size:14px; margin-top:2px; line-height:1.3;}
-  .opt .icon{flex:none;}
-  .opt>span:nth-child(2){flex:1}
-  .opt:after{content:"›"; flex:none; width:26px; height:26px; border-radius:13px; background:#C4821C; color:#fff; display:flex; align-items:center; justify-content:center; font-size:18px; line-height:1;}
-  [dir=rtl] .opt:after{content:"‹"}
-  .opt.soft{box-shadow:none; background:transparent; border:1.5px dashed #CDB88E;}
-  .hub{display:flex; flex-direction:column; align-items:flex-start; gap:12px; background:linear-gradient(135deg,#0F1B33,#2a3a5e); color:#fff; border-radius:20px; padding:16px; margin:6px 0 4px; text-decoration:none;}
-  .hub b{display:block; font-size:18px; color:#F7C65A;}
-  .hub small{display:block; font-size:14px; opacity:.92; margin-top:3px;}
-  .hub u{flex:none; text-decoration:none; background:linear-gradient(#F7C65A,#D4872A); color:#4a2a0c; font-weight:700; border-radius:12px; padding:9px 14px; font-size:15px;}
-  .login{text-align:center; margin-top:16px; color:var(--mut);}
-  .login a{color:#8A4B12; font-weight:700; text-decoration:none;}
-  .tag{text-align:center; margin-top:18px; color:#8A5A14; font-weight:600; font-size:15px;}
-  .gap{height:6px}
+  html{background:#070E2E;overflow-x:hidden}
+  body{margin:0;min-height:100vh;color:#fff;font-family:'Inter',system-ui,-apple-system,sans-serif;font-size:16px;position:relative;overflow-x:hidden;
+    background:radial-gradient(90% 40% at 85% 6%,rgba(74,44,154,.35) 0%,transparent 70%),radial-gradient(90% 40% at 10% 30%,rgba(26,90,208,.33) 0%,transparent 70%),linear-gradient(#0B1B54 0%,#0A1440 45%,#070E2E 100%)}
+  body:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(1.5px 1.5px at 8% 12%,#fff 50%,transparent),radial-gradient(1.5px 1.5px at 30% 6%,rgba(255,255,255,.6) 50%,transparent),radial-gradient(2px 2px at 70% 14%,#fff 50%,transparent),radial-gradient(1.5px 1.5px at 90% 30%,rgba(255,255,255,.55) 50%,transparent),radial-gradient(1.5px 1.5px at 15% 40%,rgba(255,255,255,.55) 50%,transparent),radial-gradient(2px 2px at 60% 36%,rgba(255,255,255,.5) 50%,transparent)}
+  .wrap{position:relative;max-width:520px;margin:0 auto;padding:14px 14px 40px}
+  .brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:14px;line-height:1.1}
+  .brand img{width:38px;height:38px;border-radius:11px;background:#0E1B3D;padding:3px;border:1px solid rgba(91,140,255,.55)}
+  .lp-hero{text-align:center;padding:4px 4px 0}
+  .lp-hero img{width:min(190px,52vw);height:auto;display:block;margin:0 auto;filter:drop-shadow(0 0 28px rgba(247,198,90,.5)) drop-shadow(0 0 40px rgba(59,108,255,.4))}
+  .lp-hero small{display:block;letter-spacing:3px;font-size:12px;font-weight:600;margin-top:2px}
+  .lp-hero h1{margin:2px 0 6px;font-size:clamp(28px,9vw,36px);line-height:1.12;color:#FFE08A;background:linear-gradient(#fff 0%,#FFE08A 70%,#F7A81C 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .lp-hero p{margin:3px 0 0;font-size:15px;opacity:.92;line-height:1.45}
+  .cta{display:block;margin:18px 0 0;text-align:center;text-decoration:none;background:linear-gradient(#FFD36B,#F29A1F);color:#4a2a0c;font-weight:900;font-size:19px;border-radius:18px;padding:16px 12px;box-shadow:0 0 26px rgba(247,168,28,.45),0 8px 20px rgba(0,0,0,.4)}
+  .cta small{display:block;font-weight:600;font-size:13px;margin-top:3px}
+  .pan{margin:30px 0 0;border:1.5px solid rgba(91,140,255,.45);border-radius:22px;padding:26px 8px 10px;background:rgba(255,255,255,.05);position:relative}
+  .pan h2{position:absolute;top:-15px;left:50%;transform:translateX(-50%);background:#0A1440;border:1.5px solid var(--gold);color:#FFE08A;border-radius:999px;padding:6px 16px;font-size:13px;margin:0;white-space:nowrap;letter-spacing:.5px}
+  .j{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
+  .jc{display:flex;align-items:center;gap:12px;text-decoration:none;border-radius:16px;padding:10px 12px;font-size:17px;font-weight:800;color:#0E1B3D;min-width:0}
+  .jc .ic{flex:none}.jc .tx{flex:1;min-width:0}.jc .tx span{display:block;line-height:1.25}
+  .jc small{display:block;font-weight:500;font-size:14px;margin-top:2px;line-height:1.3}
+  .jc:after{content:"›";flex:none;width:26px;height:26px;border-radius:13px;background:#0E1B3D;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px}
+  [dir=rtl] .jc:after{content:"‹"}
+  .jc.a{background:linear-gradient(#CFE3FF,#7FB0FF)}.jc.b{background:linear-gradient(#FFF0CF,#F3B84A)}.jc.c{background:linear-gradient(#EADBFF,#A98BF0)}
+  .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+  .t{display:block;overflow-wrap:normal;text-decoration:none;color:#fff;background:linear-gradient(160deg,rgba(26,58,154,.55),rgba(14,27,92,.55));border:1px solid rgba(91,140,255,.5);border-radius:16px;padding:11px;font-size:14px;font-weight:800;min-width:0;box-shadow:inset 0 0 18px rgba(59,108,255,.15)}
+  .t .ic{display:block;margin-bottom:6px}
+  .t small{display:block;font-weight:500;font-size:12px;opacity:.85;margin-top:3px;line-height:1.35}
+  .t.gold{background:linear-gradient(160deg,rgba(107,74,0,.55),rgba(58,42,10,.55));border-color:rgba(247,198,90,.55)}
+  .jr{margin:16px 0 0;border:1.5px solid rgba(91,140,255,.45);border-radius:20px;padding:12px 6px 10px;background:rgba(255,255,255,.05)}
+  .jr h3{margin:0 0 10px;font-size:15px;color:#FFE08A;text-align:center}
+  .path{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 4px;font-size:13px;text-align:center;font-weight:600}
+  .path div{min-width:0}.path .ic{display:flex;justify-content:center;margin-bottom:4px}
+  .tr{margin:14px 0 0;border-radius:18px;background:linear-gradient(135deg,#6B4A00,#C98A1B 50%,#6B4A00);border:1.5px solid #FFD36B;text-align:center;padding:14px;font-weight:900;font-size:16px;color:#FFF3C4;box-shadow:0 0 22px rgba(247,168,28,.35)}
+  .login{text-align:center;margin-top:18px;font-size:15px;opacity:.95}
+  .login a{color:var(--gold);font-weight:800;text-decoration:none}
+  .tag{text-align:center;margin-top:14px;color:#cfe0ff;font-weight:600;font-size:14px}
+  .ic [data-ic]{display:inline-block}
 </style>
 </head>
 <body>
-<header>
-  <img src="css/logo-mark2.png" alt="" width="92" height="92">
-  <div class="eyebrow">Learning Never Ends</div>
-  <h1>Paradise Of The Eternal Learners</h1>
-  <p>Learn anything. Teach what you know.</p>
-</header>
-<div class="sheet"><div class="wrap">
-  <h2>Join us — it is free</h2>
-  <a class="opt" href="skillstream-login.html?mode=signup&amp;role=student" data-v="click-student"><span class="icon" data-ic="stud"></span><span><b>I am a learner</b><small>Register and start learning</small></span></a>
-  <a class="opt" href="skillstream-login.html?mode=signup&amp;role=parent" data-v="click-parent"><span class="icon" data-ic="user"></span><span><b>I am a parent</b><small>Follow your child's progress</small></span></a>
-  <a class="opt" href="skillstream-login.html?mode=signup&amp;role=teacher" data-v="click-teacher"><span class="icon" data-ic="teach"></span><span><b>I am a mentor</b><small>Register and share what you know</small></span></a>
-  <div class="gap"></div>
-  <h2>Not ready yet?</h2>
-  <a class="opt" href="skillstream-login.html?mode=signup&amp;role=student" data-v="click-test"><span class="icon" data-ic="lvl"></span><span><b>Test your level</b><small>Free after you sign up</small></span></a>
-  <a class="opt soft" href="skillstream-visitor.html" data-v="click-visitor"><span class="icon" data-ic="econ"></span><span><b>Explore as a visitor</b><small>Look around without an account</small></span></a>
-  <a class="hub" href="skillstream-visitor.html" data-v="click-hub"><span><b>AI Learning Hub</b><small>Your personal AI learning companion</small></span><u>Learn more</u></a>
+<div class="wrap">
+  <div class="brand"><img src="css/logo-mark-t.png" alt="" width="38" height="38"><div>Learning<br>Never Ends</div></div>
+  <div class="lp-hero">
+    <img src="css/logo-mark-t.png" alt="" width="200" height="200" fetchpriority="high">
+    <small>Welcome to</small>
+    <h1>Learning Never Ends</h1>
+    <p>Paradise Of The Eternal Learners</p>
+    <p>Learn anything. Teach what you know.</p>
+  </div>
+  <a class="cta" href="skillstream-login.html?mode=signup&amp;role=student" data-v="click-student">Start Your Journey — it is free<small>Takes one minute. No card needed.</small></a>
+
+  <div class="pan">
+    <h2>Choose Your Journey</h2>
+    <div class="j">
+      <a class="jc a" href="skillstream-login.html?mode=signup&amp;role=student" data-v="click-student"><span class="ic"><span data-ic="stud"></span></span><span class="tx"><span>I am a learner</span><small>Register and start learning</small></span></a>
+      <a class="jc b" href="skillstream-login.html?mode=signup&amp;role=parent" data-v="click-parent"><span class="ic"><span data-ic="user"></span></span><span class="tx"><span>I am a parent</span><small>Follow your child's progress</small></span></a>
+      <a class="jc c" href="skillstream-login.html?mode=signup&amp;role=teacher" data-v="click-teacher"><span class="ic"><span data-ic="teach"></span></span><span class="tx"><span>I am a mentor</span><small>Register and share what you know</small></span></a>
+    </div>
+  </div>
+
+  <div class="g">
+    <a class="t" href="skillstream-login.html?mode=signup&amp;role=student" data-v="click-test"><span class="ic"><span data-ic="lvl"></span></span>Test your level<small>Free after you sign up</small></a>
+    <a class="t" href="skillstream-visitor.html" data-v="click-visitor"><span class="ic"><span data-ic="opp"></span></span>Explore without an account<small>Discover our universe</small></a>
+    <a class="t" href="skillstream-visitor.html" data-v="click-hub"><span class="ic"><span data-ic="ask"></span></span>AI Learning Hub<small>Your personal AI learning companion</small></a>
+    <a class="t gold" href="skillstream-visitor.html" data-v="click-visitor"><span class="ic"><span data-ic="star"></span></span>Games<small>Learn · Play · Earn</small></a>
+  </div>
+
+  <div class="jr">
+    <h3>Your Infinite Journey</h3>
+    <div class="path">
+      <div><span class="ic"><span data-ic="opp"></span></span>Discover</div>
+      <div><span class="ic"><span data-ic="lvl"></span></span>Set goals</div>
+      <div><span class="ic"><span data-ic="learn"></span></span>Learn</div>
+      <div><span class="ic"><span data-ic="quiz"></span></span>Practise</div>
+      <div><span class="ic"><span data-ic="trophy"></span></span>Challenges</div>
+      <div><span class="ic"><span data-ic="econ"></span></span>My progress</div>
+      <div><span class="ic"><span data-ic="chat"></span></span>Share</div>
+    </div>
+  </div>
+  <div class="tr">Grow Beyond Limits ∞</div>
   <div class="login">Already have an account? <a href="skillstream-login.html">Log in</a></div>
   <div class="tag">A lifetime of learning awaits you</div>
-</div></div>
+</div>
 <script src="js/lne-visits.js?v=1"></script>
 <script>
 window.LNE_VISIT && LNE_VISIT('landing');
