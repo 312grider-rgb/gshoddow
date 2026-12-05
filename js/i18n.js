@@ -28,7 +28,7 @@
   try { if (!document.getElementById('lneUniverseCss')) { var uv = document.createElement('link'); uv.id = 'lneUniverseCss'; uv.rel = 'stylesheet'; uv.href = 'css/universe.css?v=1'; (document.head || root).appendChild(uv); } } catch (e) {}
   // The sci-fi world (css/scifi.css) sits on top of the Learning Universe look.
   // Lite look (css/lite.css): bigger text, softer cards. Loads last so it wins.
-  try { if (!document.getElementById('lneLiteCss')) { var lt = document.createElement('link'); lt.id = 'lneLiteCss'; lt.rel = 'stylesheet'; lt.href = 'css/lite.css?v=16'; (document.head || root).appendChild(lt); } } catch (e) {}
+  try { if (!document.getElementById('lneLiteCss')) { var lt = document.createElement('link'); lt.id = 'lneLiteCss'; lt.rel = 'stylesheet'; lt.href = 'css/lite.css?v=17'; (document.head || root).appendChild(lt); } } catch (e) {}
   // Glow: gold glow, cleaner headings (css/glow.css). Loads after the lite look.
   try { if (!document.getElementById('lneGlowCss')) { var gl = document.createElement('link'); gl.id = 'lneGlowCss'; gl.rel = 'stylesheet'; gl.href = 'css/glow.css?v=1'; (document.head || root).appendChild(gl); } } catch (e) {}
   // Same text size everywhere (js/lite.js).
