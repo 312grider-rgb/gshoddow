@@ -96,7 +96,7 @@
     <div id="teachHint" style="display:none; font-size:12.5px; color:#6B6558; margin-top:8px; line-height:1.5;">Teachers are approved by our team. You will start as a learner, then apply to teach after you sign in.</div>
   </div>
 
-  <label>Email or username</label>
+  <label>Email, phone number or username</label>
   <input type="text" inputmode="email" autocapitalize="none" autocomplete="username" id="email" placeholder="you@example.com">
 
   <label>Password</label>
@@ -122,6 +122,25 @@ const SUPABASE_ANON_KEY = 'sb_publishable_mKrbrP7s7BLQgb6u0IQ8xg_wn--izVE';
 let sb = null, _initErr = '';
 try { sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); }
 catch(e){ _initErr = String((e && e.message) || e); }
+
+
+// Phone numbers: turned into digits (Sudan local numbers get 249). Same rules as api/phone-signup.js.
+const PHONE_DOMAIN = 'phone.gshoddow.vercel.app';
+function phoneKey(raw){
+  var s = String(raw || '').trim();
+  if(/[a-z@]/i.test(s)) return '';
+  var plus = s.charAt(0) === '+';
+  s = s.replace(/[\s\-().]/g, '');
+  if(!/^\+?\d+$/.test(s)) return '';
+  var d = s.replace(/^\+/, '');
+  if(!plus && d.slice(0, 2) === '00'){ d = d.slice(2); plus = true; }
+  if(!plus){
+    if(/^0\d{9}$/.test(d)) d = '249' + d.slice(1);
+    else if(/^[19]\d{8}$/.test(d)) d = '249' + d;
+    else if(d.length < 10) return '';
+  }
+  return /^[1-9]\d{7,14}$/.test(d) ? d : '';
+}
 
 let mode = 'login';
 let selectedRole = 'student';
@@ -215,7 +234,9 @@ async function handleSubmit(){
   let email = document.getElementById('email').value.trim();
   const password = document.getElementById('password').value;
   // A student made by a teacher has no email: they log in with a username (the page adds the hidden address).
-  if(mode === 'login' && email && email.indexOf('@') < 0) email = email.toLowerCase().replace(/\s+/g, '') + '@students.gshoddow.vercel.app';
+  const phoneDigits = (email && email.indexOf('@') < 0) ? phoneKey(email) : '';
+  if(mode === 'login' && phoneDigits) email = phoneDigits + '@' + PHONE_DOMAIN;
+  else if(mode === 'login' && email && email.indexOf('@') < 0) email = email.toLowerCase().replace(/\s+/g, '') + '@students.gshoddow.vercel.app';
 
   if(!email || !password){
     showMsg('Please enter your email and password.', 'error');
@@ -258,6 +279,26 @@ async function handleSubmit(){
         return;
       }
 
+      if(email.indexOf('@') < 0){
+        // Phone sign-up (learners only). The server makes the account, then we log in.
+        if(!phoneDigits){ showMsg('Enter a valid email, or a phone number with the country code, for example +249912345678.', 'error'); return; }
+        if(selectedRole !== 'student'){ showMsg('Teachers and parents sign up with an email.', 'error'); return; }
+        let pr, pj = {};
+        try { pr = await fetch('/api/phone-signup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: fullName, phone: email, password }) }); pj = await pr.json().catch(function(){ return {}; }); }
+        catch(e){ showMsg('Something went wrong connecting to the server. Try again.', 'error'); return; }
+        if(!pr.ok){
+          const m = { exists: 'This number is already registered. Please log in.', rate: 'Too many sign-ups from this connection. Try again later.', phone: 'Enter a valid email, or a phone number with the country code, for example +249912345678.', password: 'Password must be at least 8 characters.' };
+          showMsg(m[pj.error] || 'Could not create the account. Try again.', 'error');
+          return;
+        }
+        const li = await sb.auth.signInWithPassword({ email: phoneDigits + '@' + PHONE_DOMAIN, password });
+        if(li.error){ showMsg('Account created. Please log in with your phone number.', 'success'); setMode('login'); return; }
+        try { localStorage.removeItem('lne_view'); } catch(e){}
+        try { await savePendingLevelTest(li.data.user.id); } catch(e){}
+        window.location.href = 'skillstream-dashboard.html';
+        return;
+      }
+
       const { data, error } = await sb.auth.signUp({
         email,
         password,
@@ -296,6 +337,7 @@ async function handleSubmit(){
 
 async function forgotPassword(){
   const email = document.getElementById('email').value.trim();
+  if(email && email.indexOf('@') < 0 && phoneKey(email)){ showMsg('Accounts made with a phone number have no email. Ask the admin to reset your password.', 'error'); return; }
   if(email && email.indexOf('@') < 0){ showMsg('Your teacher made this account. Ask your teacher for a new code.', 'error'); return; }
   if(!email){
     showMsg('Enter your email above first, then tap "Forgot password?" again.', 'error');
