@@ -147,6 +147,83 @@
     </div>
   </div>
 
+  <div class="section-title" id="titleCardColours">Card colours</div>
+  <div class="card" id="ccCard" style="padding:14px 14px 16px;">
+    <div class="desc" style="margin-bottom:12px;">Choose the colour inside your cards. It is saved on this phone.</div>
+    <div class="cc-seg" id="ccSeg"><button type="button" data-m="auto">Automatic</button><button type="button" data-m="one">One colour</button><button type="button" data-m="plain">Plain</button></div>
+    <div id="ccAll">
+      <div class="cc-h">Pick a colour for all cards</div>
+      <div class="cc-grid" id="ccGrid"></div>
+      <div class="cc-h">Or a different colour for each world</div>
+      <div id="ccWorlds"></div>
+    </div>
+    <div class="cc-prev" id="ccPrev"><b>This is how your cards look.</b><span>Colours change on every page.</span></div>
+    <button type="button" class="cc-reset" id="ccReset">Reset to automatic</button>
+  </div>
+  <style>
+    .cc-seg{display:flex;background:#F1E7D0;border-radius:12px;padding:3px;margin-bottom:14px}
+    .cc-seg button{flex:1 1 auto;border:0;background:none;padding:9px 4px;font-weight:600;font-size:13px;font-family:inherit;border-radius:10px;color:#6B5A36;cursor:pointer}
+    .cc-seg button.on{background:#fff;color:#3B2A12;box-shadow:0 1px 4px #0002}
+    .cc-h{font-size:13px;font-weight:700;margin:14px 0 8px;color:var(--ink)}
+    .cc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:10px 6px}
+    .cc-grid .it{text-align:center;font-size:10px;color:#6B6558;min-width:0;overflow-wrap:normal}
+    .cc-dot{display:block;width:40px;height:40px;margin:0 auto 3px;border-radius:50%;border:2.5px solid var(--o);background:var(--b);position:relative;cursor:pointer;padding:0}
+    .cc-dot.on::after{content:"\2713";position:absolute;inset:0;display:grid;place-items:center;font:700 16px sans-serif;color:var(--o)}
+    .cc-dot.custom{border-style:dashed;overflow:hidden}
+    .cc-dot input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+    .cc-w{border:1.5px solid var(--o);background:var(--b);border-radius:12px;padding:8px 10px;margin-bottom:8px}
+    .cc-w b{display:block;font-size:13px;margin-bottom:6px;color:#2B2112}
+    .cc-strip{display:flex;gap:7px;overflow-x:auto;padding:2px 2px 4px;scrollbar-width:none}
+    .cc-strip .cc-dot{width:26px;min-width:26px;height:26px;margin:0;border-width:2px}
+    .cc-strip .cc-dot.on{outline:2px solid #3B2A12;outline-offset:1px}
+    .cc-strip .cc-dot.on::after{content:none}
+    .cc-strip .cc-dot.auto{border-style:dashed;background:#fff}
+    .cc-prev{margin-top:14px;border:1.5px solid var(--wa);border-top:5px solid var(--wa);background:var(--wf);border-radius:14px;padding:12px 14px;color:#2B2112}
+    .cc-prev b{display:block;font-size:14px;margin-bottom:2px}.cc-prev span{font-size:12.5px;color:#5A4E3A}
+    .cc-reset{width:100%;margin-top:12px;padding:10px;border-radius:12px;border:1.5px solid #CDBF9F;background:none;font-weight:600;font-size:13px;font-family:inherit;color:#6B5A36;cursor:pointer}
+  </style>
+  <script>
+  (function(){
+    var C = window.LNE_CC; if(!C) { var cc = document.getElementById('ccCard'); if(cc) cc.style.display='none'; return; }
+    var NAMES = {gold:'Gold',teal:'Teal',blue:'Blue',green:'Green',rose:'Rose',lavender:'Lavender',mint:'Mint',peach:'Peach',sky:'Sky',sand:'Sand',slate:'Slate',pink:'Pink',lime:'Lime',white:'White'};
+    var WORLDS = [['home','Home'],['discover','Discover'],['ai','AI'],['progress','My progress'],['community','Community']];
+    function dot(k, on, extra){ var t = C.triple(k) || ['#CDBF9F','#8A5A0C','#fff']; var d = document.createElement('button'); d.type='button'; d.className='cc-dot'+(on?' on':'')+(extra?' '+extra:''); d.style.setProperty('--o',t[0]); d.style.setProperty('--b',t[2]); return d; }
+    function customInput(cur, onpick){ var i = document.createElement('input'); i.type='color'; i.value = /^#[0-9a-fA-F]{6}$/.test(cur||'') ? cur : '#7A5FB5'; i.onchange = function(){ onpick(i.value); }; return i; }
+    function save(o){ C.set(o); render(); }
+    function render(){
+      var st = C.get();
+      Array.prototype.forEach.call(document.querySelectorAll('#ccSeg button'), function(b){ b.classList.toggle('on', b.getAttribute('data-m') === st.m); });
+      document.getElementById('ccAll').style.display = st.m === 'plain' ? 'none' : 'block';
+      var g = document.getElementById('ccGrid'); g.innerHTML = '';
+      Object.keys(NAMES).forEach(function(k){
+        var it = document.createElement('div'); it.className='it';
+        var d = dot(k, st.m==='one' && st.one===k); d.onclick = function(){ st.m='one'; st.one=k; save(st); };
+        it.appendChild(d); it.appendChild(document.createTextNode(NAMES[k])); g.appendChild(it);
+      });
+      var it = document.createElement('div'); it.className='it';
+      var cd = dot(st.one && !NAMES[st.one] ? st.one : '', st.m==='one' && st.one && !NAMES[st.one], 'custom');
+      cd.appendChild(customInput(st.one, function(v){ st.m='one'; st.one=v; save(st); }));
+      it.appendChild(cd); it.appendChild(document.createTextNode('Custom…')); g.appendChild(it);
+      var w = document.getElementById('ccWorlds'); w.innerHTML = '';
+      WORLDS.forEach(function(wd){
+        var cur = st.w[wd[0]] || '';
+        var box = document.createElement('div'); box.className='cc-w';
+        var t = C.triple(cur) || C.triple(st.m==='one' ? st.one : '') || C.palette[ {home:'gold',discover:'teal',ai:'blue',progress:'green',community:'rose'}[wd[0]] ];
+        box.style.setProperty('--o', t[0]); box.style.setProperty('--b', t[2]);
+        var h = document.createElement('b'); h.textContent = wd[1]; box.appendChild(h);
+        var strip = document.createElement('div'); strip.className='cc-strip';
+        var a = dot('', !cur, 'auto'); a.title='Automatic'; a.onclick = function(){ delete st.w[wd[0]]; save(st); }; strip.appendChild(a);
+        Object.keys(NAMES).forEach(function(k){ var d = dot(k, cur===k); d.title = NAMES[k]; d.onclick = function(){ st.w[wd[0]]=k; if(st.m==='auto') st.m='one'; save(st); }; strip.appendChild(d); });
+        var cdw = dot(cur && !NAMES[cur] ? cur : '', cur && !NAMES[cur], 'custom'); cdw.appendChild(customInput(cur, function(v){ st.w[wd[0]]=v; if(st.m==='auto') st.m='one'; save(st); })); strip.appendChild(cdw);
+        box.appendChild(strip); w.appendChild(box);
+      });
+    }
+    document.getElementById('ccSeg').addEventListener('click', function(e){ var b = e.target.closest('button'); if(!b) return; var st = C.get(); st.m = b.getAttribute('data-m'); save(st); });
+    document.getElementById('ccReset').onclick = function(){ save({m:'auto',one:'',w:{}}); };
+    render();
+  })();
+  </script>
+
   <div class="section-title" id="titleLanguage">Language</div>
   <div class="card">
     <div class="setting-row">
