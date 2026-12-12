@@ -18,7 +18,9 @@
   try { root.setAttribute('data-page', (location.pathname.split('/').pop() || 'index').replace(/\.html$/, '') || 'index'); } catch (e) {}
   try { var th0 = localStorage.getItem('lne_theme'); if (th0) root.setAttribute('data-theme', th0); } catch (e) {}
 
-  // ---- Card colours (Settings > Card colours). Saved on this phone only. ----
+  // ---- Card colours: ONE setting for the whole app, changed by an admin only (admin page "Card colours"). ----
+  // The choice is kept in the app_settings table (key 'card_colours'). Each phone keeps a copy so pages paint
+  // at once, and asks for a fresh copy at most every 10 minutes.
   try {
     var CCP = {
       gold:['#C98A1B','#8A5A0C','#FBEBC2'], teal:['#2A8C9A','#1F6F6B','#D6F0F2'], blue:['#2F5F9E','#244C80','#DCE8FA'],
@@ -31,20 +33,35 @@
     function ccMix(h, t, a) { var r = parseInt(h.substr(1, 2), 16), g = parseInt(h.substr(3, 2), 16), b = parseInt(h.substr(5, 2), 16), T = t ? 255 : 0;
       function m(x) { var v = Math.round(x + (T - x) * a); return ('0' + v.toString(16)).slice(-2); } return '#' + m(r) + m(g) + m(b); }
     function ccTriple(k) { if (CCP[k]) return CCP[k]; if (/^#[0-9a-fA-F]{6}$/.test(k || '')) return [k, ccMix(k, 0, 0.35), ccMix(k, 1, 0.85)]; return null; }
-    function ccGet() { try { var o = JSON.parse(localStorage.getItem('lne_cc') || '{}') || {}; return { m: o.m || 'auto', one: o.one || '', w: o.w || {} }; } catch (e) { return { m: 'auto', one: '', w: {} }; } }
-    function ccSet(o) { try { localStorage.setItem('lne_cc', JSON.stringify(o)); } catch (e) {} ccApply(); }
+    function ccClean(o) { o = o || {}; var w = {}; try { Object.keys(o.w || {}).forEach(function (k) { if (ccTriple(o.w[k])) w[k] = o.w[k]; }); } catch (e) {}
+      return { m: (o.m === 'one' || o.m === 'plain') ? o.m : 'auto', one: ccTriple(o.one) ? o.one : '', w: w }; }
+    function ccGet() { try { var o = JSON.parse(localStorage.getItem('lne_cc_app') || '{}') || {}; return ccClean(o.c); } catch (e) { return ccClean(null); } }
+    function ccCache(c) { try { localStorage.setItem('lne_cc_app', JSON.stringify({ c: ccClean(c), t: Date.now() })); } catch (e) {} }
     function ccWorld(page) { return CCW[(page || '').replace(/^skillstream-/, '')] || 'home'; }
-    function ccPick(c, world) { if (c.m === 'plain') return ['#CDBF9F', '#8A5A0C', '#FFFFFF']; if (c.m === 'auto') return null; return ccTriple(c.w[world]) || (c.m === 'one' ? ccTriple(c.one) : null); }
-    function ccApply() {
-      var c = ccGet(), t = ccPick(c, ccWorld(root.getAttribute('data-page'))), s = root.style;
+    function ccPick(c, world) { c = ccClean(c); if (c.m === 'plain') return ['#CDBF9F', '#8A5A0C', '#FFFFFF']; if (c.m === 'auto') return null; return ccTriple(c.w[world]) || (c.m === 'one' ? ccTriple(c.one) : null); }
+    function ccApply(cfg) {
+      var c = cfg || ccGet(), t = ccPick(c, ccWorld(root.getAttribute('data-page'))), s = root.style;
       if (!t) { s.removeProperty('--wa'); s.removeProperty('--wt'); s.removeProperty('--wf'); }
       else { s.setProperty('--wa', t[0]); s.setProperty('--wt', t[1]); s.setProperty('--wf', t[2]); }
       var st = document.getElementById('lne-cc-css');
       if (t && !st) { st = document.createElement('style'); st.id = 'lne-cc-css'; st.textContent = 'html:not([data-theme="dark"]) .ff-c{background:var(--wf)!important}'; (document.head || root).appendChild(st); }
       if (!t && st && st.parentNode) st.parentNode.removeChild(st);
     }
-    window.LNE_CC = { palette: CCP, get: ccGet, set: ccSet, triple: ccTriple, apply: ccApply, world: ccWorld };
+    function ccFetch() {
+      try {
+        var raw = JSON.parse(localStorage.getItem('lne_cc_app') || '{}') || {};
+        if (raw.t && Date.now() - raw.t < 600000) return;
+        var K = 'sb_publishable_mKrbrP7s7BLQgb6u0IQ8xg_wn--izVE';
+        fetch('https://vauudtedojtcveiqajlr.supabase.co/rest/v1/app_settings?select=value&key=eq.card_colours', { headers: { apikey: K, Authorization: 'Bearer ' + K } })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (j) { if (!j) return; ccCache(j.length ? j[0].value : null); ccApply(); })
+          .catch(function () {});
+      } catch (e) {}
+    }
+    window.LNE_CC = { palette: CCP, get: ccGet, triple: ccTriple, apply: ccApply, cache: ccCache, pick: ccPick, clean: ccClean, world: ccWorld };
+    try { localStorage.removeItem('lne_cc'); } catch (e) {}
     ccApply();
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ccFetch); else ccFetch();
   } catch (e) {}
   // Fast repeat opens: a small service worker keeps pages, styles and scripts on the phone (see sw.js).
   try { if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); }); } catch (e) {}
