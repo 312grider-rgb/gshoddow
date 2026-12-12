@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="theme-color" content="#6B3A14">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin: Card colours</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.5/dist/umd/supabase.js"></script>
+<style>
+  body{margin:0;font-family:Inter,system-ui,sans-serif;background:#FBF7EF;color:#2B2B2B;padding:18px;max-width:640px;margin:0 auto}
+  h1{font-size:22px;color:#141F38;margin:6px 0}
+  p{font-size:14px;line-height:1.5;color:#6B6558}
+  a{color:#8A6A1F}
+  .seg{display:flex;background:#F1E7D0;border-radius:12px;padding:3px;margin:14px 0}
+  .seg button{flex:1;border:0;background:none;padding:10px 4px;font-weight:600;font-size:14px;font-family:inherit;border-radius:10px;color:#6B5A36;cursor:pointer}
+  .seg button.on{background:#fff;color:#3B2A12;box-shadow:0 1px 4px #0002}
+  h3{font-size:14px;margin:16px 0 8px;color:#141F38}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:10px 6px}
+  .it{text-align:center;font-size:11px;color:#6B6558;min-width:0}
+  .dot{display:block;width:42px;height:42px;margin:0 auto 3px;border-radius:50%;border:2.5px solid var(--o);background:var(--b);position:relative;cursor:pointer;padding:0}
+  .dot.on::after{content:"\2713";position:absolute;inset:0;display:grid;place-items:center;font:700 16px sans-serif;color:var(--o)}
+  .dot.custom{border-style:dashed;overflow:hidden}
+  .dot input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+  .w{border:1.5px solid var(--o);background:var(--b);border-radius:12px;padding:8px 10px;margin-bottom:8px}
+  .w b{display:block;font-size:13px;margin-bottom:6px;color:#2B2112}
+  .strip{display:flex;gap:7px;overflow-x:auto;padding:2px 2px 4px;scrollbar-width:none}
+  .strip .dot{width:28px;min-width:28px;height:28px;margin:0;border-width:2px}
+  .strip .dot.on{outline:2px solid #3B2A12;outline-offset:1px}
+  .strip .dot.on::after{content:none}
+  .strip .dot.auto{border-style:dashed;background:#fff}
+  .pv{border:1.5px solid var(--o);border-top:5px solid var(--o);background:var(--b);border-radius:14px;padding:10px 14px;margin-bottom:8px}
+  .pv u{text-decoration:none;font:700 10.5px Inter,sans-serif;color:var(--t);letter-spacing:.05em;text-transform:uppercase}
+  .pv b{display:block;font-size:14px;color:#2B2112;margin-top:2px}
+  .btn{width:100%;padding:13px 16px;border-radius:12px;border:0;background:#141F38;color:#fff;font:700 15px Inter,sans-serif;cursor:pointer;margin-top:14px}
+  .btn.s{background:#fff;color:#141F38;border:1.5px solid #141F38;margin-top:8px}
+  #msg{margin:12px 0;font-size:14px;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<a href="skillstream-admin.html">&larr; Admin</a>
+<h1>Card colours</h1>
+<p>This sets the card colours for everyone in the app. Learners and teachers cannot change them. A change shows on each phone within about 10 minutes (or at once for people who open the app fresh).</p>
+<div id="locked" style="display:none"><p>This page is for admins only.</p></div>
+<div id="main" style="display:none">
+  <div class="seg" id="seg"><button type="button" data-m="auto">Automatic</button><button type="button" data-m="one">One colour</button><button type="button" data-m="plain">Plain</button></div>
+  <div id="pick">
+    <h3>Pick a colour for all cards</h3><div class="grid" id="grid"></div>
+    <h3>Or a different colour for each world</h3><div id="worlds"></div>
+  </div>
+  <h3>How it will look</h3>
+  <div id="prev"></div>
+  <button class="btn" id="save" type="button">Save for everyone</button>
+  <button class="btn s" id="reset" type="button">Reset to automatic</button>
+  <div id="msg"></div>
+</div>
+<script>
+const sb = window.supabase.createClient('https://vauudtedojtcveiqajlr.supabase.co','sb_publishable_mKrbrP7s7BLQgb6u0IQ8xg_wn--izVE');
+const $=i=>document.getElementById(i);
+/* Same colour rules as js/i18n.js (kept identical on purpose). */
+    var CCP = {
+      gold:['#C98A1B','#8A5A0C','#FBEBC2'], teal:['#2A8C9A','#1F6F6B','#D6F0F2'], blue:['#2F5F9E','#244C80','#DCE8FA'],
+      green:['#4E8A4F','#3B6E3C','#DFF0DD'], rose:['#B5523B','#8F3C29','#F8DED7'], lavender:['#7A5FB5','#5A3F96','#E8E0F7'],
+      mint:['#2F9E73','#1F7552','#D9F5E8'], peach:['#D9772B','#A5561A','#FDE3CF'], sky:['#3A8FC7','#276A9A','#D8EEFC'],
+      sand:['#9A7B4F','#6F5733','#EFE6D6'], slate:['#566478','#3E4A5B','#E3E7EE'], pink:['#C2477A','#9A2F5E','#FBDDE8'],
+      lime:['#7A9A1F','#566F10','#EAF3CC'], white:['#B8B2A5','#6B6558','#FFFFFF']
+    };
+    function ccMix(h, t, a) { var r = parseInt(h.substr(1, 2), 16), g = parseInt(h.substr(3, 2), 16), b = parseInt(h.substr(5, 2), 16), T = t ? 255 : 0;
+      function m(x) { var v = Math.round(x + (T - x) * a); return ('0' + v.toString(16)).slice(-2); } return '#' + m(r) + m(g) + m(b); }
+    function ccTriple(k) { if (CCP[k]) return CCP[k]; if (/^#[0-9a-fA-F]{6}$/.test(k || '')) return [k, ccMix(k, 0, 0.35), ccMix(k, 1, 0.85)]; return null; }
+    function ccClean(o) { o = o || {}; var w = {}; try { Object.keys(o.w || {}).forEach(function (k) { if (ccTriple(o.w[k])) w[k] = o.w[k]; }); } catch (e) {}
+      return { m: (o.m === 'one' || o.m === 'plain') ? o.m : 'auto', one: ccTriple(o.one) ? o.one : '', w: w }; }
+    function ccPick(c, world) { c = ccClean(c); if (c.m === 'plain') return ['#CDBF9F', '#8A5A0C', '#FFFFFF']; if (c.m === 'auto') return null; return ccTriple(c.w[world]) || (c.m === 'one' ? ccTriple(c.one) : null); }
+
+const NAMES={gold:'Gold',teal:'Teal',blue:'Blue',green:'Green',rose:'Rose',lavender:'Lavender',mint:'Mint',peach:'Peach',sky:'Sky',sand:'Sand',slate:'Slate',pink:'Pink',lime:'Lime',white:'White'};
+const WORLDS=[['home','Home','gold'],['discover','Discover','teal'],['ai','AI','blue'],['progress','My progress','green'],['community','Community','rose']];
+let cfg=ccClean(null), saved=null;
+function dot(k,on,extra){const t=ccTriple(k)||['#CDBF9F','#8A5A0C','#fff'];const d=document.createElement('button');d.type='button';d.className='dot'+(on?' on':'')+(extra?' '+extra:'');d.style.setProperty('--o',t[0]);d.style.setProperty('--b',t[2]);return d}
+function cin(cur,fn){const i=document.createElement('input');i.type='color';i.value=/^#[0-9a-fA-F]{6}$/.test(cur||'')?cur:'#7A5FB5';i.onchange=()=>fn(i.value);return i}
+function render(){
+  document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.m===cfg.m));
+  $('pick').style.display=cfg.m==='plain'?'none':'block';
+  const g=$('grid');g.innerHTML='';
+  Object.keys(NAMES).forEach(k=>{const it=document.createElement('div');it.className='it';const d=dot(k,cfg.m==='one'&&cfg.one===k);d.onclick=()=>{cfg.m='one';cfg.one=k;render()};it.appendChild(d);it.appendChild(document.createTextNode(NAMES[k]));g.appendChild(it)});
+  {const it=document.createElement('div');it.className='it';const isC=cfg.one&&!NAMES[cfg.one];const d=dot(isC?cfg.one:'',cfg.m==='one'&&isC,'custom');d.appendChild(cin(cfg.one,v=>{cfg.m='one';cfg.one=v;render()}));it.appendChild(d);it.appendChild(document.createTextNode('Custom'));g.appendChild(it)}
+  const w=$('worlds');w.innerHTML='';
+  WORLDS.forEach(wd=>{
+    const cur=cfg.w[wd[0]]||'';const t=ccPick(cfg,wd[0])||CCP[wd[2]];
+    const box=document.createElement('div');box.className='w';box.style.setProperty('--o',t[0]);box.style.setProperty('--b',t[2]);
+    const h=document.createElement('b');h.textContent=wd[1];box.appendChild(h);
+    const st=document.createElement('div');st.className='strip';
+    const a=dot('',!cur,'auto');a.title='Automatic';a.onclick=()=>{delete cfg.w[wd[0]];render()};st.appendChild(a);
+    Object.keys(NAMES).forEach(k=>{const d=dot(k,cur===k);d.title=NAMES[k];d.onclick=()=>{cfg.w[wd[0]]=k;if(cfg.m==='auto')cfg.m='one';render()};st.appendChild(d)});
+    const isC=cur&&!NAMES[cur];const cd=dot(isC?cur:'',isC,'custom');cd.appendChild(cin(cur,v=>{cfg.w[wd[0]]=v;if(cfg.m==='auto')cfg.m='one';render()}));st.appendChild(cd);
+    box.appendChild(st);w.appendChild(box)});
+  const pv=$('prev');pv.innerHTML='';
+  WORLDS.forEach(wd=>{const t=ccPick(cfg,wd[0])||CCP[wd[2]];const c=document.createElement('div');c.className='pv';c.style.setProperty('--o',t[0]);c.style.setProperty('--b',t[2]);c.style.setProperty('--t',t[1]);
+    const u=document.createElement('u');u.textContent=wd[1];const b=document.createElement('b');b.textContent='A card on the '+wd[1]+' pages';c.appendChild(u);c.appendChild(b);pv.appendChild(c)});
+}
+function say(t){$('msg').textContent=t}
+async function save(c){
+  say('Saving…');
+  const v=ccClean(c);
+  const {error}=await sb.from('app_settings').upsert({key:'card_colours',value:v,updated_at:new Date().toISOString()},{onConflict:'key'});
+  if(error){say('Could not save: '+error.message+'\nHas SQL 068 been run?');return false}
+  try{localStorage.setItem('lne_cc_app',JSON.stringify({c:v,t:Date.now()}))}catch(e){}
+  say('Saved. Everyone will see it soon.');return true;
+}
+document.getElementById('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cfg.m=b.dataset.m;render()});
+$('save').onclick=()=>save(cfg);
+$('reset').onclick=async()=>{cfg=ccClean(null);render();await save(cfg)};
+(async()=>{
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){location.href='skillstream-login.html';return}
+  const {data:p}=await sb.from('profiles').select('role').eq('id',session.user.id).maybeSingle();
+  if(!p||p.role!=='admin'){$('locked').style.display='block';return}
+  $('main').style.display='block';
+  const r=await sb.from('app_settings').select('value').eq('key','card_colours').maybeSingle();
+  if(r.data&&r.data.value)cfg=ccClean(r.data.value);
+  render();
+})();
+</script>
+</body>
+</html>
