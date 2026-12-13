@@ -17,6 +17,60 @@
   root.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
   try { root.setAttribute('data-page', (location.pathname.split('/').pop() || 'index').replace(/\.html$/, '') || 'index'); } catch (e) {}
   try { var th0 = localStorage.getItem('lne_theme'); if (th0) root.setAttribute('data-theme', th0); } catch (e) {}
+  // Visitors (not signed in) get a preview on a few open pages, or a "members only" card (see js/lne-gate.js).
+  try {
+    if (/^skillstream-(careers|scholarships|games|world|edge)$/.test(root.getAttribute('data-page') || '')) {
+      var gSigned = false;
+      for (var gi = 0; gi < localStorage.length; gi++) { if (/^sb-.+-auth-token$/.test(localStorage.key(gi))) { gSigned = true; break; } }
+      if (!gSigned) document.write('<script src="js/lne-gate.js?v=1"><\/script>');
+    }
+  } catch (e) {}
+
+  // ---- Card colours: ONE setting for the whole app, changed by an admin only (admin page "Card colours"). ----
+  // The choice is kept in the app_settings table (key 'card_colours'). Each phone keeps a copy so pages paint
+  // at once, and asks for a fresh copy at most every 10 minutes.
+  try {
+    var CCP = {
+      gold:['#C98A1B','#8A5A0C','#FBEBC2'], teal:['#2A8C9A','#1F6F6B','#D6F0F2'], blue:['#2F5F9E','#244C80','#DCE8FA'],
+      green:['#4E8A4F','#3B6E3C','#DFF0DD'], rose:['#B5523B','#8F3C29','#F8DED7'], lavender:['#7A5FB5','#5A3F96','#E8E0F7'],
+      mint:['#2F9E73','#1F7552','#D9F5E8'], peach:['#D9772B','#A5561A','#FDE3CF'], sky:['#3A8FC7','#276A9A','#D8EEFC'],
+      sand:['#9A7B4F','#6F5733','#EFE6D6'], slate:['#566478','#3E4A5B','#E3E7EE'], pink:['#C2477A','#9A2F5E','#FBDDE8'],
+      lime:['#7A9A1F','#566F10','#EAF3CC'], white:['#B8B2A5','#6B6558','#FFFFFF']
+    };
+    var CCW = {"discover":"discover","discoveries":"discover","edge":"discover","research":"discover","futurewatch":"discover","future-architect":"discover","explore":"discover","opportunities":"discover","jobs":"discover","careers":"discover","scholarships":"discover","hub-discover":"discover","world":"discover","ai-hub":"ai","ai-history":"ai","teacher-ai":"ai","engine":"ai","progress":"progress","profile":"progress","passport":"progress","hub-profile":"progress","mywork":"progress","recognition":"progress","vault":"progress","settings":"progress","community":"community","hub-community":"community","classrooms":"community","messages":"community","leaderboard":"community","school":"community","teachers-directory":"community","family":"community","live-session":"community","shared":"community","showcase":"community"};
+    function ccMix(h, t, a) { var r = parseInt(h.substr(1, 2), 16), g = parseInt(h.substr(3, 2), 16), b = parseInt(h.substr(5, 2), 16), T = t ? 255 : 0;
+      function m(x) { var v = Math.round(x + (T - x) * a); return ('0' + v.toString(16)).slice(-2); } return '#' + m(r) + m(g) + m(b); }
+    function ccTriple(k) { if (CCP[k]) return CCP[k]; if (/^#[0-9a-fA-F]{6}$/.test(k || '')) return [k, ccMix(k, 0, 0.35), ccMix(k, 1, 0.85)]; return null; }
+    function ccClean(o) { o = o || {}; var w = {}; try { Object.keys(o.w || {}).forEach(function (k) { if (ccTriple(o.w[k])) w[k] = o.w[k]; }); } catch (e) {}
+      return { m: (o.m === 'one' || o.m === 'plain') ? o.m : 'auto', one: ccTriple(o.one) ? o.one : '', w: w }; }
+    function ccGet() { try { var o = JSON.parse(localStorage.getItem('lne_cc_app') || '{}') || {}; return ccClean(o.c); } catch (e) { return ccClean(null); } }
+    function ccCache(c) { try { localStorage.setItem('lne_cc_app', JSON.stringify({ c: ccClean(c), t: Date.now() })); } catch (e) {} }
+    function ccWorld(page) { return CCW[(page || '').replace(/^skillstream-/, '')] || 'home'; }
+    function ccPick(c, world) { c = ccClean(c); if (c.m === 'plain') return ['#CDBF9F', '#8A5A0C', '#FFFFFF']; if (c.m === 'auto') return null; return ccTriple(c.w[world]) || (c.m === 'one' ? ccTriple(c.one) : null); }
+    function ccApply(cfg) {
+      var c = cfg || ccGet(), t = ccPick(c, ccWorld(root.getAttribute('data-page'))), s = root.style;
+      if (!t) { s.removeProperty('--wa'); s.removeProperty('--wt'); s.removeProperty('--wf'); }
+      else { s.setProperty('--wa', t[0]); s.setProperty('--wt', t[1]); s.setProperty('--wf', t[2]); }
+      var st = document.getElementById('lne-cc-css');
+      if (t && !st) { st = document.createElement('style'); st.id = 'lne-cc-css'; st.textContent = 'html:not([data-theme="dark"]) .ff-c{background:var(--wf)!important}'; (document.head || root).appendChild(st); }
+      if (!t && st && st.parentNode) st.parentNode.removeChild(st);
+    }
+    function ccFetch() {
+      try {
+        var raw = JSON.parse(localStorage.getItem('lne_cc_app') || '{}') || {};
+        if (raw.t && Date.now() - raw.t < 600000) return;
+        var K = 'sb_publishable_mKrbrP7s7BLQgb6u0IQ8xg_wn--izVE';
+        fetch('https://vauudtedojtcveiqajlr.supabase.co/rest/v1/app_settings?select=value&key=eq.card_colours', { headers: { apikey: K, Authorization: 'Bearer ' + K } })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (j) { if (!j) return; ccCache(j.length ? j[0].value : null); ccApply(); })
+          .catch(function () {});
+      } catch (e) {}
+    }
+    window.LNE_CC = { palette: CCP, get: ccGet, triple: ccTriple, apply: ccApply, cache: ccCache, pick: ccPick, clean: ccClean, world: ccWorld };
+    try { localStorage.removeItem('lne_cc'); } catch (e) {}
+    ccApply();
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ccFetch); else ccFetch();
+  } catch (e) {}
   // Fast repeat opens: a small service worker keeps pages, styles and scripts on the phone (see sw.js).
   try { if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); }); } catch (e) {}
   // Google Fonts must not block the first screen: show text at once, swap the font in when it arrives.
@@ -28,7 +82,7 @@
   try { if (!document.getElementById('lneUniverseCss')) { var uv = document.createElement('link'); uv.id = 'lneUniverseCss'; uv.rel = 'stylesheet'; uv.href = 'css/universe.css?v=1'; (document.head || root).appendChild(uv); } } catch (e) {}
   // The sci-fi world (css/scifi.css) sits on top of the Learning Universe look.
   // Lite look (css/lite.css): bigger text, softer cards. Loads last so it wins.
-  try { if (!document.getElementById('lneLiteCss')) { var lt = document.createElement('link'); lt.id = 'lneLiteCss'; lt.rel = 'stylesheet'; lt.href = 'css/lite.css?v=11'; (document.head || root).appendChild(lt); } } catch (e) {}
+  try { if (!document.getElementById('lneLiteCss')) { var lt = document.createElement('link'); lt.id = 'lneLiteCss'; lt.rel = 'stylesheet'; lt.href = 'css/lite.css?v=17'; (document.head || root).appendChild(lt); } } catch (e) {}
   // Glow: gold glow, cleaner headings (css/glow.css). Loads after the lite look.
   try { if (!document.getElementById('lneGlowCss')) { var gl = document.createElement('link'); gl.id = 'lneGlowCss'; gl.rel = 'stylesheet'; gl.href = 'css/glow.css?v=1'; (document.head || root).appendChild(gl); } } catch (e) {}
   // Same text size everywhere (js/lite.js).
@@ -110,7 +164,7 @@
   })();
 
   if (lang !== 'en') {
-    document.write('<script src="js/i18n-' + lang + '.js?v=20261210"><\/script>');
+    document.write('<script src="js/i18n-' + lang + '.js?v=20261222"><\/script>');
     // The data script has run by the time this next one executes (document.write scripts load in order).
     document.write('<script>window.LNE_I18N_START&&window.LNE_I18N_START()<\/script>');
   }
