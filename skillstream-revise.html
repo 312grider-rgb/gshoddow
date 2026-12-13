@@ -37,6 +37,7 @@ a.back{display:block;text-align:center;margin-top:14px;color:var(--ink);font-wei
 <body>
 <header class="top"><small>Learning Never Ends</small><h1>Revise</h1><p>Little and often. Remember more.</p></header>
 <div class="wrap" id="app"><div class="msg" id="msg">Loading…</div></div>
+<script src="js/lne-offline.js"></script>
 <script src="js/nav.js" defer></script>
 <script>
 (function(){
@@ -58,9 +59,11 @@ a.back{display:block;text-align:center;margin-top:14px;color:var(--ink);font-wei
     return {ease:Math.round(ease*100)/100,interval_days:Math.min(iv,3650),reps:reps,lapses:lap,due:plus(iv),last_reviewed:new Date().toISOString()};
   }
 
+  var uid='';
   async function init(){
     var s=await sb.auth.getSession();
     if(!(s.data&&s.data.session)){location.href='skillstream-login.html';return}
+    uid=s.data.session.user.id;LNE_OFF.init(sb,uid);
     var r=await sb.from('lne_cards').select('id,note_id,front,back,ease,interval_days,reps,lapses,due').lte('due',today()).order('due',{ascending:true}).limit(60);
     if(r.error){app.innerHTML='<div class="msg">'+esc(T('Revision is not ready yet. Please try again later.'))+'</div>';return}
     queue=r.data||[];total=queue.length;
@@ -103,7 +106,7 @@ a.back{display:block;text-align:center;margin-top:14px;color:var(--ink);font-wei
   }
   async function answer(c,k){
     stat[k]++;var u=schedule(c,k);logToday();
-    sb.from('lne_cards').update(u).eq('id',c.id).then(function(){},function(){});
+    LNE_OFF.run(sb,uid,{t:'update',table:'lne_cards',id:c.id,row:u}).then(function(){},function(){});
     Object.assign(c,u);
     if(k==='f'&&!c._again){c._again=true;queue.push(c)}
     pos++;show();

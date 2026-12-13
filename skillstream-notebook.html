@@ -10,6 +10,7 @@
 <meta name="theme-color" content="#6B3A14">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.5/dist/umd/supabase.js"></script>
 <script src="js/lne-helpers.js"></script>
+<script src="js/lne-offline.js"></script>
 <style>
 *{box-sizing:border-box}
 :root{--bg:#F8EFE0;--card:#FFFAEF;--line:#EBD9A8;--ink:#5A3214;--mut:#8a6a4a;--acc:#8A4B1C;--wa:#4E8A4F;--gold:linear-gradient(#F7C65A,#D4872A);--onGold:#4a2a0c;--bad:#B5483A;--hd:linear-gradient(135deg,#6B3A14,#A25A1C)}
@@ -99,7 +100,7 @@ var sb=window.supabase.createClient('https://vauudtedojtcveiqajlr.supabase.co','
 var $=function(i){return document.getElementById(i)};
 var T=function(s){return(window.LNE_I18N&&LNE_I18N.t)?LNE_I18N.t(s):s};
 var LN={en:'English',ar:'Arabic',fr:'French',es:'Spanish',zh:'Simplified Chinese'};
-var rows=[],kind='win';
+var rows=[],kind='win',uid='',offline=false;
 function ymd(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
 function daysAgo(n){var d=new Date();d.setDate(d.getDate()-n);return ymd(d)}
 function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!==undefined)n.textContent=x;return n}
@@ -122,17 +123,19 @@ function label(r){
 function paint(){
   stats();
   var box=$('days');box.textContent='';
+  var nPend=rows.filter(function(r){return r._p}).length;
+  if(offline||nPend){var on=el('div','hint',T(offline?'You are offline. Showing what is saved on this phone.':'Saved on this phone. Will sync when online.'));box.appendChild(on)}
   var by={};rows.forEach(function(r){(by[r.day]=by[r.day]||[]).push(r)});
   var ds=Object.keys(by).sort().reverse().slice(0,14);
   ds.forEach(function(d){
     var h=el('div','dayh',d);h.setAttribute('data-no-i18n','');box.appendChild(h);
     var tot=sumSpend(by[d]);if(tot>0)box.appendChild(el('div','hint',T('Spent')+': '+money(tot))).setAttribute('data-no-i18n','');
     by[d].forEach(function(r){
-      var it=el('div','it');var s=el('div','',label(r));s.setAttribute('data-no-i18n','');it.appendChild(s);
+      var it=el('div','it');var s=el('div','',label(r)+(r._p?' ⏳':''));s.setAttribute('data-no-i18n','');it.appendChild(s);
       var x=el('button','x','×');x.type='button';x.setAttribute('aria-label',T('Delete'));
       x.onclick=async function(){
         if(!confirm(T('Delete this entry? This cannot be undone.')))return;
-        var e=await sb.from('lne_journal').delete().eq('id',r.id);
+        var e=await LNE_OFF.run(sb,uid,{t:'delete',table:'lne_journal',id:r.id});
         if(e.error){say('aMsg',T('Could not delete. Please try again.'));return}
         await load();
       };
@@ -141,10 +144,21 @@ function paint(){
   });
   $('empty').textContent=ds.length?'':T('Your journal is empty. Add what you achieved or spent today.');
 }
+function mergePending(){
+  var p=LNE_OFF.pending(uid,'lne_journal'),del={};
+  p.forEach(function(o){if(o.t==='delete')del[o.id]=1});
+  rows=rows.filter(function(r){return !del[r.id]});
+  p.forEach(function(o){if(o.t==='insert'&&o.row&&!rows.some(function(r){return r.id===o.id}))rows.unshift(Object.assign({created_at:new Date(o.at).toISOString()},o.row,{id:o.id,_p:1}))});
+}
 async function load(){
   var r=await sb.from('lne_journal').select('*').gte('day',daysAgo(90)).order('day',{ascending:false}).order('created_at',{ascending:false}).limit(1000);
-  if(r.error){$('empty').textContent=T('Could not load your journal. Please try again.');return}
-  rows=r.data||[];paint();
+  offline=false;
+  if(r.error){
+    var c=LNE_OFF.isNet(r.error)?LNE_OFF.cacheGet(uid,'journal'):null;
+    if(!c){$('empty').textContent=T('Could not load your journal. Please try again.');return}
+    offline=true;rows=c;
+  }else{rows=r.data||[];LNE_OFF.cacheSet(uid,'journal',rows)}
+  mergePending();paint();
 }
 document.querySelectorAll('.tb').forEach(function(b){b.onclick=function(){
   kind=b.getAttribute('data-k');
@@ -162,10 +176,11 @@ $('addBtn').onclick=async function(){
     row.amount=a;row.category=$('fCat').value;
   }else if(!body){say('aMsg',T('Write something first.'));return}
   $('addBtn').disabled=true;
-  var r=await sb.from('lne_journal').insert(row);
+  row.id=LNE_OFF.uuid();
+  var r=await LNE_OFF.run(sb,uid,{t:'insert',table:'lne_journal',id:row.id,row:row});
   $('addBtn').disabled=false;
   if(r.error){say('aMsg',T('Could not save. Please try again.'));return}
-  $('fBody').value='';$('fAmt').value='';say('aMsg',T('Saved.'),true);await load();
+  $('fBody').value='';$('fAmt').value='';say('aMsg',T(r.queued?'Saved on this phone. Will sync when online.':'Saved.'),true);await load();
 };
 function lang(){var l='en';try{l=localStorage.getItem('language')||'en'}catch(e){}return LN[l]||'English'}
 async function ask(prompt,max,feature){
@@ -196,6 +211,9 @@ $('askBtn').onclick=function(){var q=$('askQ').value.trim();if(!q)return;run('An
 (async function(){
   var s=await sb.auth.getSession();
   if(!(s.data&&s.data.session)){location.href='skillstream-login.html';return}
+  uid=s.data.session.user.id;
+  window.addEventListener('lne-offline-synced',function(){load()});
+  LNE_OFF.init(sb,uid);
   await load();
 })();
 })();

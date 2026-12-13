@@ -10,6 +10,7 @@
 <meta name="theme-color" content="#6B3A14">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.5/dist/umd/supabase.js"></script>
 <script src="js/lne-helpers.js"></script>
+<script src="js/lne-offline.js"></script>
 <style>
 *{box-sizing:border-box}
 :root{--bg:#F8EFE0;--card:#FFFBF2;--line:#E7D3B0;--ink:#5A3214;--mut:#8a6a4a;--acc:#8A4B1C;--gold:linear-gradient(#F7C65A,#D4872A);--onGold:#4a2a0c;--ok:#5E8A3A;--bad:#B5483A;--hd:linear-gradient(135deg,#6B3A14,#A25A1C)}
@@ -150,15 +151,18 @@ label.l{display:block;font-size:12px;color:var(--mut);margin:10px 0 4px}
     uid=s.data.session.user.id;
     buildTemplates();
     $('msg').textContent=T('Loading…');
+    var offView=false;
     var a=await sb.from('lne_notebooks').select('id,title,color').order('created_at',{ascending:true}).limit(100);
     var b=await sb.from('lne_notes').select('id,notebook_id,kind,stage,title,body,steps,tags,due,pinned,updated_at').order('updated_at',{ascending:false}).limit(500);
     if(a.error||b.error){
-      $('msg').textContent=T('Ideas & Plans is not ready yet. Please try again later.');
-      return;
-    }
+      var cc=LNE_OFF.isNet(a.error||b.error)?LNE_OFF.cacheGet(uid,'notes'):null;
+      if(cc){a={data:cc.a};b={data:cc.b};offView=true}
+      else{$('msg').textContent=T('Ideas & Plans is not ready yet. Please try again later.');return}
+    }else{LNE_OFF.cacheSet(uid,'notes',{a:a.data,b:b.data})}
     nbs=a.data||[];notes=b.data||[];
     await flush();
     drawHome();openFromHash();dueCards();
+    if(offView)$('msg').textContent=T('You are offline. Showing what is saved on this phone.');
   }
 
   /* ---------- flashcards due today ---------- */
