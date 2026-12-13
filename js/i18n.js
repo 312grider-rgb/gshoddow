@@ -17,6 +17,14 @@
   root.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
   try { root.setAttribute('data-page', (location.pathname.split('/').pop() || 'index').replace(/\.html$/, '') || 'index'); } catch (e) {}
   try { var th0 = localStorage.getItem('lne_theme'); if (th0) root.setAttribute('data-theme', th0); } catch (e) {}
+  // Visitors (not signed in) get a preview on a few open pages, or a "members only" card (see js/lne-gate.js).
+  try {
+    if (/^skillstream-(careers|scholarships|games|world|edge)$/.test(root.getAttribute('data-page') || '')) {
+      var gSigned = false;
+      for (var gi = 0; gi < localStorage.length; gi++) { if (/^sb-.+-auth-token$/.test(localStorage.key(gi))) { gSigned = true; break; } }
+      if (!gSigned) document.write('<script src="js/lne-gate.js?v=1"><\/script>');
+    }
+  } catch (e) {}
 
   // ---- Card colours: ONE setting for the whole app, changed by an admin only (admin page "Card colours"). ----
   // The choice is kept in the app_settings table (key 'card_colours'). Each phone keeps a copy so pages paint
@@ -156,7 +164,7 @@
   })();
 
   if (lang !== 'en') {
-    document.write('<script src="js/i18n-' + lang + '.js?v=20261219"><\/script>');
+    document.write('<script src="js/i18n-' + lang + '.js?v=20261222"><\/script>');
     // The data script has run by the time this next one executes (document.write scripts load in order).
     document.write('<script>window.LNE_I18N_START&&window.LNE_I18N_START()<\/script>');
   }
