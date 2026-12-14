@@ -1,7 +1,8 @@
 // js/lne-offline.js - write now, sync later. NO service worker.
 // If the signal drops while a learner saves something, the change is kept on the phone and sent
 // automatically when the connection returns. It also keeps a copy of the last list that was loaded.
-//   LNE_OFF.run(sb, uid, {t:'insert'|'update'|'delete'|'upsert', table, id, row})  -> {error, queued}
+//   LNE_OFF.run(sb, uid, {t:'insert'|'update'|'delete'|'upsert', table, id, row[, conflict]})  -> {error, queued}
+//   (conflict = the columns that identify a row for an upsert, default 'id'; row may be a list of rows)
 //   LNE_OFF.flush(sb, uid)       -> sends everything waiting (called on 'online' and on page open)
 //   LNE_OFF.pending(uid, table)  -> operations still waiting for that table
 //   LNE_OFF.isNet(error)         -> true when the error is only a lost connection
@@ -25,7 +26,7 @@
     try {
       var q = sb.from(op.table);
       if (op.t === 'insert') return await q.insert(op.row);
-      if (op.t === 'upsert') return await q.upsert(op.row, { onConflict: 'id' });
+      if (op.t === 'upsert') return await q.upsert(op.row, { onConflict: op.conflict || 'id' });
       if (op.t === 'update') return await q.update(op.row).eq('id', op.id);
       if (op.t === 'delete') return await q.delete().eq('id', op.id);
       return { error: { message: 'unknown operation' } };
@@ -41,7 +42,7 @@
     }
     var r = await exec(sb, op);
     if (r && r.error && isNet(r.error)) {
-      var q = read(uid); q.push({ t: op.t, table: op.table, id: op.id || null, row: op.row || null, n: 0, at: Date.now() });
+      var q = read(uid); q.push({ t: op.t, table: op.table, id: op.id || null, row: op.row || null, conflict: op.conflict || null, n: 0, at: Date.now() });
       if (write(uid, q)) return { error: null, queued: true };
     }
     return r;
