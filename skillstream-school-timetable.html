@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/i18n.js?v=1"></script>
+<link href="css/rtl.css?v=2" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Timetable — Paradise Of The Eternal Learners</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.5/dist/umd/supabase.js"></script>
+<script src="js/lne-offline.js"></script>
+<style>
+  :root{ --ink:#141F38; --ink-2:#1F2E52; --gold:#C9A24E; --cream:#FBF7EF; --charcoal:#2B2B2B; --line:#E9E2D2; --danger:#A33A2B; --muted:#6B6558; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:'Inter',sans-serif; background:var(--cream); color:var(--charcoal); padding-bottom:96px;}
+  h1,h2,h3{font-family:'Fraunces',serif; color:var(--ink);}
+  header.top{background:linear-gradient(160deg,var(--ink) 0%,var(--ink-2) 100%); color:var(--cream); padding:22px 18px;}
+  header.top .eyebrow{font-size:12px; letter-spacing:1.5px; text-transform:uppercase; color:var(--gold); margin-bottom:4px; font-weight:700;}
+  header.top h1{margin:0; font-size:24px; color:var(--cream); overflow-wrap:anywhere;}
+  header.top p{margin:8px 0 0; font-size:14px; color:rgba(251,247,239,.82); line-height:1.5;}
+  html[dir=rtl] .bk{display:inline-block; transform:scaleX(-1);}
+  header.top a{color:var(--gold); font-size:13px; text-decoration:none; font-weight:600;}
+  .wrap{padding:14px; max-width:760px; margin:0 auto;}
+  .card{background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:14px; overflow-wrap:anywhere; min-width:0;}
+  .card h2{margin:0 0 8px; font-size:18px;}
+  .hint{font-size:12.5px; color:var(--muted); line-height:1.5;}
+  label{display:block; font-size:13px; font-weight:700; color:var(--ink); margin:12px 0 6px;}
+  input[type=text],input[type=time],select{width:100%; border:1.5px solid var(--line); border-radius:10px; padding:11px; font:inherit; font-size:15px; background:#fff; color:var(--charcoal);}
+  :focus-visible{outline:3px solid var(--gold); outline-offset:2px;}
+  .btn{background:var(--ink); color:#fff; border:none; border-radius:10px; padding:13px 18px; font:inherit; font-size:15px; font-weight:700; cursor:pointer; margin-top:12px; width:100%; min-height:46px;}
+  .btn.alt{background:#fff; color:var(--ink); border:1.5px solid var(--ink);}
+  .btn.gold{background:var(--gold); color:var(--ink);}
+  .btn[disabled]{opacity:.55;}
+  .msg{font-size:13.5px; margin:10px 0 0; min-height:18px; line-height:1.5;} .msg.err{color:var(--danger);} .msg.ok{color:#3F6B47;}
+  .hidden{display:none;}
+  .days{display:flex; gap:6px; margin-bottom:12px; overflow-x:auto; scrollbar-width:none;}
+  .days button{flex:1 0 auto; min-width:52px; border:0; border-radius:10px; padding:10px 6px; font:inherit; font-size:13px; font-weight:700; background:#F8DED7; color:#8F3C29; cursor:pointer;}
+  .days button.on{background:#B5523B; color:#fff;}
+  .pr{display:flex; gap:12px; align-items:flex-start; border:1.5px solid #B5523B; border-top:4px solid #B5523B; background:#F8DED7; border-radius:14px; padding:10px 12px; margin-bottom:8px;}
+  .pr.br{background:#F4EEDF; border-color:#CDBF9F; border-top-width:1.5px;}
+  .pr.now{background:#fff; box-shadow:0 0 0 2px var(--gold);}
+  .pr .t{font-weight:700; font-size:13px; color:#8F3C29; min-width:48px; line-height:1.4; direction:ltr; text-align:start;}
+  .pr.br .t{color:#8A7A55;}
+  .pr .b{flex:1; min-width:0;} .pr .b b{display:block; font-size:15px; color:#2B2112;} .pr .b span{font-size:12.5px; color:#5A4E3A;}
+  .pr em{font-style:normal; font-size:10.5px; font-weight:700; color:#fff; background:var(--gold); border-radius:6px; padding:2px 6px; margin-inline-start:6px;}
+  .pr .x{background:none; border:0; color:var(--danger); font-size:22px; line-height:1; cursor:pointer; padding:6px 8px;}
+  .chk{display:flex; flex-wrap:wrap; gap:6px;} .chk label{margin:0; display:flex; align-items:center; gap:6px; background:#F3EEE2; border-radius:999px; padding:8px 12px; font-weight:600; font-size:13px;}
+  .two{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .row{padding:12px 0; border-top:1px solid var(--line);} .row:first-of-type{border-top:none;} .row a{color:var(--ink); text-decoration:none; font-weight:700;}
+</style>
+</head>
+<body>
+<header class="top">
+  <a href="skillstream-school.html"><span class="bk">&larr;</span> <span>My school</span></a>
+  <div class="eyebrow" style="margin-top:8px">Timetable</div>
+  <h1 id="title">Timetable</h1>
+  <p id="sub"></p>
+</header>
+<div class="wrap">
+  <div id="loading" class="card">Loading…</div>
+  <div id="pick" class="card hidden"><h2>Choose a class</h2><div id="classes"></div></div>
+  <div id="view" class="hidden">
+    <div class="days" id="days"></div>
+    <div id="list"></div>
+    <p class="hint hidden" id="empty">No timetable has been added for this day yet.</p>
+    <p class="hint hidden" id="offNote">You are offline. Showing what is saved on this phone.</p>
+    <button class="btn alt hidden" id="editBtn" type="button">Edit timetable</button>
+    <div class="card hidden" id="editCard">
+      <h2>Add a period</h2>
+      <label for="fKind">Type</label>
+      <select id="fKind"><option value="lesson">Lesson</option><option value="break">Break</option></select>
+      <div id="subjBox">
+        <label for="fSubj">Subject</label><input type="text" id="fSubj" maxlength="80" autocomplete="off">
+        <label for="fTeach">Teacher (optional)</label><input type="text" id="fTeach" maxlength="80" autocomplete="off">
+      </div>
+      <div class="two">
+        <div><label for="fFrom">From</label><input type="time" id="fFrom" value="08:00" dir="ltr"></div>
+        <div><label for="fTo">To</label><input type="time" id="fTo" value="08:45" dir="ltr"></div>
+      </div>
+      <label>On these days</label>
+      <div class="chk" id="fDays"></div>
+      <button class="btn gold" id="addBtn" type="button">Add to timetable</button>
+      <div class="msg" id="msg" role="status"></div>
+    </div>
+  </div>
+</div>
+<script src="js/nav.js" defer></script>
+<script>
+const sb = window.supabase.createClient('https://vauudtedojtcveiqajlr.supabase.co', 'sb_publishable_mKrbrP7s7BLQgb6u0IQ8xg_wn--izVE');
+const $ = id => document.getElementById(id);
+const T = s => (window.LNE_I18N && LNE_I18N.t) ? LNE_I18N.t(s) : s;
+const DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function el(tag, props, kids){ const n = document.createElement(tag); Object.keys(props || {}).forEach(k => { if(k === 'text') n.textContent = props[k]; else if(k === 'class') n.className = props[k]; else n.setAttribute(k, props[k]); }); (kids || []).forEach(c => n.appendChild(c)); return n; }
+function say(t, ok){ const m = $('msg'); m.textContent = t || ''; m.className = 'msg' + (t ? (ok ? ' ok' : ' err') : ''); }
+let uid = '', school = null, cls = null, rows = [], day = 0, editing = false, offline = false;
+const hm = t => String(t || '').slice(0, 5);
+const mins = t => { const p = hm(t).split(':'); return (+p[0]) * 60 + (+p[1]); };
+
+function visibleDays(){ const d = [0,1,2,3,4]; rows.forEach(r => { if(d.indexOf(r.weekday) < 0) d.push(r.weekday); }); return d.sort((a,b) => a - b); }
+function paintDays(){
+  const box = $('days'); box.textContent = '';
+  visibleDays().forEach(d => { const b = el('button', { type:'button', class: d === day ? 'on' : '', text:T(DAYS[d]) }); b.onclick = () => { day = d; paint(); }; box.appendChild(b); });
+}
+function paint(){
+  paintDays();
+  const list = $('list'); list.textContent = '';
+  const todays = rows.filter(r => r.weekday === day).sort((a,b) => mins(a.starts) - mins(b.starts));
+  const now = new Date(), nm = now.getHours() * 60 + now.getMinutes();
+  todays.forEach(r => {
+    const isNow = day === now.getDay() && nm >= mins(r.starts) && nm < mins(r.ends);
+    const p = el('div', { class:'pr' + (r.kind === 'break' ? ' br' : '') + (isNow ? ' now' : '') });
+    p.appendChild(el('div', { class:'t', text: hm(r.starts) + '\n' + hm(r.ends), style:'white-space:pre' }));
+    const b = el('div', { class:'b' });
+    const h = el('b', {}); h.appendChild(el('span', { text: r.kind === 'break' ? T('Break') : (r.subject || T('Lesson')), 'data-no-i18n':'', style:'display:inline;font-size:15px;color:#2B2112;font-weight:700' }));
+    if(isNow) h.appendChild(el('em', { text:T('Now') }));
+    b.appendChild(h);
+    if(r.teacher_name) b.appendChild(el('span', { text:r.teacher_name, 'data-no-i18n':'' }));
+    p.appendChild(b);
+    if(editing){ const x = el('button', { type:'button', class:'x', 'aria-label':T('Delete'), text:'×' }); x.onclick = () => del(r); p.appendChild(x); }
+    list.appendChild(p);
+  });
+  $('empty').classList.toggle('hidden', todays.length > 0);
+  $('offNote').classList.toggle('hidden', !offline);
+}
+async function load(){
+  const r = await sb.from('lne_tt_slots').select('id,weekday,starts,ends,kind,subject,teacher_name').eq('classroom_id', cls.id).order('weekday').order('starts').limit(500);
+  offline = false;
+  if(r.error){
+    const c = LNE_OFF.isNet(r.error) ? LNE_OFF.cacheGet(uid, 'tt_' + cls.id) : null;
+    if(!c){ $('loading').classList.remove('hidden'); $('loading').textContent = T('Could not load the timetable. Please try again.'); return; }
+    offline = true; rows = c;
+  } else { rows = r.data || []; LNE_OFF.cacheSet(uid, 'tt_' + cls.id, rows); }
+  $('loading').classList.add('hidden'); $('view').classList.remove('hidden');
+  const vd = visibleDays(), today = new Date().getDay();
+  if(vd.indexOf(day) < 0) day = vd.indexOf(today) >= 0 ? today : 0;
+  paint();
+}
+async function del(r){
+  if(!confirm(T('Delete this period?'))) return;
+  const e = await sb.from('lne_tt_slots').delete().eq('id', r.id);
+  if(e.error){ say(T('Could not delete. Please try again.')); return; }
+  await load();
+}
+function buildForm(){
+  const box = $('fDays'); box.textContent = '';
+  DAYS.forEach((n, i) => { const l = el('label', {}); const c = el('input', { type:'checkbox', value:String(i) }); if(i === day) c.checked = true; l.appendChild(c); l.appendChild(el('span', { text:T(n) })); box.appendChild(l); });
+}
+$('fKind').onchange = () => { $('subjBox').classList.toggle('hidden', $('fKind').value === 'break'); };
+$('editBtn').onclick = () => { editing = !editing; $('editCard').classList.toggle('hidden', !editing); $('editBtn').textContent = T(editing ? 'Done editing' : 'Edit timetable'); if(editing) buildForm(); paint(); };
+$('addBtn').onclick = async () => {
+  const kind = $('fKind').value, subj = $('fSubj').value.trim(), from = $('fFrom').value, to = $('fTo').value;
+  const ds = Array.prototype.filter.call($('fDays').querySelectorAll('input'), c => c.checked).map(c => +c.value);
+  if(kind === 'lesson' && !subj){ say(T('Write the subject.')); return; }
+  if(!from || !to || to <= from){ say(T('The end time must be after the start time.')); return; }
+  if(!ds.length){ say(T('Choose at least one day.')); return; }
+  const list = ds.map(d => ({ classroom_id: cls.id, weekday: d, starts: from, ends: to, kind: kind, subject: kind === 'break' ? '' : subj, teacher_name: kind === 'break' ? '' : $('fTeach').value.trim() }));
+  $('addBtn').disabled = true;
+  const r = await sb.from('lne_tt_slots').insert(list);
+  $('addBtn').disabled = false;
+  if(r.error){ say(T('Could not save. Please try again.')); return; }
+  say(T('Saved.'), true); $('fSubj').value = ''; day = ds[0]; await load();
+};
+(async function(){
+  const s = await sb.auth.getSession();
+  if(!(s.data && s.data.session)){ location.href = 'skillstream-login.html'; return; }
+  uid = s.data.session.user.id;
+  const r = await sb.rpc('my_school');
+  let sc = r.data;
+  if(r.error){ const c = LNE_OFF.isNet(r.error) ? LNE_OFF.cacheGet(uid, 'my_school') : null; if(c) sc = c; else { $('loading').textContent = T('Could not load your school. Please try again.'); return; } }
+  else LNE_OFF.cacheSet(uid, 'my_school', sc);
+  school = sc;
+  if(!school){ $('loading').textContent = T('Join a school first to see its timetable.'); return; }
+  const id = new URLSearchParams(location.search).get('class');
+  cls = (school.classes || []).find(c => c.id === id);
+  if(!cls){
+    $('loading').classList.add('hidden'); $('pick').classList.remove('hidden'); $('sub').textContent = school.name;
+    const box = $('classes'); (school.classes || []).forEach(c => { const row = el('div', { class:'row' }); row.appendChild(el('a', { href:'skillstream-school-timetable.html?class=' + c.id, text:c.name, 'data-no-i18n':'' })); box.appendChild(row); });
+    if(!(school.classes || []).length) box.appendChild(el('p', { class:'hint', text:T('No classes in your school yet.') }));
+    return;
+  }
+  $('title').textContent = cls.name; $('title').setAttribute('data-no-i18n', ''); $('sub').textContent = school.name; $('sub').setAttribute('data-no-i18n', '');
+  if(school.role === 'admin') $('editBtn').classList.remove('hidden');
+  day = new Date().getDay(); if(day > 4) day = 0;
+  LNE_OFF.init(sb, uid);
+  await load();
+})();
+</script>
+</body>
+</html>

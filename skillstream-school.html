@@ -156,10 +156,14 @@ function paintClasses(){
   const box = $('classes'); box.textContent = '';
   const rows = school.classes || [];
   if(!rows.length){ box.appendChild(el('p', { class:'hint', text:T('No classes in your school yet.') })); return; }
+  if(school.role === 'admin') box.appendChild(el('a', { href:'skillstream-school-attendance.html', class:'linkbtn', style:'color:var(--ink);display:inline-block;text-decoration:none;font-weight:700', text:T('Attendance overview') }));
   rows.forEach(c => {
     const row = el('div', { class:'row' });
     row.appendChild(el('a', { href:'skillstream-classrooms.html' }, [ el('div', { class:'t', text:c.name, 'data-no-i18n':'' }) ]));
     row.appendChild(el('div', { class:'m' }, [ el('span', { text:c.subject || T('General'), 'data-no-i18n':'' }), el('span', { text:' · ' }), el('span', { text:c.students + ' ' + T('students'), 'data-no-i18n':'' }) ]));
+    const lk = 'color:var(--ink);display:inline-block;text-decoration:none;';
+    row.appendChild(el('a', { href:'skillstream-school-timetable.html?class=' + c.id, class:'linkbtn', style:lk, text:T('Timetable') }));
+    row.appendChild(el('a', { href:'skillstream-school-attendance.html?class=' + c.id, class:'linkbtn', style:lk, text:T(school.role === 'admin' || c.mine ? 'Attendance' : 'My attendance') }));
     if(school.role === 'admin'){
       const rb = el('button', { type:'button', class:'linkbtn', style:'color:var(--ink)', text:T('Roster') });
       const box = el('div', { class:'roster hidden' });

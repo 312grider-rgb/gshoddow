@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/i18n.js?v=1"></script>
+<link href="css/rtl.css?v=2" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Attendance — Paradise Of The Eternal Learners</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.5/dist/umd/supabase.js"></script>
+<script src="js/lne-offline.js"></script>
+<style>
+  :root{ --ink:#141F38; --ink-2:#1F2E52; --gold:#C9A24E; --cream:#FBF7EF; --charcoal:#2B2B2B; --line:#E9E2D2; --danger:#A33A2B; --muted:#6B6558; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:'Inter',sans-serif; background:var(--cream); color:var(--charcoal); padding-bottom:96px;}
+  h1,h2,h3{font-family:'Fraunces',serif; color:var(--ink);}
+  header.top{background:linear-gradient(160deg,var(--ink) 0%,var(--ink-2) 100%); color:var(--cream); padding:22px 18px;}
+  header.top .eyebrow{font-size:12px; letter-spacing:1.5px; text-transform:uppercase; color:var(--gold); margin-bottom:4px; font-weight:700;}
+  header.top h1{margin:0; font-size:24px; color:var(--cream); overflow-wrap:anywhere;}
+  header.top p{margin:8px 0 0; font-size:14px; color:rgba(251,247,239,.82); line-height:1.5;}
+  html[dir=rtl] .bk{display:inline-block; transform:scaleX(-1);}
+  header.top a{color:var(--gold); font-size:13px; text-decoration:none; font-weight:600;}
+  .wrap{padding:14px; max-width:760px; margin:0 auto;}
+  .card{background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:14px; overflow-wrap:anywhere; min-width:0;}
+  .card h2{margin:0 0 8px; font-size:18px;}
+  .hint{font-size:12.5px; color:var(--muted); line-height:1.5;}
+  label{display:block; font-size:13px; font-weight:700; color:var(--ink); margin:4px 0 6px;}
+  input[type=date]{width:100%; border:1.5px solid var(--line); border-radius:10px; padding:11px; font:inherit; font-size:15px; background:#fff; color:var(--charcoal);}
+  :focus-visible{outline:3px solid var(--gold); outline-offset:2px;}
+  .btn{background:var(--ink); color:#fff; border:none; border-radius:10px; padding:13px 18px; font:inherit; font-size:15px; font-weight:700; cursor:pointer; margin-top:10px; width:100%; min-height:46px;}
+  .btn.alt{background:#fff; color:var(--ink); border:1.5px solid var(--ink);}
+  .btn[disabled]{opacity:.55;}
+  .msg{font-size:13.5px; margin:10px 0 0; min-height:18px; line-height:1.5;} .msg.err{color:var(--danger);} .msg.ok{color:#3F6B47;}
+  .hidden{display:none;}
+  .sum{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin:10px 0;}
+  .sum div{text-align:center; border-radius:10px; padding:8px 2px; font-size:11px; font-weight:700; min-width:0;} .sum i{display:block; font:800 18px 'Inter',sans-serif; font-style:normal;}
+  .g{background:#DFF0DD; color:#3B6E3C;} .r{background:#F8DED7; color:#8F3C29;} .y{background:#FBEBC2; color:#8A5A0C;} .b{background:#DCE8FA; color:#244C80;}
+  .st{border:1.5px solid #E1D4B4; background:#fff; border-radius:12px; padding:9px 10px; margin-bottom:8px; font-size:14px; font-weight:600;}
+  .st .n{min-width:0; overflow-wrap:anywhere; margin-bottom:7px;}
+  .st .k{display:flex; gap:6px; direction:ltr;}
+  .st .k button{flex:1; min-width:0; height:40px; border:0; border-radius:8px; font:700 14px 'Inter',sans-serif; background:#F4EEDF; color:#8A7A55; cursor:pointer;}
+  .st .k button.on.present{background:#3B6E3C; color:#fff;} .st .k button.on.absent{background:#B5523B; color:#fff;} .st .k button.on.late{background:#C98A1B; color:#fff;} .st .k button.on.excused{background:#244C80; color:#fff;}
+  .bar{height:10px; border-radius:6px; background:#F1E7D0; margin:4px 0 10px; overflow:hidden;} .bar i{display:block; height:100%; background:#B5523B;}
+  .row2{display:flex; justify-content:space-between; gap:8px; font-size:14px; font-weight:600;} .row2 a{color:var(--ink); text-decoration:none;}
+  .chip{display:inline-block; font-size:11.5px; font-weight:700; background:#F8DED7; color:#8F3C29; border-radius:8px; padding:2px 8px; white-space:nowrap;}
+  .legend{font-size:12px; color:var(--muted); line-height:1.6; margin:6px 0 10px; direction:ltr; text-align:start;}
+  .day{display:flex; justify-content:space-between; padding:8px 0; border-top:1px solid var(--line); font-size:14px;} .day:first-of-type{border-top:0;}
+</style>
+</head>
+<body>
+<header class="top">
+  <a href="skillstream-school.html"><span class="bk">&larr;</span> <span>My school</span></a>
+  <div class="eyebrow" style="margin-top:8px">Attendance</div>
+  <h1 id="title">Attendance</h1>
+  <p id="sub"></p>
+</header>
+<div class="wrap">
+  <div id="loading" class="card">Loading…</div>
+  <div id="pick" class="card hidden"><h2 id="pickTitle">Choose a class</h2><div id="overview"></div><div id="classes"></div></div>
+
+  <div id="manage" class="hidden">
+    <div class="card">
+      <label for="fDay">Date</label>
+      <input type="date" id="fDay" dir="ltr">
+      <div class="sum" id="sum"></div>
+      <div class="legend">P = Present · A = Absent · L = Late · E = Excused</div>
+      <div id="list"></div>
+      <p class="hint hidden" id="offNote">You are offline. Showing what is saved on this phone.</p>
+      <button class="btn alt" id="restBtn" type="button">Mark the rest present</button>
+      <button class="btn" id="saveBtn" type="button">Save attendance</button>
+      <div class="msg" id="msg" role="status"></div>
+    </div>
+    <div class="card">
+      <h2>This month</h2>
+      <p class="hint">Days marked this month. Excused days are not counted in the percentage.</p>
+      <button class="btn alt" id="monthBtn" type="button">Show this month</button>
+      <div id="month"></div>
+    </div>
+  </div>
+
+  <div id="mine" class="hidden">
+    <div class="card"><h2>My attendance</h2><div class="sum" id="mSum"></div><div class="hint" id="mPct"></div><div id="mList"></div>
+    <p class="hint hidden" id="mEmpty">No attendance has been marked for you yet.</p></div>
+  </div>
+</div>
+<script src="js/nav.js" defer></script>
+<script>
+const sb = window.supabase.createClient('https://vauudtedojtcveiqajlr.supabase.co', 'sb_publishable_mKrbrP7s7BLQgb6u0IQ8xg_wn--izVE');
+const $ = id => document.getElementById(id);
+const T = s => (window.LNE_I18N && LNE_I18N.t) ? LNE_I18N.t(s) : s;
+const ST = ['present','absent','late','excused'], LET = { present:'P', absent:'A', late:'L', excused:'E' };
+const LAB = { present:'Present', absent:'Absent', late:'Late', excused:'Excused' };
+function el(tag, props, kids){ const n = document.createElement(tag); Object.keys(props || {}).forEach(k => { if(k === 'text') n.textContent = props[k]; else if(k === 'class') n.className = props[k]; else n.setAttribute(k, props[k]); }); (kids || []).forEach(c => n.appendChild(c)); return n; }
+function say(t, ok){ const m = $('msg'); m.textContent = t || ''; m.className = 'msg' + (t ? (ok ? ' ok' : ' err') : ''); }
+function ymd(d){ return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+const pctOf = (p, a, l) => (p + a + l) ? Math.round((p + l) * 100 / (p + a + l)) : null;
+let uid = '', school = null, cls = null, students = [], marks = {}, dirty = false;
+
+function sumBox(box, c){ box.textContent = ''; [['present','g'],['absent','r'],['late','y'],['excused','b']].forEach(x => { const d = el('div', { class:x[1] }); d.appendChild(el('i', { text:String(c[x[0]] || 0) })); d.appendChild(document.createTextNode(T(LAB[x[0]]))); box.appendChild(d); }); }
+function paintList(){
+  const box = $('list'); box.textContent = '';
+  const c = { present:0, absent:0, late:0, excused:0 };
+  students.forEach(s => {
+    const cur = marks[s.id] || '';
+    if(cur) c[cur]++;
+    const row = el('div', { class:'st' }); row.appendChild(el('div', { class:'n', text:s.name, 'data-no-i18n':'' }));
+    const k = el('div', { class:'k' });
+    ST.forEach(st => { const b = el('button', { type:'button', class: st + (cur === st ? ' on' : ''), text:LET[st], 'aria-label':T(LAB[st]) }); b.onclick = () => { marks[s.id] = st; dirty = true; paintList(); }; k.appendChild(b); });
+    row.appendChild(k); box.appendChild(row);
+  });
+  sumBox($('sum'), c);
+  if(!students.length) box.appendChild(el('p', { class:'hint', text:T('There are no students in this class yet.') }));
+}
+async function loadDay(){
+  const day = $('fDay').value; say('');
+  const r = await sb.rpc('lne_att_roster', { p_class: cls.id, p_day: day });
+  let list = null, off = false;
+  if(r.error){
+    if(!LNE_OFF.isNet(r.error)){ say(T('Could not load the class. Please try again.')); return; }
+    const ro = LNE_OFF.cacheGet(uid, 'att_roster_' + cls.id);
+    if(!ro){ say(T('You are offline. Open this class once while online first.')); return; }
+    const dm = LNE_OFF.cacheGet(uid, 'att_marks_' + cls.id + '_' + day) || {};
+    list = ro.map(s => ({ student_id:s.id, name:s.name, status:dm[s.id] || null })); off = true;
+  } else {
+    list = r.data || [];
+    LNE_OFF.cacheSet(uid, 'att_roster_' + cls.id, list.map(s => ({ id:s.student_id, name:s.name })));
+  }
+  students = list.map(s => ({ id:s.student_id, name:s.name })); marks = {};
+  list.forEach(s => { if(s.status) marks[s.student_id] = s.status; });
+  // marks waiting on this phone for the same day
+  LNE_OFF.pending(uid, 'lne_day_attendance').forEach(o => { [].concat(o.row || []).forEach(x => { if(x.classroom_id === cls.id && x.day === day) marks[x.student_id] = x.status; }); });
+  dirty = false; $('offNote').classList.toggle('hidden', !off); paintList();
+}
+$('restBtn').onclick = () => { students.forEach(s => { if(!marks[s.id]) marks[s.id] = 'present'; }); dirty = true; paintList(); };
+$('saveBtn').onclick = async () => {
+  const day = $('fDay').value, rows = students.filter(s => marks[s.id]).map(s => ({ classroom_id: cls.id, day: day, student_id: s.id, status: marks[s.id] }));
+  if(!rows.length){ say(T('Mark at least one student.')); return; }
+  $('saveBtn').disabled = true;
+  const r = await LNE_OFF.run(sb, uid, { t:'upsert', table:'lne_day_attendance', conflict:'classroom_id,day,student_id', row: rows });
+  $('saveBtn').disabled = false;
+  if(r.error){ say(T('Could not save. Please try again.')); return; }
+  const m = {}; rows.forEach(x => { m[x.student_id] = x.status; }); LNE_OFF.cacheSet(uid, 'att_marks_' + cls.id + '_' + day, m);
+  dirty = false; say(T(r.queued ? 'Saved on this phone. Will sync when online.' : 'Saved.'), true);
+};
+$('fDay').onchange = () => { if(dirty && !confirm(T('You have unsaved changes. Leave them?'))){ return; } loadDay(); };
+$('monthBtn').onclick = async () => {
+  const now = new Date(), from = ymd(new Date(now.getFullYear(), now.getMonth(), 1)), to = ymd(now), box = $('month'); box.textContent = '';
+  const r = await sb.rpc('lne_att_summary', { p_class: cls.id, p_from: from, p_to: to });
+  if(r.error){ box.appendChild(el('p', { class:'hint', text:T('Could not load. Please try again.') })); return; }
+  (r.data || []).forEach(x => {
+    const p = pctOf(x.present, x.absent, x.late), row = el('div', { class:'st' });
+    row.appendChild(el('div', { class:'n', text:x.name, 'data-no-i18n':'' }));
+    row.appendChild(el('span', { class:'chip', text: x.absent + ' ' + T('absent') + (p === null ? '' : ' · ' + p + '%'), 'data-no-i18n':'' }));
+    box.appendChild(row);
+  });
+};
+async function paintMine(){
+  $('mine').classList.remove('hidden');
+  const r = await sb.from('lne_day_attendance').select('day,status').eq('classroom_id', cls.id).eq('student_id', uid).order('day', { ascending:false }).limit(120);
+  if(r.error){ $('mEmpty').textContent = T('Could not load. Please try again.'); $('mEmpty').classList.remove('hidden'); return; }
+  const rows = r.data || [], c = { present:0, absent:0, late:0, excused:0 };
+  rows.forEach(x => { if(c[x.status] !== undefined) c[x.status]++; });
+  sumBox($('mSum'), c);
+  const p = pctOf(c.present, c.absent, c.late); $('mPct').textContent = p === null ? '' : T('Attendance') + ': ' + p + '%';
+  const box = $('mList'); box.textContent = '';
+  rows.slice(0, 30).forEach(x => { const d = el('div', { class:'day' }); d.appendChild(el('span', { text:x.day, 'data-no-i18n':'', style:'direction:ltr' })); d.appendChild(el('span', { text:T(LAB[x.status] || x.status) })); box.appendChild(d); });
+  $('mEmpty').classList.toggle('hidden', rows.length > 0);
+}
+async function paintPick(){
+  $('loading').classList.add('hidden'); $('pick').classList.remove('hidden'); $('sub').textContent = school.name; $('sub').setAttribute('data-no-i18n', '');
+  const box = $('classes'); box.textContent = '';
+  const cl = school.classes || [];
+  if(school.role === 'admin'){
+    $('pickTitle').textContent = T('All classes this month');
+    const now = new Date(), from = ymd(new Date(now.getFullYear(), now.getMonth(), 1));
+    const r = await sb.rpc('lne_att_overview', { p_from: from, p_to: ymd(now) });
+    const ov = $('overview'); ov.textContent = '';
+    (r.data || []).forEach(x => {
+      const p = pctOf(x.present, x.absent, x.late);
+      const row = el('div', { class:'row2' }); const a = el('a', { href:'skillstream-school-attendance.html?class=' + x.classroom_id, text:x.class_name, 'data-no-i18n':'' }); row.appendChild(a);
+      row.appendChild(el('span', { text: p === null ? '—' : p + '%', 'data-no-i18n':'' })); ov.appendChild(row);
+      const bar = el('div', { class:'bar' }); bar.appendChild(el('i', { style:'width:' + (p || 0) + '%' })); ov.appendChild(bar);
+    });
+    if(!(r.data || []).length) ov.appendChild(el('p', { class:'hint', text:T('No classes in your school yet.') }));
+    return;
+  }
+  cl.forEach(c => { const row = el('div', { class:'row2', style:'padding:10px 0;border-top:1px solid var(--line)' }); row.appendChild(el('a', { href:'skillstream-school-attendance.html?class=' + c.id, text:c.name, 'data-no-i18n':'' })); box.appendChild(row); });
+  if(!cl.length) box.appendChild(el('p', { class:'hint', text:T('No classes in your school yet.') }));
+}
+(async function(){
+  const s = await sb.auth.getSession();
+  if(!(s.data && s.data.session)){ location.href = 'skillstream-login.html'; return; }
+  uid = s.data.session.user.id;
+  const r = await sb.rpc('my_school'); let sc = r.data;
+  if(r.error){ const c = LNE_OFF.isNet(r.error) ? LNE_OFF.cacheGet(uid, 'my_school') : null; if(c) sc = c; else { $('loading').textContent = T('Could not load your school. Please try again.'); return; } }
+  else LNE_OFF.cacheSet(uid, 'my_school', sc);
+  school = sc;
+  if(!school){ $('loading').textContent = T('Join a school first to see attendance.'); return; }
+  const id = new URLSearchParams(location.search).get('class');
+  cls = (school.classes || []).find(c => c.id === id);
+  if(!cls){ await paintPick(); return; }
+  $('loading').classList.add('hidden');
+  $('title').textContent = cls.name; $('title').setAttribute('data-no-i18n', ''); $('sub').textContent = school.name; $('sub').setAttribute('data-no-i18n', '');
+  LNE_OFF.init(sb, uid);
+  if(school.role === 'admin' || cls.mine){
+    $('manage').classList.remove('hidden');
+    $('fDay').value = ymd(new Date()); $('fDay').max = ymd(new Date());
+    await loadDay();
+  } else { await paintMine(); }
+})();
+</script>
+</body>
+</html>
