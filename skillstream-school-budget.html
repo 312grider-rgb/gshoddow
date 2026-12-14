@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/i18n.js?v=1"></script>
+<link href="css/rtl.css?v=2" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>School budget — Paradise Of The Eternal Learners</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.5/dist/umd/supabase.js"></script>
+<script src="js/lne-offline.js"></script>
+<style>
+  :root{ --ink:#141F38; --ink-2:#1F2E52; --gold:#C9A24E; --cream:#FBF7EF; --charcoal:#2B2B2B; --line:#E9E2D2; --danger:#A33A2B; --muted:#6B6558; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:'Inter',sans-serif; background:var(--cream); color:var(--charcoal); padding-bottom:96px;}
+  h1,h2,h3{font-family:'Fraunces',serif; color:var(--ink);}
+  header.top{background:linear-gradient(160deg,var(--ink) 0%,var(--ink-2) 100%); color:var(--cream); padding:22px 18px;}
+  header.top .eyebrow{font-size:12px; letter-spacing:1.5px; text-transform:uppercase; color:var(--gold); margin-bottom:4px; font-weight:700;}
+  header.top h1{margin:0; font-size:24px; color:var(--cream); overflow-wrap:anywhere;}
+  header.top p{margin:8px 0 0; font-size:14px; color:rgba(251,247,239,.82); line-height:1.5;}
+  html[dir=rtl] .bk{display:inline-block; transform:scaleX(-1);}
+  header.top a{color:var(--gold); font-size:13px; text-decoration:none; font-weight:600;}
+  .wrap{padding:14px; max-width:760px; margin:0 auto;}
+  .card{background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:14px; overflow-wrap:anywhere; min-width:0;}
+  .card h2{margin:0 0 8px; font-size:18px;}
+  .hint{font-size:12.5px; color:var(--muted); line-height:1.5;}
+  label{display:block; font-size:13px; font-weight:700; color:var(--ink); margin:12px 0 6px;}
+  input[type=text],input[type=time],select{width:100%; border:1.5px solid var(--line); border-radius:10px; padding:11px; font:inherit; font-size:15px; background:#fff; color:var(--charcoal);}
+  :focus-visible{outline:3px solid var(--gold); outline-offset:2px;}
+  .btn{background:var(--ink); color:#fff; border:none; border-radius:10px; padding:13px 18px; font:inherit; font-size:15px; font-weight:700; cursor:pointer; margin-top:12px; width:100%; min-height:46px;}
+  .btn.alt{background:#fff; color:var(--ink); border:1.5px solid var(--ink);}
+  .btn.gold{background:var(--gold); color:var(--ink);}
+  .btn[disabled]{opacity:.55;}
+  .msg{font-size:13.5px; margin:10px 0 0; min-height:18px; line-height:1.5;} .msg.err{color:var(--danger);} .msg.ok{color:#3F6B47;}
+  .hidden{display:none;}
+
+  .two{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .seg{display:flex; gap:8px;} .seg button{flex:1; border:1.5px solid var(--line); background:#fff; border-radius:10px; padding:12px; font:inherit; font-size:15px; font-weight:700; cursor:pointer; color:var(--ink);}
+  .seg button.on.inc{background:#3F6B47; border-color:#3F6B47; color:#fff;} .seg button.on.exp{background:#B5523B; border-color:#B5523B; color:#fff;}
+  .mon{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px;}
+  .mon button{border:1.5px solid var(--line); background:#fff; border-radius:10px; width:46px; height:46px; font-size:20px; cursor:pointer; color:var(--ink);}
+  .mon b{font-family:'Fraunces',serif; font-size:18px; color:var(--ink); text-align:center; flex:1;}
+  html[dir=rtl] .mon button span{display:inline-block; transform:scaleX(-1);}
+  .tot{display:grid; grid-template-columns:1fr; gap:6px; margin-top:8px;}
+  .tot div{background:#F3EEE2; border-radius:12px; padding:10px 12px; display:flex; justify-content:space-between; align-items:center; gap:10px; min-width:0;}
+  .tot small{font-size:13px; color:var(--muted); font-weight:700; overflow-wrap:normal;} .tot b{font-size:16px; direction:ltr; overflow-wrap:normal; white-space:nowrap;}
+  .tot .i b{color:#3F6B47;} .tot .e b{color:#B5523B;}
+  .cur{font-weight:700; color:var(--ink); font-size:14px; margin:8px 0 0; direction:ltr; text-align:start;}
+  .bar{margin:10px 0; font-size:13.5px;} .bar .h{display:flex; justify-content:space-between; gap:10px;} .bar .n{overflow-wrap:normal; min-width:0;} .bar .a{direction:ltr; font-weight:700; white-space:nowrap;}
+  .bar .v{background:#F3EEE2; border-radius:6px; height:10px; overflow:hidden; margin-top:4px;} .bar .v i{display:block; height:100%; background:#B5523B;}
+  .en{display:flex; gap:10px; align-items:flex-start; padding:11px 0; border-top:1px solid var(--line);} .en:first-of-type{border-top:none;}
+  .en .b{flex:1 1 0; min-width:0;} .en .b b{display:block; font-size:14.5px; color:var(--ink); overflow-wrap:normal;} .en .b span{display:block; font-size:12.5px; color:var(--muted); overflow-wrap:break-word;}
+  .en .b .d{direction:ltr; text-align:start;}
+  .en .r{flex:0 0 auto; display:flex; align-items:center; gap:2px;}
+  .en .a{font-weight:700; direction:ltr; white-space:nowrap; text-align:end;} .en .a.i{color:#3F6B47;} .en .a.e{color:#B5523B;}
+  .en .x{background:none; border:0; color:var(--danger); font-size:22px; line-height:1; cursor:pointer; padding:4px 8px;}
+</style>
+</head>
+<body>
+<header class="top">
+  <a href="skillstream-school.html"><span class="bk">&larr;</span> <span>My school</span></a>
+  <div class="eyebrow" style="margin-top:8px">Budget</div>
+  <h1>School budget</h1>
+  <p id="sub"></p>
+</header>
+<div class="wrap">
+  <div id="loading" class="card">Loading…</div>
+  <div id="view" class="hidden">
+    <div class="mon"><button id="prev" type="button" aria-label="Previous month"><span>&lsaquo;</span></button><b id="monLbl"></b><button id="next" type="button" aria-label="Next month"><span>&rsaquo;</span></button></div>
+    <div class="card" id="totCard"></div>
+    <div class="card hidden" id="catCard"><h2>Expenses by category</h2><div id="cats"></div></div>
+    <div class="card"><div id="list"></div><p class="hint hidden" id="empty">No entries this month.</p><p class="hint hidden" id="offNote">You are offline. Showing what is saved on this phone.</p>
+      <button class="btn alt hidden" id="csvBtn" type="button">Download this month (CSV)</button></div>
+    <div class="card">
+      <h2>Add an entry</h2>
+      <div class="seg"><button type="button" id="kInc" class="inc on">Income</button><button type="button" id="kExp" class="exp">Expense</button></div>
+      <label for="fCat">Category</label><select id="fCat"></select>
+      <div class="two">
+        <div><label for="fAmt">Amount</label><input type="text" id="fAmt" inputmode="decimal" autocomplete="off" dir="ltr"></div>
+        <div><label for="fCur">Currency</label><select id="fCur"></select></div>
+      </div>
+      <label for="fDate">Date</label><input type="date" id="fDate" dir="ltr" style="width:100%;border:1.5px solid var(--line);border-radius:10px;padding:11px;font:inherit;font-size:15px;background:#fff">
+      <label for="fNote">Note (optional)</label><input type="text" id="fNote" maxlength="200" autocomplete="off">
+      <button class="btn gold" id="addBtn" type="button">Add entry</button>
+      <div class="msg" id="msg" role="status"></div>
+    </div>
+  </div>
+</div>
+<script src="js/nav.js" defer></script>
+<script>
+const sb = window.supabase.createClient('https://vauudtedojtcveiqajlr.supabase.co', 'sb_publishable_mKrbrP7s7BLQgb6u0IQ8xg_wn--izVE');
+const $ = id => document.getElementById(id);
+const T = s => (window.LNE_I18N && LNE_I18N.t) ? LNE_I18N.t(s) : s;
+function el(tag, props, kids){ const n = document.createElement(tag); Object.keys(props || {}).forEach(k => { if(k === 'text') n.textContent = props[k]; else if(k === 'class') n.className = props[k]; else n.setAttribute(k, props[k]); }); (kids || []).forEach(c => n.appendChild(c)); return n; }
+function say(t, ok){ const m = $('msg'); m.textContent = t || ''; m.className = 'msg' + (t ? (ok ? ' ok' : ' err') : ''); }
+const CATS = { income: ['Fees','Donations','Other income'], expense: ['Salaries','Rent','Supplies','Utilities','Transport','Maintenance','Other expense'] };
+const CURS = ['SDG','USD','EUR','SAR','EGP','AED'];
+let uid = '', school = null, rows = [], kind = 'income', offline = false;
+let ym = (function(){ const d = new Date(); return { y: d.getFullYear(), m: d.getMonth() }; })();
+const p2 = n => (n < 10 ? '0' : '') + n;
+const ymd = d => d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+const monKey = () => ym.y + '-' + p2(ym.m + 1);
+const fmt = n => (Math.round(n * 100) / 100).toLocaleString('en-US', { maximumFractionDigits: 2 });
+function lang(){ try { return localStorage.getItem('language') || 'en'; } catch(e){ return 'en'; } }
+function monthLabel(){ try { return new Date(ym.y, ym.m, 1).toLocaleDateString(lang() + '-u-nu-latn', { month:'long', year:'numeric' }); } catch(e){ return monKey(); } }
+
+function paint(){
+  $('monLbl').textContent = monthLabel();
+  const tc = $('totCard'); tc.textContent = '';
+  const by = {}; rows.forEach(r => { const c = r.currency; by[c] = by[c] || { i:0, e:0, cats:{} }; const a = Number(r.amount); if(r.kind === 'income') by[c].i += a; else { by[c].e += a; by[c].cats[r.category] = (by[c].cats[r.category] || 0) + a; } });
+  const curs = Object.keys(by).sort();
+  if(!curs.length){ tc.appendChild(el('p', { class:'hint', text:T('No entries this month.') })); }
+  curs.forEach(c => {
+    tc.appendChild(el('div', { class:'cur', text:c }));
+    const t = el('div', { class:'tot' });
+    const bal = by[c].i - by[c].e;
+    t.appendChild(el('div', { class:'i' }, [ el('small', { text:T('Income') }), el('b', { text:fmt(by[c].i) }) ]));
+    t.appendChild(el('div', { class:'e' }, [ el('small', { text:T('Expense') }), el('b', { text:fmt(by[c].e) }) ]));
+    t.appendChild(el('div', {}, [ el('small', { text:T('Balance') }), el('b', { text:(bal < 0 ? '-' : '') + fmt(Math.abs(bal)) }) ]));
+    tc.appendChild(t);
+  });
+  const cats = $('cats'); cats.textContent = '';
+  let any = false;
+  curs.forEach(c => {
+    const ks = Object.keys(by[c].cats); if(!ks.length) return; any = true;
+    cats.appendChild(el('div', { class:'cur', text:c }));
+    const mx = Math.max.apply(null, ks.map(k => by[c].cats[k]));
+    ks.sort((a, b) => by[c].cats[b] - by[c].cats[a]).forEach(k => {
+      const v = el('div', { class:'v' }, [ el('i', { style:'width:' + Math.max(3, Math.round(by[c].cats[k] / mx * 100)) + '%' }) ]);
+      cats.appendChild(el('div', { class:'bar' }, [ el('div', { class:'h' }, [ el('div', { class:'n', text:T(k) }), el('div', { class:'a', text:fmt(by[c].cats[k]) }) ]), v ]));
+    });
+  });
+  $('catCard').classList.toggle('hidden', !any);
+  const list = $('list'); list.textContent = '';
+  rows.forEach(r => {
+    const e = el('div', { class:'en' });
+    const b = el('div', { class:'b' }, [ el('b', { text:T(r.category) + (r._p ? ' ⏳' : '') }) ]);
+    if(r.note) b.appendChild(el('span', { text:r.note, 'data-no-i18n':'' }));
+    b.appendChild(el('span', { class:'d', text:String(r.entry_date).slice(8, 10) + '/' + String(r.entry_date).slice(5, 7) }));
+    e.appendChild(b);
+    const x = el('button', { type:'button', class:'x', 'aria-label':T('Delete'), text:'×' }); x.onclick = () => del(r);
+    e.appendChild(el('div', { class:'r' }, [ el('div', { class:'a ' + (r.kind === 'income' ? 'i' : 'e'), text:(r.kind === 'income' ? '+' : '-') + fmt(Number(r.amount)) + ' ' + r.currency }), x ]));
+    list.appendChild(e);
+  });
+  $('empty').classList.toggle('hidden', rows.length > 0);
+  $('offNote').classList.toggle('hidden', !offline);
+  $('csvBtn').classList.toggle('hidden', !rows.length);
+}
+async function load(){
+  const from = monKey() + '-01', n = new Date(ym.y, ym.m + 1, 1), to = ymd(n);
+  const r = await sb.from('lne_budget_entries').select('id,entry_date,kind,category,amount,currency,note').gte('entry_date', from).lt('entry_date', to).order('entry_date', { ascending:false }).order('created_at', { ascending:false }).limit(1000);
+  offline = false;
+  if(r.error){
+    const c = LNE_OFF.isNet(r.error) ? LNE_OFF.cacheGet(uid, 'bud_' + monKey()) : null;
+    if(!c){ $('loading').classList.remove('hidden'); $('loading').textContent = T('Could not load the budget. Please try again.'); return; }
+    offline = true; rows = c;
+  } else { rows = r.data || []; LNE_OFF.cacheSet(uid, 'bud_' + monKey(), rows); }
+  const pend = LNE_OFF.pending(uid, 'lne_budget_entries');
+  pend.forEach(o => { if(o.t === 'insert' && o.row && String(o.row.entry_date).slice(0, 7) === monKey() && !rows.some(x => x.id === o.id)) rows.unshift(Object.assign({ _p:1 }, o.row)); });
+  $('loading').classList.add('hidden'); $('view').classList.remove('hidden');
+  paint();
+}
+async function del(r){
+  if(!confirm(T('Delete this entry?'))) return;
+  const e = await LNE_OFF.run(sb, uid, { t:'delete', table:'lne_budget_entries', id:r.id });
+  if(e.error){ say(T('Could not delete. Please try again.')); return; }
+  rows = rows.filter(x => x.id !== r.id); LNE_OFF.cacheSet(uid, 'bud_' + monKey(), rows.filter(x => !x._p)); paint();
+}
+function fillCats(){ const s = $('fCat'); s.textContent = ''; CATS[kind].forEach(c => s.appendChild(el('option', { value:c, text:T(c) }))); }
+function setKind(k){ kind = k; $('kInc').classList.toggle('on', k === 'income'); $('kExp').classList.toggle('on', k === 'expense'); fillCats(); }
+$('kInc').onclick = () => setKind('income'); $('kExp').onclick = () => setKind('expense');
+$('prev').onclick = () => { ym.m--; if(ym.m < 0){ ym.m = 11; ym.y--; } load(); };
+$('next').onclick = () => { ym.m++; if(ym.m > 11){ ym.m = 0; ym.y++; } load(); };
+$('addBtn').onclick = async () => {
+  const amt = Number(String($('fAmt').value).replace(',', '.').replace(/\s/g, ''));
+  if(!isFinite(amt) || amt <= 0 || amt >= 1e11){ say(T('Enter an amount greater than zero.')); return; }
+  const date = $('fDate').value; if(!date){ say(T('Choose a date.')); return; }
+  const row = { entry_date: date, kind: kind, category: $('fCat').value, amount: Math.round(amt * 100) / 100, currency: $('fCur').value, note: $('fNote').value.trim() };
+  const id = LNE_OFF.uuid();
+  $('addBtn').disabled = true;
+  const r = await LNE_OFF.run(sb, uid, { t:'insert', table:'lne_budget_entries', id: id, row: Object.assign({ id: id }, row) });
+  $('addBtn').disabled = false;
+  if(r.error){ say(T('Could not save. Please try again.')); return; }
+  try { localStorage.setItem('lne_bud_cur', row.currency); } catch(e){}
+  $('fAmt').value = ''; $('fNote').value = '';
+  say(T(r.queued ? 'Saved on this phone. Will sync when online.' : 'Saved.'), true);
+  const d = new Date(date + 'T12:00:00'); ym = { y: d.getFullYear(), m: d.getMonth() };
+  await load();
+};
+$('csvBtn').onclick = () => {
+  const q = v => '"' + String(v).replace(/"/g, '""') + '"';
+  const lines = ['date,type,category,amount,currency,note'].concat(rows.map(r => [r.entry_date, r.kind, r.category, r.amount, r.currency, q(r.note || '')].join(',')));
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\n')], { type:'text/csv;charset=utf-8' })); a.download = 'budget-' + monKey() + '.csv'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+};
+(async function(){
+  const s = await sb.auth.getSession();
+  if(!(s.data && s.data.session)){ location.href = 'skillstream-login.html'; return; }
+  uid = s.data.session.user.id;
+  const r = await sb.rpc('my_school');
+  let sc = r.data;
+  if(r.error){ const c = LNE_OFF.isNet(r.error) ? LNE_OFF.cacheGet(uid, 'my_school') : null; if(c) sc = c; else { $('loading').textContent = T('Could not load your school. Please try again.'); return; } }
+  else LNE_OFF.cacheSet(uid, 'my_school', sc);
+  school = sc;
+  if(!school){ $('loading').textContent = T('Join a school first to see its budget.'); return; }
+  if(school.role !== 'admin'){ $('loading').textContent = T('Only the school administrator can see the budget.'); return; }
+  $('sub').textContent = school.name; $('sub').setAttribute('data-no-i18n', '');
+  const cs = $('fCur'); CURS.forEach(c => cs.appendChild(el('option', { value:c, text:c })));
+  try { const v = localStorage.getItem('lne_bud_cur'); if(v && CURS.indexOf(v) >= 0) cs.value = v; } catch(e){}
+  $('fDate').value = ymd(new Date()); $('fDate').max = '2100-12-31';
+  setKind('income');
+  LNE_OFF.init(sb, uid);
+  window.addEventListener('lne-offline-synced', load);
+  await load();
+})();
+</script>
+</body>
+</html>

@@ -157,6 +157,7 @@ function paintClasses(){
   const rows = school.classes || [];
   if(!rows.length){ box.appendChild(el('p', { class:'hint', text:T('No classes in your school yet.') })); return; }
   if(school.role === 'admin') box.appendChild(el('a', { href:'skillstream-school-attendance.html', class:'linkbtn', style:'color:var(--ink);display:inline-block;text-decoration:none;font-weight:700', text:T('Attendance overview') }));
+  if(school.role === 'admin') box.appendChild(el('a', { href:'skillstream-school-budget.html', class:'linkbtn', style:'color:var(--ink);display:inline-block;text-decoration:none;font-weight:700;margin-inline-start:10px', text:T('School budget') }));
   rows.forEach(c => {
     const row = el('div', { class:'row' });
     row.appendChild(el('a', { href:'skillstream-classrooms.html' }, [ el('div', { class:'t', text:c.name, 'data-no-i18n':'' }) ]));
