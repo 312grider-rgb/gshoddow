@@ -37,6 +37,7 @@
       '.ln-nav-item{flex:1 1 0;min-width:0;padding-left:1px;padding-right:1px;font-size:10px}' +
       '.ln-nav-item .ln-nav-l{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
       '.ln-nav-item .ln-nav-icon{display:flex;line-height:0}' +
+      '.ln-bottom-nav.six .ln-nav-item{font-size:9px;letter-spacing:-.2px}' +
       '.ln-nav-item.active{color:#141F38}' +
       '.ln-nav-item.active svg{stroke-width:2.4}' +
       // wide screens: the same five places, as a centred bar (before, the bar was hidden there)
@@ -46,6 +47,8 @@
 
   var C3D = { user:'sap', home:'sap', teach:'sap', star:'amb', trophy:'amb', compass:'eme', book:'eme', library:'ame', ai:'ame', chat:'oce', calendar:'oce', image:'rose', games:'rose', settings:'sla', more:'sla' };
   function colorOf(svg) { for (var k in ICON) if (ICON[k] === svg) return C3D[k] || 'sap'; return 'sap'; }
+  ICON.school = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6"/><path d="M5 10v9h14v-9"/><path d="M9 19v-5h6v5"/><path d="M12 4V2"/></svg>';
+  C3D.school = 'rose';
   window.LNE_ICONS = ICON;   // the hub pages reuse these icons
   ICON.people = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18 14.7c2 .6 3.3 2.3 3.6 5.3"/></svg>';
 
@@ -94,17 +97,62 @@
     return path === '' ? 'index.html' : path;
   }
 
+  // ---- School tab: shown only to people who belong to a school ----
+  var SB_URL = 'https://vauudtedojtcveiqajlr.supabase.co', SB_KEY = 'sb_publishable_mKrbrP7s7BLQgb6u0IQ8xg_wn--izVE';
+  var SCHOOL_PAGES = ['skillstream-school-home.html', 'skillstream-school.html', 'skillstream-school-timetable.html', 'skillstream-school-attendance.html', 'skillstream-school-budget.html', 'skillstream-school-students.html', 'skillstream-school-receipt.html'];
+  var lastItems = null;
+  function sessionOf() {
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (/^sb-.*-auth-token$/.test(k)) {
+          var s = JSON.parse(localStorage.getItem(k) || 'null');
+          if (s && s.access_token && s.user && s.user.id) return { tok: s.access_token, uid: s.user.id };
+        }
+      }
+    } catch (e) {}
+    return null;
+  }
+  function schoolRole() {
+    try { var se = sessionOf(); if (se && localStorage.getItem('lne_school_u') === se.uid) return localStorage.getItem('lne_school') || ''; } catch (e) {}
+    return '';
+  }
+  function checkSchool() {
+    try {
+      var se = sessionOf(); if (!se) return;
+      var fresh = localStorage.getItem('lne_school_u') === se.uid && (Date.now() - (+localStorage.getItem('lne_school_t') || 0)) < 6 * 3600 * 1000;
+      if (fresh) return;
+      fetch(SB_URL + '/rest/v1/rpc/my_school', { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + se.tok, 'Content-Type': 'application/json' }, body: '{}' })
+        .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+        .then(function (d) {
+          var before = schoolRole();
+          var role = d && d.role ? String(d.role) : '';
+          localStorage.setItem('lne_school_u', se.uid); localStorage.setItem('lne_school', role); localStorage.setItem('lne_school_t', String(Date.now()));
+          if (before !== role && lastItems) { var old = document.querySelector('.ln-bottom-nav'); if (old) old.remove(); render(lastItems); }
+        }).catch(function () {});
+    } catch (e) {}
+  }
+  function withSchool(items) {
+    if (!schoolRole() || items === PARENT_ITEMS) return items;
+    var out = items.slice(), at = out.length - 1;   // just before Profile
+    out.splice(at, 0, { icon: ICON.school, label: 'School', href: 'skillstream-school-home.html', school: true });
+    return out;
+  }
+
   function render(items) {
     injectStyles();
+    lastItems = items;
+    items = withSchool(items);
     var current = currentFile();
+    var onSchool = items.some(function (x) { return x.school; }) && SCHOOL_PAGES.indexOf(current) >= 0;
     var nav = document.createElement('nav');
-    nav.className = 'ln-bottom-nav';
+    nav.className = 'ln-bottom-nav' + (items.length >= 6 ? ' six' : '');
     items.forEach(function (item) {
       var btn = document.createElement('a');
       btn.href = item.href;
       var grp = item.href && GROUPS[item.href];
       var exact = items.some(function (x) { return x.href === current; });
-    var on = item.href === current || (!exact && grp && grp.indexOf(current) >= 0);
+    var on = onSchool ? !!item.school : (item.href === current || (!exact && grp && grp.indexOf(current) >= 0));
       btn.className = 'ln-nav-item' + (on ? ' active' : '');
       if (on) btn.setAttribute('aria-current', 'page');
       btn.innerHTML = '<span class="ln-nav-icon" data-c="' + colorOf(item.icon) + '">' + item.icon + '</span><span class="ln-nav-l">' + navText(item.label) + '</span>';
@@ -131,6 +179,7 @@
     } catch (e) {} }
     var guessedItems = (/teacher/i.test(fname) || savedRole === 'teacher') ? TEACHER_ITEMS : (isParentView() ? PARENT_ITEMS : LEARNER_ITEMS);
     render(guessedItems);
+    setTimeout(checkSchool, 1500);
 
     // If SSAuth IS present, trust the real role once it resolves, in case
     // it disagrees with the filename guess (e.g. a shared page both roles use).
