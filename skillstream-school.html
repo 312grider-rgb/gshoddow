@@ -95,6 +95,15 @@
       <div class="msg" id="addMsg" role="status"></div>
     </div>
 
+    <div class="card hidden" id="newClassCard">
+      <h2>Create a new class</h2>
+      <p class="hint">The new class is added to your school straight away. You will be its class teacher.</p>
+      <input type="text" id="ncName" maxlength="80" autocomplete="off" aria-label="Class name" placeholder="Class name">
+      <input type="text" id="ncSubject" maxlength="80" autocomplete="off" aria-label="Subject (optional)" placeholder="Subject (optional)" style="margin-top:8px">
+      <button class="btn" id="ncBtn" type="button">Create class</button>
+      <div class="msg" id="ncMsg" role="status"></div>
+    </div>
+
     <div class="card hidden" id="codesCard">
       <h2>Join codes</h2>
       <p class="hint">Share the teacher code only with your teachers. Share the student code with students.</p>
@@ -235,6 +244,7 @@ function paintSummary(t, s){
 async function paintAddClass(){
   const can = school.role === 'teacher' || school.role === 'admin';
   $('addCard').classList.toggle('hidden', !can);
+  $('newClassCard').classList.toggle('hidden', !can);
   if(!can) return;
   const r = await sb.from('classrooms').select('id,name').eq('teacher_id', me.id);
   const inSchool = (school.classes || []).map(c => c.id);
@@ -324,6 +334,25 @@ $('addBtn').onclick = async () => {
   $('addBtn').disabled = true;
   const r = await sb.rpc('add_class_to_school', { p_class:id });
   if(r.error){ $('addBtn').disabled = false; say('addMsg', friendly(r.error), 'err'); return; }
+  loadSchool();
+};
+$('ncBtn').onclick = async () => {
+  const name = $('ncName').value.trim();
+  if(!name){ say('ncMsg', T('Enter the class name.'), 'err'); return; }
+  $('ncBtn').disabled = true; say('ncMsg', '');
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let made = null, err = null;
+  for(let t = 0; t < 4 && !made; t++){
+    let code = ''; for(let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+    const r = await sb.from('classrooms').insert({ name:name, subject:$('ncSubject').value.trim() || null, teacher_id:me.id, code:code }).select('id').single();
+    if(r.error){ err = r.error; if(String(r.error.code) !== '23505') break; } else { made = r.data; err = null; }
+  }
+  if(!made){ $('ncBtn').disabled = false; say('ncMsg', friendly(err), 'err'); return; }
+  const a = await sb.rpc('add_class_to_school', { p_class:made.id });
+  $('ncBtn').disabled = false;
+  if(a.error){ say('ncMsg', friendly(a.error), 'err'); loadSchool(); return; }
+  $('ncName').value = ''; $('ncSubject').value = '';
+  say('ncMsg', T('Class created.'), 'ok');
   loadSchool();
 };
 $('newCodes').onclick = async () => {
