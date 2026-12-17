@@ -304,10 +304,11 @@ async function paintAdmin(){
     pb.appendChild(row);
   });
 }
-async function loadSchool(){
-  const r = await sb.rpc('my_school');
-  if(r.error) throw r.error;
-  school = r.data;
+// Show the last known school at once (without the codes), then refresh from the server.
+function cacheKey(){ return 'lne_sch_cache_' + (me ? me.id : ''); }
+function readCache(){ try { return JSON.parse(localStorage.getItem(cacheKey()) || 'null'); } catch(e){ return null; } }
+function writeCache(sc){ try { if(!sc){ localStorage.removeItem(cacheKey()); return; } const c = Object.assign({}, sc); delete c.teacher_code; delete c.student_code; localStorage.setItem(cacheKey(), JSON.stringify(c)); } catch(e){} }
+function showSchool(fromCache){
   $('loading').classList.add('hidden');
   if(!school){ $('joinView').classList.remove('hidden'); $('memberView').classList.add('hidden'); $('spBadge').classList.add('hidden'); return; }
   $('joinView').classList.add('hidden'); $('memberView').classList.remove('hidden');
@@ -317,7 +318,18 @@ async function loadSchool(){
   const ini = ((words[0] || '?').charAt(0) + (words.length > 1 ? words[1].charAt(0) : '')).toUpperCase();
   $('spBadge').textContent = ini; $('spBadge').classList.remove('hidden');
   if(school.role !== 'admin') paintSummary(null, null);
-  paintClasses(); await paintAddClass(); await paintAdmin();
+  paintClasses();
+  if(fromCache) return;
+  // these two load in parallel and fill in as they arrive
+  paintAddClass().catch(function(){});
+  paintAdmin().catch(function(){});
+}
+async function loadSchool(useCache){
+  if(useCache){ const c = readCache(); if(c){ school = c; showSchool(true); } }
+  const r = await sb.rpc('my_school');
+  if(r.error){ if(useCache && school) return; throw r.error; }
+  school = r.data; writeCache(school);
+  showSchool(false);
 }
 $('joinBtn').onclick = async () => {
   const code = $('code').value.trim();
@@ -374,7 +386,7 @@ $('leave').onclick = async () => {
     if(!session){ window.location.href = 'skillstream-login.html'; return; }
     me = session.user;
     $('code').placeholder = T('For example: 7F3A9C21');
-    await loadSchool();
+    await loadSchool(true);
   } catch(e){ try { console.error('LNE error', e); } catch(x){} $('loading').classList.add('hidden'); $('err').classList.remove('hidden'); }
 })();
 </script>
