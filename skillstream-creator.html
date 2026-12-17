@@ -63,7 +63,14 @@
       <button class="btn" id="shareBtn" type="button" style="margin-top:12px">Share this page</button>
       <div class="msg" id="msg" role="status"></div>
     </div>
-    <div class="card hidden" id="mine"><h2>This is your page</h2><p class="hint">Anyone with the link can see your approved resources. New uploads wait for an administrator to approve them.</p><a class="btn gold" href="skillstream-library.html" style="display:block;text-align:center;text-decoration:none">Add a resource</a></div>
+    <div class="card hidden" id="mine">
+      <h2 id="mTitle">Your page</h2>
+      <p class="hint" id="mText"></p>
+      <label class="hidden" id="mAgeW" style="display:flex;gap:10px;align-items:flex-start;font-size:14px"><input type="checkbox" id="mAge" style="width:22px;height:22px;flex:0 0 auto;margin-top:2px"><span>I confirm that I am 18 or older.</span></label>
+      <button class="btn gold" id="mBtn" type="button">Turn on my page</button>
+      <a class="btn" id="mAdd" href="skillstream-library.html" style="display:block;text-align:center;text-decoration:none;margin-top:8px">Add a resource</a>
+      <div class="msg" id="mMsg" role="status"></div>
+    </div>
     <div class="card"><h2>Resources</h2><div id="res"></div><p class="hint hidden" id="noRes">No resources yet.</p></div>
     <div class="card hidden" id="proCard"><h2>Projects</h2><div id="pro"></div></div>
     <div class="card hidden" id="cta"><h2>Learn for free</h2><p class="hint">Create a free account to follow your own learning journey.</p><a class="btn gold" href="skillstream-signup.html" style="display:block;text-align:center;text-decoration:none">Create a free account</a></div>
@@ -76,7 +83,37 @@ const $ = id => document.getElementById(id);
 const T = s => (window.LNE_I18N && LNE_I18N.t) ? LNE_I18N.t(s) : s;
 function el(tag, props, kids){ const n = document.createElement(tag); Object.keys(props || {}).forEach(k => { if(k === 'text') n.textContent = props[k]; else if(k === 'class') n.className = props[k]; else n.setAttribute(k, props[k]); }); (kids || []).forEach(c => n.appendChild(c)); return n; }
 function safeUrl(u){ if(!u) return ''; try { const x = new URL(u, location.href); return (x.protocol === 'https:' || x.protocol === 'http:') ? x.href : ''; } catch(e){ return ''; } }
-const TEACHER = r => r === 'teacher' || r === 'both' || r === 'admin';
+async function ownerCard(own, isOn){
+  $('mine').classList.remove('hidden');
+  const teacher = ['teacher','both','admin'].indexOf(own.role) >= 0;
+  let blocked = false;
+  if(!teacher){
+    if(/^(kg|grade_([1-9]|1[0-2]))$/.test(String(own.grade_level || ''))) blocked = true;
+    try { const m = await sb.rpc('my_school'); if(m.data && m.data.role === 'student') blocked = true; } catch(e){}
+  }
+  const btn = $('mBtn'), ageW = $('mAgeW');
+  function paintCard(on){
+    $('mTitle').textContent = T(on ? 'Your page is public' : 'Your page is hidden');
+    $('mText').textContent = T(on ? 'Anyone with the link can see your approved resources and projects. New uploads wait for an administrator to approve them.' : 'Nobody can see your page. You can turn it on whenever you like.');
+    $('mAdd').classList.toggle('hidden', !on && blocked);
+    if(blocked && !on){ $('mText').textContent = T('Creator pages are for adults. You can still share resources through your school.'); btn.classList.add('hidden'); ageW.classList.add('hidden'); return; }
+    btn.classList.remove('hidden'); btn.textContent = T(on ? 'Hide my page' : 'Turn on my page');
+    ageW.classList.toggle('hidden', on || teacher);
+    isOn = on;
+  }
+  paintCard(isOn);
+  btn.onclick = async () => {
+    const want = !isOn;
+    if(want && !teacher && !$('mAge').checked){ $('mMsg').textContent = T('Please confirm that you are 18 or older.'); $('mMsg').className = 'msg err'; return; }
+    btn.disabled = true; $('mMsg').textContent = '';
+    const r = await sb.from('profiles').update({ creator_page: want }).eq('id', own.id || (await sb.auth.getSession()).data.session.user.id);
+    btn.disabled = false;
+    if(r.error){ $('mMsg').textContent = /adults/i.test(r.error.message || '') ? T('Creator pages are for adults.') : T('Could not save. Please try again.'); $('mMsg').className = 'msg err'; return; }
+    $('mMsg').textContent = T(want ? 'Your page is now public.' : 'Your page is now hidden.'); $('mMsg').className = 'msg ok';
+    paintCard(want);
+    $('role').textContent = T(want ? 'Public page' : 'Hidden');
+  };
+}
 (async function(){
   let me = null;
   try { const s = await sb.auth.getSession(); me = s.data && s.data.session ? s.data.session.user : null; } catch(e){}
@@ -84,20 +121,25 @@ const TEACHER = r => r === 'teacher' || r === 'both' || r === 'admin';
   const uid = qs.get('u') || (me ? me.id : '');
   if(!uid){ location.href = 'skillstream-login.html'; return; }
   const mineView = !!me && me.id === uid;
-  const pr = await sb.from('public_profiles').select('id,name,full_name,avatar_url,bio,skills,role').eq('id', uid).maybeSingle();
-  const prof = pr.data;
+  // who is shown: only people whose page is on (the view hides everyone else)
+  const pr = await sb.from('creator_profiles').select('id,name,full_name,avatar_url,bio,skills,role').eq('id', uid).maybeSingle();
   if(pr.error){ $('loading').textContent = T('Could not load this page. Please try again.'); return; }
-  if(!prof || (!TEACHER(prof.role) && !mineView)){ $('loading').textContent = T('This page is not available.'); return; }
-  if(!TEACHER(prof.role)){ $('loading').textContent = T('Only teachers have a creator page.'); return; }
-  const name = (prof.full_name || prof.name || '').trim() || T('Teacher');
+  let prof = pr.data, own = null;
+  if(mineView){
+    const o = await sb.from('profiles').select('role,grade_level,creator_page,name,full_name,avatar_url,bio,skills').eq('id', uid).maybeSingle();
+    own = o.data || {};
+    if(!prof) prof = { id:uid, name:own.name, full_name:own.full_name, avatar_url:own.avatar_url, bio:own.bio, skills:own.skills, role:own.role, hidden:true };
+  }
+  if(!prof){ $('loading').textContent = T('This page is not available.'); return; }
+  const name = (prof.full_name || prof.name || '').trim() || T('Creator');
   $('hName').textContent = name; document.title = name + ' — Creator';
   const av = $('av'); const au = safeUrl(prof.avatar_url || '');
   if(au){ av.appendChild(el('img', { src:au, alt:'' })); } else { av.textContent = name.charAt(0).toUpperCase(); }
-  $('role').textContent = T('Teacher');
+  $('role').textContent = mineView ? T(prof.hidden ? 'Hidden' : 'Public page') : T('Creator');
   $('bio').textContent = prof.bio || ''; $('bio').classList.toggle('hidden', !prof.bio);
   (Array.isArray(prof.skills) ? prof.skills : []).slice(0, 12).forEach(s => $('skills').appendChild(el('span', { text:String(s), 'data-no-i18n':'' })));
-  $('mine').classList.toggle('hidden', !mineView);
   $('cta').classList.toggle('hidden', !!me);
+  if(mineView) await ownerCard(own, !prof.hidden);
   // resources: approved ones for everyone, plus the owner's waiting ones
   const rq = await sb.from('library_books').select('id,title,description,author,pdf_url,external_url,pages,status,created_at').eq('uploaded_by', uid).order('created_at', { ascending:false }).limit(100);
   let rows = (rq.data || []).filter(b => b.status === 'approved' || b.status == null || (mineView && b.status === 'pending'));

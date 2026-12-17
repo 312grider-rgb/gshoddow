@@ -190,7 +190,7 @@ async function initAuth(){
   currentUser = session.user;
   const { data: profile } = await sb.from('profiles').select('role').eq('id', currentUser.id).maybeSingle();
   currentProfile = profile;
-  try { const r = profile && profile.role; if(r === 'teacher' || r === 'both' || r === 'admin') document.getElementById('myCreator').style.display = 'inline-block'; } catch(e){}
+  try { document.getElementById('myCreator').style.display = 'inline-block'; } catch(e){}
   renderShelves();
   loadPending();
 }
@@ -251,8 +251,8 @@ async function loadBooks(){
   const ups = {}; 
   try {
     const ids = Array.from(new Set(data.map(b => b.uploaded_by).filter(Boolean)));
-    if(ids.length){ const pr = await sb.from('public_profiles').select('id,name,full_name,role').in('id', ids);
-      (pr.data || []).forEach(x => { if(x.role === 'teacher' || x.role === 'both' || x.role === 'admin') ups[x.id] = (x.full_name || x.name || '').trim(); }); }
+    if(ids.length){ const pr = await sb.from('creator_profiles').select('id,name,full_name').in('id', ids);
+      (pr.data || []).forEach(x => { ups[x.id] = (x.full_name || x.name || '').trim() || 'Creator'; }); }
   } catch(e){}
   el.innerHTML = data.map(b => {
     const np = (b.pages && b.pages.length) || 0;
