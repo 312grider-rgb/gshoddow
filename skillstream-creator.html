@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/i18n.js?v=1"></script>
+<link href="css/rtl.css?v=2" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Creator — Paradise Of The Eternal Learners</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.5/dist/umd/supabase.js"></script>
+<script src="js/lne-offline.js"></script>
+<style>
+  :root{ --ink:#141F38; --ink-2:#1F2E52; --gold:#C9A24E; --cream:#FBF7EF; --charcoal:#2B2B2B; --line:#E9E2D2; --danger:#A33A2B; --muted:#6B6558; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:'Inter',sans-serif; background:var(--cream); color:var(--charcoal); padding-bottom:96px;}
+  h1,h2,h3{font-family:'Fraunces',serif; color:var(--ink);}
+  header.top{background:linear-gradient(160deg,var(--ink) 0%,var(--ink-2) 100%); color:var(--cream); padding:22px 18px;}
+  header.top .eyebrow{font-size:12px; letter-spacing:1.5px; text-transform:uppercase; color:var(--gold); margin-bottom:4px; font-weight:700;}
+  header.top h1{margin:0; font-size:24px; color:var(--cream); overflow-wrap:anywhere;}
+  header.top p{margin:8px 0 0; font-size:14px; color:rgba(251,247,239,.82); line-height:1.5;}
+  html[dir=rtl] .bk{display:inline-block; transform:scaleX(-1);}
+  header.top a{color:var(--gold); font-size:13px; text-decoration:none; font-weight:600;}
+  .wrap{padding:14px; max-width:760px; margin:0 auto;}
+  .card{background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:14px; overflow-wrap:anywhere; min-width:0;}
+  .card h2{margin:0 0 8px; font-size:18px;}
+  .hint{font-size:12.5px; color:var(--muted); line-height:1.5;}
+  label{display:block; font-size:13px; font-weight:700; color:var(--ink); margin:12px 0 6px;}
+  input[type=text],input[type=time],select{width:100%; border:1.5px solid var(--line); border-radius:10px; padding:11px; font:inherit; font-size:15px; background:#fff; color:var(--charcoal);}
+  :focus-visible{outline:3px solid var(--gold); outline-offset:2px;}
+  .btn{background:var(--ink); color:#fff; border:none; border-radius:10px; padding:13px 18px; font:inherit; font-size:15px; font-weight:700; cursor:pointer; margin-top:12px; width:100%; min-height:46px;}
+  .btn.alt{background:#fff; color:var(--ink); border:1.5px solid var(--ink);}
+  .btn.gold{background:var(--gold); color:var(--ink);}
+  .btn[disabled]{opacity:.55;}
+  .msg{font-size:13.5px; margin:10px 0 0; min-height:18px; line-height:1.5;} .msg.err{color:var(--danger);} .msg.ok{color:#3F6B47;}
+  .hidden{display:none;}
+
+  .av{width:64px; height:64px; border-radius:50%; background:#fff; color:var(--ink); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:26px; overflow:hidden; flex:0 0 auto; border:2px solid var(--gold);}
+  .av img{width:100%; height:100%; object-fit:cover;}
+  .who{display:flex; gap:14px; align-items:center;} .who h1{margin:0; font-size:21px; overflow-wrap:normal;}
+  .chips{display:flex; flex-wrap:wrap; gap:6px; margin-top:10px;} .chips span{background:#F3EEE2; color:var(--ink); border-radius:999px; padding:4px 10px; font-size:12.5px; font-weight:600;}
+  .stats{display:flex; gap:8px; margin-top:12px;} .stats div{flex:1; background:#F3EEE2; border-radius:12px; padding:9px 6px; text-align:center; font-size:12px; color:var(--muted); font-weight:700;} .stats b{display:block; font-size:19px; color:var(--ink);}
+  .it{padding:12px 0; border-top:1px solid var(--line);} .it:first-of-type{border-top:none;}
+  .it b{display:block; font-size:15px; color:var(--ink); overflow-wrap:normal;} .it p{margin:4px 0 0; font-size:13px; color:var(--muted);}
+  .it .lk{display:flex; flex-wrap:wrap; gap:14px; margin-top:7px;} .it .lk a{font-size:13.5px; font-weight:700; color:var(--ink); text-decoration:underline;}
+  .tag{display:inline-block; font-size:11px; font-weight:700; background:#FBEBC2; color:#8A5A0C; border-radius:8px; padding:2px 8px; margin-inline-start:6px;}
+</style>
+</head>
+<body>
+<header class="top">
+  <a href="skillstream-library.html"><span class="bk">&larr;</span> <span>Library</span></a>
+  <div class="eyebrow" style="margin-top:8px">Creator</div>
+  <h1 id="hName" data-no-i18n>…</h1>
+</header>
+<div class="wrap">
+  <div id="loading" class="card">Loading…</div>
+  <div id="view" class="hidden">
+    <div class="card">
+      <div class="who"><div class="av" id="av"></div><div><div id="role" class="hint" style="margin:0"></div></div></div>
+      <p id="bio" class="hint" data-no-i18n style="margin-top:10px"></p>
+      <div class="chips" id="skills"></div>
+      <div class="stats"><div><b id="nRes">0</b><span>Resources</span></div><div><b id="nPro">0</b><span>Projects</span></div></div>
+      <button class="btn" id="shareBtn" type="button" style="margin-top:12px">Share this page</button>
+      <div class="msg" id="msg" role="status"></div>
+    </div>
+    <div class="card hidden" id="mine"><h2>This is your page</h2><p class="hint">Anyone with the link can see your approved resources. New uploads wait for an administrator to approve them.</p><a class="btn gold" href="skillstream-library.html" style="display:block;text-align:center;text-decoration:none">Add a resource</a></div>
+    <div class="card"><h2>Resources</h2><div id="res"></div><p class="hint hidden" id="noRes">No resources yet.</p></div>
+    <div class="card hidden" id="proCard"><h2>Projects</h2><div id="pro"></div></div>
+    <div class="card hidden" id="cta"><h2>Learn for free</h2><p class="hint">Create a free account to follow your own learning journey.</p><a class="btn gold" href="skillstream-signup.html" style="display:block;text-align:center;text-decoration:none">Create a free account</a></div>
+  </div>
+</div>
+<script src="js/nav.js" defer></script>
+<script>
+const sb = window.supabase.createClient('https://vauudtedojtcveiqajlr.supabase.co', 'sb_publishable_mKrbrP7s7BLQgb6u0IQ8xg_wn--izVE');
+const $ = id => document.getElementById(id);
+const T = s => (window.LNE_I18N && LNE_I18N.t) ? LNE_I18N.t(s) : s;
+function el(tag, props, kids){ const n = document.createElement(tag); Object.keys(props || {}).forEach(k => { if(k === 'text') n.textContent = props[k]; else if(k === 'class') n.className = props[k]; else n.setAttribute(k, props[k]); }); (kids || []).forEach(c => n.appendChild(c)); return n; }
+function safeUrl(u){ if(!u) return ''; try { const x = new URL(u, location.href); return (x.protocol === 'https:' || x.protocol === 'http:') ? x.href : ''; } catch(e){ return ''; } }
+const TEACHER = r => r === 'teacher' || r === 'both' || r === 'admin';
+(async function(){
+  let me = null;
+  try { const s = await sb.auth.getSession(); me = s.data && s.data.session ? s.data.session.user : null; } catch(e){}
+  const qs = new URLSearchParams(location.search);
+  const uid = qs.get('u') || (me ? me.id : '');
+  if(!uid){ location.href = 'skillstream-login.html'; return; }
+  const mineView = !!me && me.id === uid;
+  const pr = await sb.from('public_profiles').select('id,name,full_name,avatar_url,bio,skills,role').eq('id', uid).maybeSingle();
+  const prof = pr.data;
+  if(pr.error){ $('loading').textContent = T('Could not load this page. Please try again.'); return; }
+  if(!prof || (!TEACHER(prof.role) && !mineView)){ $('loading').textContent = T('This page is not available.'); return; }
+  if(!TEACHER(prof.role)){ $('loading').textContent = T('Only teachers have a creator page.'); return; }
+  const name = (prof.full_name || prof.name || '').trim() || T('Teacher');
+  $('hName').textContent = name; document.title = name + ' — Creator';
+  const av = $('av'); const au = safeUrl(prof.avatar_url || '');
+  if(au){ av.appendChild(el('img', { src:au, alt:'' })); } else { av.textContent = name.charAt(0).toUpperCase(); }
+  $('role').textContent = T('Teacher');
+  $('bio').textContent = prof.bio || ''; $('bio').classList.toggle('hidden', !prof.bio);
+  (Array.isArray(prof.skills) ? prof.skills : []).slice(0, 12).forEach(s => $('skills').appendChild(el('span', { text:String(s), 'data-no-i18n':'' })));
+  $('mine').classList.toggle('hidden', !mineView);
+  $('cta').classList.toggle('hidden', !!me);
+  // resources: approved ones for everyone, plus the owner's waiting ones
+  const rq = await sb.from('library_books').select('id,title,description,author,pdf_url,external_url,pages,status,created_at').eq('uploaded_by', uid).order('created_at', { ascending:false }).limit(100);
+  let rows = (rq.data || []).filter(b => b.status === 'approved' || b.status == null || (mineView && b.status === 'pending'));
+  $('nRes').textContent = String(rows.filter(b => b.status !== 'pending').length);
+  const box = $('res');
+  rows.forEach(b => {
+    const d = el('div', { class:'it' }, [ el('b', { text:b.title, 'data-no-i18n':'' }) ]);
+    if(b.status === 'pending') d.firstChild.appendChild(el('span', { class:'tag', text:T('Waiting for approval') }));
+    if(b.description) d.appendChild(el('p', { text:b.description, 'data-no-i18n':'' }));
+    const lk = el('div', { class:'lk' });
+    const pu = safeUrl(b.pdf_url || ''), eu = safeUrl(b.external_url || '');
+    if(pu) lk.appendChild(el('a', { href:pu, target:'_blank', rel:'noopener', text:T('Open PDF') + ' →' }));
+    if(eu) lk.appendChild(el('a', { href:eu, target:'_blank', rel:'noopener', text:T('Read online') + ' →' }));
+    if(!pu && !eu && b.pages && b.pages.length) lk.appendChild(el('a', { href:'skillstream-library.html', text:T('Read in the Library') + ' →' }));
+    d.appendChild(lk); box.appendChild(d);
+  });
+  $('noRes').classList.toggle('hidden', rows.length > 0);
+  // projects from the Showcase
+  const pq = await sb.from('projects').select('id,title,description,link_url').eq('user_id', uid).order('created_at', { ascending:false }).limit(30);
+  const pro = pq.data || []; $('nPro').textContent = String(pro.length);
+  if(pro.length){ $('proCard').classList.remove('hidden');
+    pro.forEach(p => { const d = el('div', { class:'it' }, [ el('b', { text:p.title, 'data-no-i18n':'' }) ]); if(p.description) d.appendChild(el('p', { text:p.description, 'data-no-i18n':'' })); const u = safeUrl(p.link_url || ''); if(u) d.appendChild(el('div', { class:'lk' }, [ el('a', { href:u, target:'_blank', rel:'noopener', text:T('Open') + ' →' }) ])); $('pro').appendChild(d); }); }
+  $('loading').classList.add('hidden'); $('view').classList.remove('hidden');
+  $('shareBtn').onclick = async () => {
+    const url = location.origin + location.pathname + '?u=' + encodeURIComponent(uid);
+    try { if(navigator.share){ await navigator.share({ title:name, url:url }); return; } } catch(e){ if(e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(url); $('msg').textContent = T('Link copied.'); $('msg').className = 'msg ok'; } catch(e){ $('msg').textContent = url; $('msg').className = 'msg'; }
+  };
+})();
+</script>
+</body>
+</html>

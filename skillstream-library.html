@@ -27,6 +27,7 @@
   header.top h1{margin:0; font-size:24px;}
 
   .wrap{padding:18px;}
+  .book-info .by{margin-top:6px; font-size:12.5px;} .book-info .by a{color:var(--ink); font-weight:700; text-decoration:underline;}
 
   .shelf-tabs{display:flex; gap:8px; margin-bottom:16px;}
   .shelf-tab{
@@ -100,6 +101,7 @@
 <header class="top">
   <div class="eyebrow">Learning Never Ends</div>
   <h1><span data-ic="book"></span>Library</h1>
+  <a id="myCreator" href="skillstream-creator.html" style="display:none;color:var(--gold-light);font-weight:700;font-size:13.5px;text-decoration:underline">My creator page →</a>
 </header>
 
 <div class="wrap">
@@ -188,6 +190,7 @@ async function initAuth(){
   currentUser = session.user;
   const { data: profile } = await sb.from('profiles').select('role').eq('id', currentUser.id).maybeSingle();
   currentProfile = profile;
+  try { const r = profile && profile.role; if(r === 'teacher' || r === 'both' || r === 'admin') document.getElementById('myCreator').style.display = 'inline-block'; } catch(e){}
   renderShelves();
   loadPending();
 }
@@ -244,6 +247,13 @@ async function loadBooks(){
     return;
   }
 
+  // who shared each book: link teachers to their creator page
+  const ups = {}; 
+  try {
+    const ids = Array.from(new Set(data.map(b => b.uploaded_by).filter(Boolean)));
+    if(ids.length){ const pr = await sb.from('public_profiles').select('id,name,full_name,role').in('id', ids);
+      (pr.data || []).forEach(x => { if(x.role === 'teacher' || x.role === 'both' || x.role === 'admin') ups[x.id] = (x.full_name || x.name || '').trim(); }); }
+  } catch(e){}
   el.innerHTML = data.map(b => {
     const np = (b.pages && b.pages.length) || 0;
     const wait = b.status === 'pending' ? '<span class="tag-wait">Waiting for approval</span>' : (b.pdf_url || np ? '<span class="upload-tag">Shared book</span>' : '');
@@ -254,6 +264,7 @@ async function loadBooks(){
         <h3>${escapeHtml(b.title)}</h3>
         <div class="author">${escapeHtml(b.author || 'Unknown author')} ${wait}</div>
         <div class="desc">${escapeHtml(b.description || '')}</div>
+        ${ups[b.uploaded_by] ? `<div class="by"><a href="skillstream-creator.html?u=${encodeURIComponent(b.uploaded_by)}">Shared by ${escapeHtml(ups[b.uploaded_by])} →</a></div>` : ''}
         <div class="book-links">
           ${b.external_url ? `<a href="${escapeHtml(b.external_url)}" target="_blank" rel="noopener">Read Online →</a>` : ''}
           ${b.pdf_url ? `<a href="${escapeHtml(b.pdf_url)}" target="_blank" rel="noopener">Open PDF →</a>` : ''}
