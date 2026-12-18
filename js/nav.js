@@ -129,6 +129,7 @@
           var role = d && d.role ? String(d.role) : '';
           localStorage.setItem('lne_school_u', se.uid); localStorage.setItem('lne_school', role); localStorage.setItem('lne_school_t', String(Date.now()));
           if (before !== role && lastItems) { var old = document.querySelector('.ln-bottom-nav'); if (old) old.remove(); render(lastItems); }
+          schoolCard();
         }).catch(function () {});
     } catch (e) {}
   }
@@ -137,6 +138,27 @@
     var out = items.slice(), at = out.length - 1;   // just before Profile
     out.splice(at, 0, { icon: ICON.school, label: 'School', href: 'skillstream-school-home.html', school: true });
     return out;
+  }
+
+  // ---- School card on Home: only for school members, only on the two Home pages ----
+  function schoolCard() {
+    try {
+      var f = currentFile();
+      if (!/^skillstream-(teacher-)?dashboard\.html$/i.test(f)) return;
+      var role = schoolRole(), old = document.getElementById('lneSchoolCard');
+      if (!role) { if (old) old.remove(); return; }
+      if (old) return;
+      var anchor = document.getElementById('todayCard'); if (!anchor || !anchor.parentNode) return;
+      var title = role === 'admin' ? 'Run your school' : 'My school';
+      var sub = role === 'admin' ? 'Register students, timetable, attendance and budget' : (role === 'teacher' ? 'Your timetable and attendance' : 'Your classes and timetable');
+      var a = document.createElement('a');
+      a.id = 'lneSchoolCard'; a.href = 'skillstream-school-home.html'; a.className = 'hub-card';
+      a.style.cssText = 'display:block;text-decoration:none;color:inherit;padding:14px 16px;margin:10px 0;border-radius:16px';
+      var h = document.createElement('div'); h.style.cssText = 'font-weight:800;font-size:16px'; h.textContent = title;
+      var d = document.createElement('div'); d.style.cssText = 'font-size:13px;opacity:.8;margin-top:3px'; d.textContent = sub;
+      a.appendChild(h); a.appendChild(d);
+      anchor.parentNode.insertBefore(a, anchor);
+    } catch (e) {}
   }
 
   function render(items) {
@@ -179,6 +201,7 @@
     } catch (e) {} }
     var guessedItems = (/teacher/i.test(fname) || savedRole === 'teacher') ? TEACHER_ITEMS : (isParentView() ? PARENT_ITEMS : LEARNER_ITEMS);
     render(guessedItems);
+    schoolCard(); setTimeout(schoolCard, 800);
     setTimeout(checkSchool, 1500);
 
     // If SSAuth IS present, trust the real role once it resolves, in case
