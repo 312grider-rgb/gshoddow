@@ -97,7 +97,7 @@
      data:{s:['sun','☀️'],a:['apple','🍎'],t:['tiger','🐯'],i:['ink','🖋️'],p:['pig','🐷'],n:['nose','👃'],m:['moon','🌙'],d:['dog','🐶'],g:['goat','🐐'],o:['octopus','🐙'],c:['cat','🐱'],k:['key','🔑']},
      words:{1:['sat','sit','sip','sap','tap','tip','pin','pan','pat','pit','nap','nip','tin','tan','pip'],
             2:['mat','map','mad','man','dad','dim','dig','dog','dot','cat','cap','can','cot','cod','pod','pot','top','mop','not','nod','got','gap','pig','kit','kid','sad','sag']}},
-   ar:{name:'العربية',tts:'ar-SA',dir:'rtl',hi:0,q:'Which letter does this word start with?',extra:[],
+   ar:{name:'العربية',tts:'ar-SA',dir:'rtl',hi:0,modes:['learn','hear','sound','build'],q:'Which letter does this word start with?',extra:[],
      sets:{1:['أ','ب','ت','ث','ج','ح'],2:['خ','د','ذ','ر','ز','س']},
      data:{'أ':['أرنب','🐰'],'ب':['بطة','🦆'],'ت':['تفاحة','🍎'],'ث':['ثعلب','🦊'],'ج':['جمل','🐫'],'ح':['حصان','🐴'],
            'خ':['خروف','🐑'],'د':['دجاجة','🐔'],'ذ':['ذرة','🌽'],'ر':['ريشة','🪶'],'ز':['زرافة','🦒'],'س':['سمكة','🐟']},
@@ -128,6 +128,13 @@
   function wSpell(x){return typeof x==='string'?x:x[0]}
   function wSay(x){return typeof x==='string'?x:x[1]}
   function shown(l){return DATA[l][2]||DATA[l][0]}
+  /* Arabic: letter + short vowel = syllable. Clip names are plain ASCII: audio/phonics/ar/<rom>_<a|i|u>.mp3 */
+  var AR_ROM={'أ':'a','ب':'b','ت':'t','ث':'th','ج':'j','ح':'h','خ':'kh','د':'d','ذ':'dh','ر':'r','ز':'z','س':'s'};
+  var AR_VOW={a:'\u064E',i:'\u0650',u:'\u064F'};
+  var AR_VNAME={a:'فتحة',i:'كسرة',u:'ضمة'};
+  var AR_NOJOIN={'أ':1,'د':1,'ذ':1,'ر':1,'ز':1};
+  function syl(l,v){return l+AR_VOW[v]}
+  function shapes(l){var Z='\u200D';return AR_NOJOIN[l]?[l,'',''+'',Z+l]:[l,l+Z,Z+l+Z,Z+l]}
   function wordHtml(l){var w=shown(l);return L0.hi?'<i>'+w.charAt(0)+'</i>'+w.slice(1):w}
   var view=document.getElementById('view');
   var cur=1;
@@ -152,6 +159,17 @@
 
   /* ---------- sound ---------- */
   var noClip={};
+  /* A recorded clip plays if the file exists; otherwise the phone voice says the text. */
+  function playUrl(url,cb){
+    if(noClip[url])return cb(false);
+    var done=false;function fin(v){if(!done){done=true;cb(v)}}
+    try{
+      var a=new Audio(url);
+      a.onerror=function(){noClip[url]=1;fin(false)};
+      a.onended=function(){fin(true)};
+      var p=a.play();if(p&&p.catch)p.catch(function(){fin(false)});
+    }catch(e){fin(false)}
+  }
   function say(text,cb){
     try{
       if(!('speechSynthesis' in window)){cb&&cb();return}
@@ -161,20 +179,21 @@
       speechSynthesis.speak(u);
     }catch(e){cb&&cb()}
   }
-  /* If a recorded clip audio/phonics/<letter>.mp3 exists it plays first; otherwise the phone voice says the word. */
-  function playClip(l,cb){
-    if(plang!=='en'||noClip[l])return cb(false);
-    var done=false;function fin(v){if(!done){done=true;cb(v)}}
-    try{
-      var a=new Audio('audio/phonics/'+l+'.mp3');
-      a.onerror=function(){noClip[l]=1;fin(false)};
-      a.onended=function(){fin(true)};
-      var p=a.play();if(p&&p.catch)p.catch(function(){fin(false)});
-    }catch(e){fin(false)}
-  }
+  function playClip(l,cb){if(plang!=='en')return cb(false);playUrl('audio/phonics/'+l+'.mp3',cb)}
+  function saySyl(l,v){playUrl('audio/phonics/ar/'+AR_ROM[l]+'_'+v+'.mp3',function(ok){if(!ok)say(syl(l,v))})}
   function hearLetter(l){playClip(l,function(){say(DATA[l][0])})}
 
   /* ---------- menu ---------- */
+  /* Texts added with the Arabic lessons are translated here, so this page works without new dictionary files. */
+  var LOC={
+   ar:{"Hear and pick":"استمع واختر","Hear a sound. Pick the right syllable.":"استمع إلى صوت. اختر المقطع الصحيح.","Build a sound":"كوّن صوتًا","Hear a sound. Build it with a letter and a vowel.":"استمع إلى صوت. كوّنه من حرف وحركة.","Which sound do you hear?":"أي صوت تسمع؟","Pick the letter":"اختر الحرف","Pick the vowel":"اختر الحركة","Letter shapes":"أشكال الحرف","Tap a vowel to hear the sound.":"اضغط على حركة لتسمع الصوت."},
+   fr:{"Hear and pick":"Écouter et choisir","Hear a sound. Pick the right syllable.":"Écoute un son. Choisis la bonne syllabe.","Build a sound":"Construire un son","Hear a sound. Build it with a letter and a vowel.":"Écoute un son. Construis-le avec une lettre et une voyelle.","Which sound do you hear?":"Quel son entends-tu ?","Pick the letter":"Choisis la lettre","Pick the vowel":"Choisis la voyelle","Letter shapes":"Formes de la lettre","Tap a vowel to hear the sound.":"Touche une voyelle pour entendre le son."},
+   es:{"Hear and pick":"Escuchar y elegir","Hear a sound. Pick the right syllable.":"Escucha un sonido. Elige la sílaba correcta.","Build a sound":"Construir un sonido","Hear a sound. Build it with a letter and a vowel.":"Escucha un sonido. Constrúyelo con una letra y una vocal.","Which sound do you hear?":"¿Qué sonido oyes?","Pick the letter":"Elige la letra","Pick the vowel":"Elige la vocal","Letter shapes":"Formas de la letra","Tap a vowel to hear the sound.":"Toca una vocal para oír el sonido."},
+   zh:{"Hear and pick":"听一听，选一选","Hear a sound. Pick the right syllable.":"听一个声音，选出正确的音节。","Build a sound":"拼一个音","Hear a sound. Build it with a letter and a vowel.":"听一个声音，用字母和元音拼出来。","Which sound do you hear?":"你听到的是哪个音？","Pick the letter":"选择字母","Pick the vowel":"选择元音","Letter shapes":"字母的形状","Tap a vowel to hear the sound.":"点一个元音，听它的发音。"}};
+  function lt(s){var l='en';try{l=localStorage.getItem('language')||'en'}catch(e){}return (LOC[l]&&LOC[l][s])||s}
+  var MODES={learn:['👂','Learn','See each letter and hear it'],match:['🔤','Match','Hear a word. Find its first letter.'],build:['🧩','Build words','Hear a word. Build it with letters.'],
+    hear:['🎧','Hear and pick','Hear a sound. Pick the right syllable.'],sound:['🧱','Build a sound','Hear a sound. Build it with a letter and a vowel.']};
+  Object.keys(MODES).forEach(function(k){MODES[k][1]=lt(MODES[k][1]);MODES[k][2]=lt(MODES[k][2])});
   function menu(){
     head(false);
     view.innerHTML=
@@ -184,16 +203,15 @@
       [1,2].map(function(n){return '<button data-set="'+n+'" class="'+(n===cur?'on':'')+'">Set '+n+'<small data-no-i18n>'+SETS[n].join(' ')+'</small></button>'}).join('')+'</div>'+
       '<h2>Your letters</h2>'+chips(SETS[cur])+
       '<h2>Play</h2>'+
-      '<button class="mode" data-go="learn"><span class="mi">👂</span><span><b>Learn</b><span class="d">See each letter and hear it</span></span></button>'+
-      '<button class="mode" data-go="match"><span class="mi">🔤</span><span><b>Match</b><span class="d">Hear a word. Find its first letter.</span></span></button>'+
-      '<button class="mode" data-go="build"><span class="mi">🧩</span><span><b>Build words</b><span class="d">Hear a word. Build it with letters.</span></span></button>';
+      (L0.modes||['learn','match','build']).map(function(m){var M=MODES[m];return '<button class="mode" data-go="'+m+'"><span class="mi">'+M[0]+'</span><span><b>'+M[1]+'</b><span class="d">'+M[2]+'</span></span></button>'}).join('');
     [].forEach.call(view.querySelectorAll('[data-lang]'),function(b){b.onclick=function(){store.lang=b.getAttribute('data-lang');save();useLang(store.lang);cur=1;menu()}});
     [].forEach.call(view.querySelectorAll('[data-set]'),function(b){b.onclick=function(){cur=+b.getAttribute('data-set');menu()}});
-    [].forEach.call(view.querySelectorAll('[data-go]'),function(b){b.onclick=function(){var g=b.getAttribute('data-go');({learn:learn,match:match,build:build})[g]()}});
+    [].forEach.call(view.querySelectorAll('[data-go]'),function(b){b.onclick=function(){var g=b.getAttribute('data-go');({learn:learn,match:match,build:build,hear:hearPick,sound:buildSound})[g]()}});
   }
 
   /* ---------- learn ---------- */
   function learn(){
+    if(plang==='ar')return learnAr();
     var L=SETS[cur],i=0;
     function draw(){
       head(true);var l=L[i],d=DATA[l];
@@ -293,6 +311,87 @@
       paint();
     }
     draw();say(wSay(ws[0]));
+  }
+
+  /* ---------- Arabic: letters, shapes and short vowels ---------- */
+  function learnAr(){
+    var L=SETS[cur],i=0;
+    function draw(){
+      head(true);var l=L[i],d=DATA[l],sh=shapes(l);
+      view.innerHTML='<div class="prog" data-no-i18n>'+(i+1)+' / '+L.length+'</div>'+
+        '<div class="card"><div class="big" data-no-i18n>'+l+'</div>'+
+        '<div style="font-size:50px;line-height:1.2" class="pic">'+d[1]+' <span class="word" data-no-i18n style="font-size:28px">'+d[0]+'</span></div>'+
+        '<div class="q">'+lt('Letter shapes')+'</div>'+
+        '<div class="lrow" style="direction:rtl;margin-bottom:10px">'+[0,1,2,3].map(function(k){return '<div class="chip"><b data-no-i18n style="font-size:30px">'+(sh[k]?sh[k]:'—')+'</b></div>'}).join('')+'</div>'+
+        '<div class="opts" style="margin-top:8px">'+['a','i','u'].map(function(v){return '<button class="opt vw" data-v="'+v+'" data-no-i18n style="font-size:42px;padding:12px 0">'+syl(l,v)+'<small style="display:block;font:700 13px Inter,system-ui,sans-serif;color:#6B6558;margin-top:4px">'+v+' · '+AR_VNAME[v]+'</small></button>'}).join('')+'</div>'+
+        '<div class="lsum" style="margin-top:8px">'+lt('Tap a vowel to hear the sound.')+'</div>'+
+        '<div class="lsum" data-no-i18n style="margin-top:6px;color:var(--gold);font-size:18px;letter-spacing:2px">'+stars(lv(l))+'</div></div>'+
+        '<div class="row"><button class="btn alt" id="pv" '+(i===0?'disabled':'')+'>◀</button><button class="btn alt" id="bk">Back</button>'+
+        '<button class="btn gold" id="nx" '+(i===L.length-1?'disabled':'')+'>▶</button></div>';
+      [].forEach.call(view.querySelectorAll('.vw'),function(b){b.onclick=function(){saySyl(l,b.getAttribute('data-v'))}});
+      document.getElementById('pv').onclick=function(){if(i>0){i--;draw();say(DATA[L[i]][0])}};
+      document.getElementById('nx').onclick=function(){if(i<L.length-1){i++;draw();say(DATA[L[i]][0])}};
+      document.getElementById('bk').onclick=menu;
+    }
+    draw();say(DATA[L[0]][0]);
+  }
+  function pickSyl(L){var l=L[Math.floor(Math.random()*L.length)],v=['a','i','u'][Math.floor(Math.random()*3)];return {l:l,v:v}}
+  function hearPick(){
+    var L=SETS[cur],qs=[],i=0,score=0;
+    for(var k=0;k<8;k++)qs.push(pickSyl(L));
+    function draw(){
+      head(true);var q=qs[i],wrong=false,locked=false,V=['a','i','u'];
+      var dv=shuffle(V.filter(function(x){return x!==q.v}))[0],dl=shuffle(L.filter(function(x){return x!==q.l}))[0];
+      var opts=shuffle([syl(q.l,q.v),syl(q.l,dv),syl(dl,q.v)]);
+      view.innerHTML='<div class="prog">'+T('Question {0} of {1}',i+1,qs.length)+'</div>'+
+        '<div class="card"><div class="q">'+lt('Which sound do you hear?')+'</div><div class="row"><button class="btn spk" id="hear" aria-label="Listen">🔊</button></div></div>'+
+        '<div class="opts">'+opts.map(function(o){return '<button class="opt" data-s="'+o+'" data-no-i18n style="font-size:46px">'+o+'</button>'}).join('')+'</div>'+
+        '<div class="msg" id="m"></div><div class="row"><button class="btn alt" id="bk">Back</button></div>';
+      document.getElementById('hear').onclick=function(){saySyl(q.l,q.v)};document.getElementById('bk').onclick=menu;
+      var m=document.getElementById('m');
+      [].forEach.call(view.querySelectorAll('.opt'),function(b){b.onclick=function(){
+        if(locked||b.classList.contains('no'))return;
+        if(b.getAttribute('data-s')===syl(q.l,q.v)){
+          locked=true;b.classList.add('good');if(!wrong){score++;earn(q.l)}
+          m.className='msg';m.textContent=T('Well done!');
+          setTimeout(function(){i++;if(i<qs.length){draw();saySyl(qs[i].l,qs[i].v)}else finish('h',score,qs.length,hearPick)},1100);
+        }else{wrong=true;b.classList.add('no','shake');m.className='msg bad';m.textContent=T('Try again');saySyl(q.l,q.v)}
+      }});
+    }
+    draw();saySyl(qs[0].l,qs[0].v);
+  }
+  function buildSound(){
+    var L=SETS[cur],qs=[],i=0,score=0;
+    for(var k=0;k<6;k++)qs.push(pickSyl(L));
+    function draw(){
+      head(true);var q=qs[i],mistakes=0,step=0,locked=false;
+      var ltrs=shuffle([q.l].concat(shuffle(L.filter(function(x){return x!==q.l})).slice(0,2)));
+      view.innerHTML='<div class="prog">'+T('Question {0} of {1}',i+1,qs.length)+'</div>'+
+        '<div class="card"><div class="q">'+lt('Hear a sound. Build it with a letter and a vowel.')+'</div><div class="row"><button class="btn spk" id="hear" aria-label="Listen">🔊</button></div>'+
+        '<div class="big" id="res" data-no-i18n style="font-size:84px;min-height:96px;color:var(--gold)">؟</div>'+
+        '<div class="lsum" id="pk">'+lt('Pick the letter')+'</div></div>'+
+        '<div class="opts" id="ops"></div><div class="msg" id="m"></div><div class="row"><button class="btn alt" id="bk">Back</button></div>';
+      document.getElementById('hear').onclick=function(){saySyl(q.l,q.v)};document.getElementById('bk').onclick=menu;
+      var ops=document.getElementById('ops'),m=document.getElementById('m'),res=document.getElementById('res'),pk=document.getElementById('pk');
+      function paint(){
+        if(step===0)ops.innerHTML=ltrs.map(function(x){return '<button class="opt" data-x="'+x+'" data-no-i18n>'+x+'</button>'}).join('');
+        else ops.innerHTML=['a','i','u'].map(function(v){return '<button class="opt" data-x="'+v+'" data-no-i18n style="font-size:46px">ـ'+AR_VOW[v]+'<small style="display:block;font:700 13px Inter,system-ui,sans-serif;color:#6B6558">'+AR_VNAME[v]+'</small></button>'}).join('');
+        [].forEach.call(ops.querySelectorAll('.opt'),function(b){b.onclick=function(){
+          if(locked||b.classList.contains('no'))return;var x=b.getAttribute('data-x');
+          if(step===0){
+            if(x===q.l){res.textContent=q.l;step=1;pk.textContent=lt('Pick the vowel');m.textContent='';paint()}
+            else{mistakes++;b.classList.add('no','shake');m.className='msg bad';m.textContent=T('Try again');saySyl(q.l,q.v)}
+          }else{
+            if(x===q.v){
+              locked=true;res.textContent=syl(q.l,q.v);m.className='msg';m.textContent=T('Well done!');if(!mistakes){score++;earn(q.l)}
+              saySyl(q.l,q.v);setTimeout(function(){i++;if(i<qs.length){draw();saySyl(qs[i].l,qs[i].v)}else finish('s',score,qs.length,buildSound)},1400);
+            }else{mistakes++;b.classList.add('no','shake');m.className='msg bad';m.textContent=T('Try again');saySyl(q.l,q.v)}
+          }
+        }});
+      }
+      paint();
+    }
+    draw();saySyl(qs[0].l,qs[0].v);
   }
 
   /* ---------- end ---------- */
