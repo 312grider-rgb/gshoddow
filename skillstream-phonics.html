@@ -69,6 +69,9 @@
   .bar{height:10px;border-radius:99px;background:#EDE4D0;margin:10px 0 4px;overflow:hidden}
   .bar>span{display:block;height:100%;background:var(--gold);border-radius:99px}
   .lsum{font-size:13px;font-weight:700;color:#6B6558;text-align:center}
+  .seg.lg{flex-wrap:wrap}.seg.lg button{flex:1 1 30%;padding:10px 4px;font-size:14px}
+  [data-pl=ar] .word,[data-pl=ar] .slots,[data-pl=ar] .tiles{direction:rtl}
+  [data-pl=ar] .big{font-family:'Segoe UI','Noto Sans Arabic',Tahoma,system-ui,sans-serif}
   .stars{font-size:54px;color:var(--gold);letter-spacing:4px;direction:ltr}
   html.lne-lite .shake{animation:none}
 </style>
@@ -86,27 +89,63 @@
 </div>
 <script>
 (function(){
-  var SETS={1:['s','a','t','i','p','n'],2:['m','d','g','o','c','k']};
-  var DATA={s:['sun','☀️'],a:['apple','🍎'],t:['tiger','🐯'],i:['ink','🖋️'],p:['pig','🐷'],n:['nose','👃'],
-            m:['moon','🌙'],d:['dog','🐶'],g:['goat','🐐'],o:['octopus','🐙'],c:['cat','🐱'],k:['key','🔑']};
-  var WORDS={
-    1:['sat','sit','sip','sap','tap','tip','pin','pan','pat','pit','nap','nip','tin','tan','pip'],
-    2:['mat','map','mad','man','dad','dim','dig','dog','dot','cat','cap','can','cot','cod','pod','pot','top','mop','not','nod','got','gap','pig','kit','kid','sad','sag']
+  /* One entry per phonics language. DATA[letter]=[spoken word, picture, shown text (optional)].
+     WORDS: a word to spell, or [spelling, what the voice says]. EXTRA: letters always offered in Build words (Chinese vowels). */
+  var LANGS={
+   en:{name:'English',tts:'en-US',dir:'ltr',hi:1,q:'Which letter does this word start with?',extra:[],
+     sets:{1:['s','a','t','i','p','n'],2:['m','d','g','o','c','k']},
+     data:{s:['sun','☀️'],a:['apple','🍎'],t:['tiger','🐯'],i:['ink','🖋️'],p:['pig','🐷'],n:['nose','👃'],m:['moon','🌙'],d:['dog','🐶'],g:['goat','🐐'],o:['octopus','🐙'],c:['cat','🐱'],k:['key','🔑']},
+     words:{1:['sat','sit','sip','sap','tap','tip','pin','pan','pat','pit','nap','nip','tin','tan','pip'],
+            2:['mat','map','mad','man','dad','dim','dig','dog','dot','cat','cap','can','cot','cod','pod','pot','top','mop','not','nod','got','gap','pig','kit','kid','sad','sag']}},
+   ar:{name:'العربية',tts:'ar-SA',dir:'rtl',hi:0,q:'Which letter does this word start with?',extra:[],
+     sets:{1:['أ','ب','ت','ث','ج','ح'],2:['خ','د','ذ','ر','ز','س']},
+     data:{'أ':['أرنب','🐰'],'ب':['بطة','🦆'],'ت':['تفاحة','🍎'],'ث':['ثعلب','🦊'],'ج':['جمل','🐫'],'ح':['حصان','🐴'],
+           'خ':['خروف','🐑'],'د':['دجاجة','🐔'],'ذ':['ذرة','🌽'],'ر':['ريشة','🪶'],'ز':['زرافة','🦒'],'س':['سمكة','🐟']},
+     words:{1:['أب','حب','جب','بحث','ثبت','تحت'],
+            2:['درس','جرس','بدر','خرج','ربح','سبت','جزر','خبز','بذر','سحب','حدث']}},
+   fr:{name:'Français',tts:'fr-FR',dir:'ltr',hi:1,q:'Which letter does this word start with?',extra:[],
+     sets:{1:['a','i','o','b','l','t'],2:['m','p','r','s','d','c']},
+     data:{a:['avion','✈️'],i:['iguane','🦎'],o:['oiseau','🐦'],b:['ballon','🎈'],l:['lune','🌙'],t:['tortue','🐢'],
+           m:['maison','🏠'],p:['pomme','🍎'],r:['robe','👗'],s:['soleil','☀️'],d:['dauphin','🐬'],c:['chat','🐱']},
+     words:{1:['bol','bal','lot','toi','toit','lit','il','boa','boit'],
+            2:['pas','rat','sac','mot','pot','dos','cap','mal','sol','roi','soir','bras','pois','dit','tard']}},
+   es:{name:'Español',tts:'es-ES',dir:'ltr',hi:1,q:'Which letter does this word start with?',extra:[],
+     sets:{1:['a','e','o','m','s','p'],2:['i','u','t','l','n','d']},
+     data:{a:['avión','✈️'],e:['elefante','🐘'],o:['oso','🐻'],m:['mono','🐵'],s:['sol','☀️'],p:['pato','🦆'],
+           i:['iguana','🦎'],u:['uvas','🍇'],t:['tomate','🍅'],l:['luna','🌙'],n:['nube','☁️'],d:['dado','🎲']},
+     words:{1:['oso','osa','sapo','mapa','mesa','sopa','masa','paso','peso','pasa'],
+            2:['luna','uno','una','dedo','nido','pato','lana','tela','mano','pelo','dos','mundo','dato','lupa','mula','pulpo']}},
+   zh:{name:'中文',tts:'zh-CN',dir:'ltr',hi:0,q:'Which sound does this word start with?',extra:['a','e','i','o','u'],
+     sets:{1:['b','p','m','f','d','t'],2:['g','k','h','l','n','r']},
+     data:{b:['鼻子','👃','鼻子 bízi'],p:['苹果','🍎','苹果 píngguǒ'],m:['猫','🐱','猫 māo'],f:['飞机','✈️','飞机 fēijī'],d:['灯','💡','灯 dēng'],t:['兔子','🐰','兔子 tùzi'],
+           g:['狗','🐶','狗 gǒu'],k:['可乐','🥤','可乐 kělè'],h:['花','🌸','花 huā'],l:['老虎','🐯','老虎 lǎohǔ'],n:['牛','🐮','牛 niú'],r:['肉','🥩','肉 ròu']},
+     words:{1:[['baba','爸爸'],['mama','妈妈'],['didi','弟弟'],['bobo','伯伯'],['meimei','妹妹'],['da','大'],['mi','米'],['bi','笔'],['ta','他'],['ma','妈'],['tu','兔'],['pi','皮'],['dao','刀'],['mao','猫'],['bao','包']],
+            2:[['gege','哥哥'],['nainai','奶奶'],['laolao','姥姥'],['hao','好'],['lao','老'],['ni','你'],['hu','虎'],['gou','狗'],['niu','牛'],['lu','鹿'],['ke','课'],['re','热'],['rou','肉'],['hua','花'],['hei','黑'],['kou','口']]}}
   };
+  var plang='en',SETS,DATA,WORDS,EXTRA,L0;
+  function useLang(c){if(!LANGS[c])c='en';plang=c;L0=LANGS[c];SETS=L0.sets;DATA=L0.data;WORDS=L0.words;EXTRA=L0.extra;
+    try{view.setAttribute('data-pl',c)}catch(e){}}
+  function wSpell(x){return typeof x==='string'?x:x[0]}
+  function wSay(x){return typeof x==='string'?x:x[1]}
+  function shown(l){return DATA[l][2]||DATA[l][0]}
+  function wordHtml(l){var w=shown(l);return L0.hi?'<i>'+w.charAt(0)+'</i>'+w.slice(1):w}
   var view=document.getElementById('view');
   var cur=1;
-  var store={v:1,best:{},letters:{}};
-  try{var j=JSON.parse(localStorage.getItem('lne_phonics')||'null');if(j&&j.v===1&&j.best){store=j;if(!store.letters)store.letters={}}}catch(e){}
+  var store={v:1,best:{},letters:{},lang:'en'};
+  try{var j=JSON.parse(localStorage.getItem('lne_phonics')||'null');if(j&&j.v===1&&j.best){store=j;if(!store.letters)store.letters={};if(!store.lang)store.lang='en'}}catch(e){}
+  useLang(store.lang);
   function save(){try{localStorage.setItem('lne_phonics',JSON.stringify(store))}catch(e){}}
   function T(s){var a=[].slice.call(arguments,1);
     var r=s;
     try{if(window.LNE_I18N&&LNE_I18N.t)r=LNE_I18N.t.apply(LNE_I18N,[s].concat(a))}catch(e){}
     return String(r).replace(/\{(\d+)\}/g,function(m,i){return a[+i]})}
   function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var k=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[k];a[k]=t}return a}
-  function earn(l){var c=store.letters[l]||0;if(c<3){store.letters[l]=c+1;save()}}
-  function learnedCount(L){return L.filter(function(l){return (store.letters[l]||0)>=3}).length}
-  function chips(L){return '<div class="lrow">'+L.map(function(l){return '<div class="chip"><b data-no-i18n>'+l+'</b><i data-no-i18n>'+stars(store.letters[l]||0)+'</i></div>'}).join('')+'</div>'+
-    '<div class="bar"><span style="width:'+Math.round(L.reduce(function(a,l){return a+(store.letters[l]||0)},0)*100/(L.length*3))+'%"></span></div>'+
+  function kL(l){return plang==='en'?l:plang+':'+l}
+  function lv(l){return store.letters[kL(l)]||0}
+  function earn(l){var c=lv(l);if(c<3){store.letters[kL(l)]=c+1;save()}}
+  function learnedCount(L){return L.filter(function(l){return lv(l)>=3}).length}
+  function chips(L){return '<div class="lrow">'+L.map(function(l){return '<div class="chip"><b data-no-i18n>'+l+'</b><i data-no-i18n>'+stars(lv(l))+'</i></div>'}).join('')+'</div>'+
+    '<div class="bar"><span style="width:'+Math.round(L.reduce(function(a,l){return a+lv(l)},0)*100/(L.length*3))+'%"></span></div>'+
     '<div class="lsum">'+T('{0} of {1} letters learned',learnedCount(L),L.length)+'</div>'}
   function head(mini){var h=document.querySelector('header.top');if(h)h.classList.toggle('mini',!!mini)}
   function stars(n){var s='';for(var i=0;i<3;i++)s+=i<n?'★':'☆';return s}
@@ -117,14 +156,14 @@
     try{
       if(!('speechSynthesis' in window)){cb&&cb();return}
       speechSynthesis.cancel();
-      var u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=.8;
+      var u=new SpeechSynthesisUtterance(text);u.lang=L0.tts;u.rate=.8;
       u.onend=u.onerror=function(){cb&&cb()};
       speechSynthesis.speak(u);
     }catch(e){cb&&cb()}
   }
   /* If a recorded clip audio/phonics/<letter>.mp3 exists it plays first; otherwise the phone voice says the word. */
   function playClip(l,cb){
-    if(noClip[l])return cb(false);
+    if(plang!=='en'||noClip[l])return cb(false);
     var done=false;function fin(v){if(!done){done=true;cb(v)}}
     try{
       var a=new Audio('audio/phonics/'+l+'.mp3');
@@ -139,6 +178,8 @@
   function menu(){
     head(false);
     view.innerHTML=
+      '<h2>Language</h2><div class="seg lg">'+
+      Object.keys(LANGS).map(function(c){return '<button data-lang="'+c+'" class="'+(c===plang?'on':'')+'" data-no-i18n>'+LANGS[c].name+'</button>'}).join('')+'</div>'+
       '<h2>Choose a set</h2><div class="seg">'+
       [1,2].map(function(n){return '<button data-set="'+n+'" class="'+(n===cur?'on':'')+'">Set '+n+'<small data-no-i18n>'+SETS[n].join(' ')+'</small></button>'}).join('')+'</div>'+
       '<h2>Your letters</h2>'+chips(SETS[cur])+
@@ -146,6 +187,7 @@
       '<button class="mode" data-go="learn"><span class="mi">👂</span><span><b>Learn</b><span class="d">See each letter and hear it</span></span></button>'+
       '<button class="mode" data-go="match"><span class="mi">🔤</span><span><b>Match</b><span class="d">Hear a word. Find its first letter.</span></span></button>'+
       '<button class="mode" data-go="build"><span class="mi">🧩</span><span><b>Build words</b><span class="d">Hear a word. Build it with letters.</span></span></button>';
+    [].forEach.call(view.querySelectorAll('[data-lang]'),function(b){b.onclick=function(){store.lang=b.getAttribute('data-lang');save();useLang(store.lang);cur=1;menu()}});
     [].forEach.call(view.querySelectorAll('[data-set]'),function(b){b.onclick=function(){cur=+b.getAttribute('data-set');menu()}});
     [].forEach.call(view.querySelectorAll('[data-go]'),function(b){b.onclick=function(){var g=b.getAttribute('data-go');({learn:learn,match:match,build:build})[g]()}});
   }
@@ -157,9 +199,9 @@
       head(true);var l=L[i],d=DATA[l];
       view.innerHTML='<div class="prog" data-no-i18n>'+(i+1)+' / '+L.length+'</div>'+
         '<div class="card" id="lc"><div class="big" data-no-i18n>'+l+'</div><div class="pic">'+d[1]+'</div>'+
-        '<div class="word" data-no-i18n><i>'+l+'</i>'+d[0].slice(1)+'</div>'+
+        '<div class="word" data-no-i18n>'+wordHtml(l)+'</div>'+
         '<div class="row"><button class="btn spk" id="hear" aria-label="Listen">🔊</button></div>'+
-        '<div class="lsum" data-no-i18n style="margin-top:10px;color:var(--gold);font-size:18px;letter-spacing:2px">'+stars(store.letters[l]||0)+'</div></div>'+
+        '<div class="lsum" data-no-i18n style="margin-top:10px;color:var(--gold);font-size:18px;letter-spacing:2px">'+stars(lv(l))+'</div></div>'+
         '<div class="row"><button class="btn alt" id="pv" '+(i===0?'disabled':'')+'>◀</button>'+
         '<button class="btn alt" id="bk" style="direction:inherit">Back</button>'+
         '<button class="btn gold" id="nx" '+(i===L.length-1?'disabled':'')+'>▶</button></div>';
@@ -182,9 +224,9 @@
       head(true);var l=qs[i],d=DATA[l],wrong=false,locked=false;
       var opts=shuffle([l].concat(shuffle(L.filter(function(x){return x!==l})).slice(0,2)));
       view.innerHTML='<div class="prog">'+T('Question {0} of {1}',i+1,qs.length)+'</div>'+
-        '<div class="card"><div class="pic">'+d[1]+'</div><div class="word" data-no-i18n>'+d[0]+'</div>'+
+        '<div class="card"><div class="pic">'+d[1]+'</div><div class="word" data-no-i18n>'+shown(l)+'</div>'+
         '<div class="row"><button class="btn spk" id="hear" aria-label="Listen">🔊</button></div>'+
-        '<div class="q">Which letter does this word start with?</div></div>'+
+        '<div class="q">'+L0.q+'</div></div>'+
         '<div class="opts">'+opts.map(function(o){return '<button class="opt" data-l="'+o+'" data-no-i18n>'+o+'</button>'}).join('')+'</div>'+
         '<div class="msg" id="m"></div>'+
         '<div class="row"><button class="btn alt" id="bk">Back</button></div>';
@@ -208,11 +250,11 @@
   /* ---------- build words ---------- */
   function build(){
     var pool=WORDS[cur];
-    if(cur===2){var S2=SETS[2];pool=pool.filter(function(w){return w.split('').some(function(c){return S2.indexOf(c)>=0})})}
-    var ws=shuffle(pool).slice(0,6),allowed=SETS[1].concat(cur===2?SETS[2]:[]);
+    if(cur===2){var S2=SETS[2];pool=pool.filter(function(w){return wSpell(w).split('').some(function(c){return S2.indexOf(c)>=0})})}
+    var ws=shuffle(pool).slice(0,6),allowed=SETS[1].concat(cur===2?SETS[2]:[]).concat(EXTRA);
     var i=0,score=0;
     function draw(){
-      head(true);var w=ws[i],mistakes=0,locked=false;
+      head(true);var w=wSpell(ws[i]),sp=wSay(ws[i]),mistakes=0,locked=false;
       var letters=w.split('');
       var extra=shuffle(allowed.filter(function(x){return letters.indexOf(x)<0})).slice(0,2);
       var tiles=shuffle(letters.concat(extra));
@@ -224,7 +266,7 @@
         '<div class="msg" id="m"></div>'+
         '<div class="row"><button class="btn alt" id="bk">Back</button></div>';
       var m=document.getElementById('m'),sl=document.getElementById('sl'),tl=document.getElementById('tl');
-      document.getElementById('hear').onclick=function(){say(w)};
+      document.getElementById('hear').onclick=function(){say(sp)};
       document.getElementById('bk').onclick=menu;
       function paint(){
         sl.innerHTML=slots.map(function(s,idx){return '<div class="slot'+(s?' f':'')+'" data-i="'+idx+'" data-no-i18n>'+(s?s.l:'')+'</div>'}).join('');
@@ -241,23 +283,23 @@
         var got=slots.map(function(s){return s.l}).join('');
         if(got===w){
           locked=true;if(!mistakes){score++;var seen={};w.split('').forEach(function(c){if(!seen[c]){seen[c]=1;earn(c)}})}
-          m.className='msg';m.textContent=T('Well done!');say(w);
-          setTimeout(function(){i++;if(i<ws.length){draw();say(ws[i])}else finish('b',score,ws.length,build)},1300);
+          m.className='msg';m.textContent=T('Well done!');say(sp);
+          setTimeout(function(){i++;if(i<ws.length){draw();say(wSay(ws[i]))}else finish('b',score,ws.length,build)},1300);
         }else{
           mistakes++;locked=true;sl.classList.add('shake');m.className='msg bad';m.textContent=T('Try again');
-          setTimeout(function(){sl.classList.remove('shake');slots=slots.map(function(){return null});locked=false;m.textContent='';paint();say(w)},800);
+          setTimeout(function(){sl.classList.remove('shake');slots=slots.map(function(){return null});locked=false;m.textContent='';paint();say(sp)},800);
         }
       }
       paint();
     }
-    draw();say(ws[0]);
+    draw();say(wSay(ws[0]));
   }
 
   /* ---------- end ---------- */
   function finish(kind,score,total,again){
     head(true);
     var n=score/total>=0.85?3:score/total>=0.6?2:1;
-    var key=kind+cur;if((store.best[key]||0)<n){store.best[key]=n;save()}
+    var key=kind+cur+(plang==='en'?'':plang);if((store.best[key]||0)<n){store.best[key]=n;save()}
     view.innerHTML='<div class="card"><div class="stars" data-no-i18n>'+stars(n)+'</div>'+
       '<div class="q">Great job!</div>'+
       '<div class="prog">'+T('You got {0} of {1} right first time',score,total)+'</div>'+
