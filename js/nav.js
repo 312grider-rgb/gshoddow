@@ -99,7 +99,7 @@
 
   // ---- School tab: shown only to people who belong to a school ----
   var SB_URL = 'https://vauudtedojtcveiqajlr.supabase.co', SB_KEY = 'sb_publishable_mKrbrP7s7BLQgb6u0IQ8xg_wn--izVE';
-  var SCHOOL_PAGES = ['skillstream-school-home.html', 'skillstream-school.html', 'skillstream-school-timetable.html', 'skillstream-school-attendance.html', 'skillstream-school-budget.html', 'skillstream-school-students.html', 'skillstream-school-receipt.html'];
+  var SCHOOL_PAGES = ['skillstream-school-home.html', 'skillstream-school.html', 'skillstream-school-timetable.html', 'skillstream-school-attendance.html', 'skillstream-school-budget.html', 'skillstream-school-students.html', 'skillstream-school-fees.html', 'skillstream-school-receipt.html'];
   var lastItems = null;
   function sessionOf() {
     try {
