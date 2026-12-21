@@ -55,7 +55,13 @@
   // Five places, the same for everyone: Home · Learn (Teach for teachers) · Discover · Community · Profile.
   // Learn, Community and Profile are hub pages that group the existing pages (see js/hubs.js).
   // Arabic 'Profile' is too wide for a small tab; this short form is used only on the tab bar.
-  function navText(label){ try { if (label === 'Profile' && localStorage.language === 'ar') return 'ملفي'; } catch (e) {} return label; }
+  var NAVLOC = {
+    ar: { School: 'المدرسة', Students: 'الطلاب', Fees: 'الرسوم', Budget: 'الميزانية', Timetable: 'الجدول', Attendance: 'الحضور', Profile: 'ملفي' },
+    fr: { School: 'École', Students: 'Élèves', Fees: 'Frais', Budget: 'Budget', Timetable: 'Horaire', Attendance: 'Présence' },
+    es: { School: 'Escuela', Students: 'Alumnos', Fees: 'Cuotas', Budget: 'Presupuesto', Timetable: 'Horario', Attendance: 'Asistencia' },
+    zh: { School: '学校', Students: '学生', Fees: '费用', Budget: '预算', Timetable: '课表', Attendance: '考勤' }
+  };
+  function navText(label) { try { var d = NAVLOC[localStorage.language]; if (d && d[label]) return d[label]; } catch (e) {} return label; }
 
   var LEARNER_ITEMS = [
     { icon: ICON.home,   label: 'Home',      href: 'skillstream-dashboard.html' },
@@ -133,7 +139,24 @@
         }).catch(function () {});
     } catch (e) {}
   }
+  // "Institution mode": chosen on Home (kept on this phone). People who run or belong to a school then get school tabs instead of the learning tabs.
+  function schoolMode() { try { return localStorage.getItem('lne_mode') === 'school' && !!schoolRole(); } catch (e) { return false; } }
+  function schoolItems() {
+    var role = schoolRole(), P = SCHOOL_PAGES;
+    var out = [{ icon: ICON.school, label: 'School', href: 'skillstream-school-home.html', match: ['skillstream-school-home.html', 'skillstream-school.html'] }];
+    if (role === 'admin') {
+      out.push({ icon: ICON.people, label: 'Students', href: 'skillstream-school-students.html', match: ['skillstream-school-students.html'] });
+      out.push({ icon: ICON.trophy, label: 'Fees', href: 'skillstream-school-fees.html', match: ['skillstream-school-fees.html', 'skillstream-school-receipt.html'] });
+      out.push({ icon: ICON.library, label: 'Budget', href: 'skillstream-school-budget.html', match: ['skillstream-school-budget.html'] });
+    } else {
+      out.push({ icon: ICON.calendar, label: 'Timetable', href: 'skillstream-school-timetable.html', match: ['skillstream-school-timetable.html'] });
+      out.push({ icon: ICON.people, label: 'Attendance', href: 'skillstream-school-attendance.html', match: ['skillstream-school-attendance.html'] });
+    }
+    out.push({ icon: ICON.user, label: 'Profile', href: 'skillstream-hub-profile.html' });
+    return out;
+  }
   function withSchool(items) {
+    if (schoolMode()) return schoolItems();
     if (!schoolRole() || items === PARENT_ITEMS) return items;
     var out = items.slice(), at = out.length - 1;   // just before Profile
     out.splice(at, 0, { icon: ICON.school, label: 'School', href: 'skillstream-school-home.html', school: true });
@@ -174,7 +197,7 @@
       btn.href = item.href;
       var grp = item.href && GROUPS[item.href];
       var exact = items.some(function (x) { return x.href === current; });
-    var on = onSchool ? !!item.school : (item.href === current || (!exact && grp && grp.indexOf(current) >= 0));
+    var on = item.match ? item.match.indexOf(current) >= 0 : onSchool ? !!item.school : (item.href === current || (!exact && grp && grp.indexOf(current) >= 0));
       btn.className = 'ln-nav-item' + (on ? ' active' : '');
       if (on) btn.setAttribute('aria-current', 'page');
       btn.innerHTML = '<span class="ln-nav-icon" data-c="' + colorOf(item.icon) + '">' + item.icon + '</span><span class="ln-nav-l">' + navText(item.label) + '</span>';
