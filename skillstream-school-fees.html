@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/i18n.js?v=1"></script>
+<link href="css/rtl.css?v=2" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fees — Paradise Of The Eternal Learners</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="js/supabase.js"></script><script>window.supabase||document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.5/dist/umd/supabase.js"><\/script>')</script>
+<script src="js/lne-offline.js"></script>
+<style>
+  :root{ --ink:#141F38; --ink-2:#1F2E52; --gold:#C9A24E; --cream:#FBF7EF; --charcoal:#2B2B2B; --line:#E9E2D2; --danger:#A33A2B; --muted:#6B6558; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:'Inter',sans-serif; background:var(--cream); color:var(--charcoal); padding-bottom:96px;}
+  h1,h2,h3{font-family:'Fraunces',serif; color:var(--ink);}
+  header.top{background:linear-gradient(160deg,var(--ink) 0%,var(--ink-2) 100%); color:var(--cream); padding:22px 18px;}
+  header.top .eyebrow{font-size:12px; letter-spacing:1.5px; text-transform:uppercase; color:var(--gold); margin-bottom:4px; font-weight:700;}
+  header.top h1{margin:0; font-size:24px; color:var(--cream); overflow-wrap:anywhere;}
+  header.top p{margin:8px 0 0; font-size:14px; color:rgba(251,247,239,.82); line-height:1.5;}
+  html[dir=rtl] .bk{display:inline-block; transform:scaleX(-1);}
+  header.top a{color:var(--gold); font-size:13px; text-decoration:none; font-weight:600;}
+  .wrap{padding:14px; max-width:760px; margin:0 auto;}
+  .card{background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:14px; overflow-wrap:anywhere; min-width:0;}
+  .card h2{margin:0 0 8px; font-size:18px;}
+  .hint{font-size:12.5px; color:var(--muted); line-height:1.5;}
+  label{display:block; font-size:13px; font-weight:700; color:var(--ink); margin:12px 0 6px;}
+  input[type=text],input[type=time],select{width:100%; border:1.5px solid var(--line); border-radius:10px; padding:11px; font:inherit; font-size:15px; background:#fff; color:var(--charcoal);}
+  :focus-visible{outline:3px solid var(--gold); outline-offset:2px;}
+  .btn{background:var(--ink); color:#fff; border:none; border-radius:10px; padding:13px 18px; font:inherit; font-size:15px; font-weight:700; cursor:pointer; margin-top:12px; width:100%; min-height:46px;}
+  .btn.alt{background:#fff; color:var(--ink); border:1.5px solid var(--ink);}
+  .btn.gold{background:var(--gold); color:var(--ink);}
+  .btn[disabled]{opacity:.55;}
+  .msg{font-size:13.5px; margin:10px 0 0; min-height:18px; line-height:1.5;} .msg.err{color:var(--danger);} .msg.ok{color:#3F6B47;}
+  .hidden{display:none;}
+
+  .two{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  input[type=tel],input[type=date],input[type=number]{width:100%; border:1.5px solid var(--line); border-radius:10px; padding:11px; font:inherit; font-size:15px; background:#fff; color:var(--charcoal);}
+  .st{padding:11px 0; border-top:1px solid var(--line);} .st:first-of-type{border-top:none;}
+  .st b{display:block; font-size:15px; color:var(--ink); overflow-wrap:normal;} .st span{display:block; font-size:12.5px; color:var(--muted); overflow-wrap:break-word;}
+  .st a{display:inline-block; margin-top:6px; font-size:13px; font-weight:700; color:var(--ink); text-decoration:underline;}
+  a.btn:not(.hidden){display:block; text-align:center; text-decoration:none;}
+  .donecard{background:#EAF3EA; border:1.5px solid #3F6B47;}
+  .tot{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:8px;}
+  .tot div{background:#fff; border:1.5px solid var(--line); border-top:5px solid var(--gold); border-radius:12px; padding:8px; font-size:12px; color:var(--muted); min-width:0;}
+  .tot div b{display:block; font-size:15px; color:var(--ink); margin-top:2px; overflow-wrap:anywhere;}
+  .tot .g{border-top-color:#2F8F5B;} .tot .r{border-top-color:#C0492F;}
+  .cur{font-size:12px; font-weight:700; color:var(--muted); margin:12px 0 0; letter-spacing:1px;}
+  .chips{display:flex; flex-wrap:wrap; gap:6px; margin:10px 0;}
+  .chips button{border:1.5px solid var(--line); background:#fff; color:var(--ink); border-radius:99px; padding:7px 12px; font:inherit; font-size:13px; font-weight:600; cursor:pointer;}
+  .chips button.on{background:#FFF4D6; border-color:var(--gold); font-weight:700;}
+  button.row{display:block; width:100%; text-align:start; background:#fff; border:1.5px solid var(--line); border-radius:14px; padding:11px 12px; margin:8px 0; font:inherit; color:inherit; cursor:pointer;}
+  button.row:active{transform:scale(.99);}
+  .row .h{display:flex; justify-content:space-between; gap:8px; align-items:center;}
+  .row .h b{font-size:15px; color:var(--ink); overflow-wrap:anywhere; min-width:0;}
+  .row .s{font-size:12.5px; color:var(--muted); margin:3px 0 7px; overflow-wrap:anywhere;}
+  .bar{height:8px; border-radius:99px; background:#EDE4D0; overflow:hidden;} .bar i{display:block; height:100%; background:var(--gold);}
+  .bar.g i{background:#2F8F5B;} .bar.r i{background:#C0492F;}
+  .bd{display:inline-block; padding:2px 9px; border-radius:99px; font-size:11.5px; font-weight:700; white-space:nowrap;}
+  .bd.p{background:#DFF3E6; color:#1F6F4A;} .bd.h{background:#FFF4D6; color:#8A5A0C;} .bd.o{background:#F8DED7; color:#9B2F1C;} .bd.n{background:#EDE9DF; color:#6B6558;}
+  .li{display:flex; justify-content:space-between; gap:10px; padding:10px 0; border-top:1px solid var(--line); font-size:14px;}
+  .li:first-of-type{border-top:none;} .li .a{font-weight:700; color:var(--ink); white-space:nowrap; direction:ltr;}
+  .li span.m{display:block; font-size:12.5px; color:var(--muted);} .li a{font-size:13px; font-weight:700; color:var(--ink);}
+  .li button.x{background:none; border:none; color:var(--danger); font:inherit; font-size:13px; font-weight:700; cursor:pointer; padding:0; text-decoration:underline;}
+  .back{background:none; border:none; padding:0; margin:0 0 10px; color:var(--ink); font:inherit; font-size:14px; font-weight:700; cursor:pointer; text-decoration:underline;}
+</style>
+</head>
+<body>
+<header class="top">
+  <a href="skillstream-school-home.html"><span class="bk">&larr;</span> <span id="tBack">School</span></a>
+  <div class="eyebrow" style="margin-top:8px" id="tEye">School</div>
+  <h1 id="tH1">Fees</h1>
+  <p id="sub"></p>
+</header>
+<div class="wrap">
+  <div id="loading" class="card">Loading…</div>
+  <div id="view" class="hidden"></div>
+</div>
+<script src="js/nav.js" defer></script>
+<script>
+const sb = window.supabase.createClient('https://vauudtedojtcveiqajlr.supabase.co', 'sb_publishable_mKrbrP7s7BLQgb6u0IQ8xg_wn--izVE');
+const $ = id => document.getElementById(id);
+const T0 = s => (window.LNE_I18N && LNE_I18N.t) ? LNE_I18N.t(s) : s;
+/* Texts new to this page are translated here, so the page needs no dictionary upload. Order: ar, fr, es, zh. */
+const LOC = {
+ 'Who owes what':['من عليه كم','Qui doit quoi','Quién debe cuánto','谁欠多少'],
+ 'Billed':['المطلوب','Facturé','Facturado','应收'],
+ 'Collected':['المحصّل','Encaissé','Cobrado','已收'],
+ 'Owed':['المتبقي','Reste dû','Pendiente','欠款'],
+ 'Part paid':['مدفوع جزئيًا','Payé en partie','Pago parcial','部分已付'],
+ 'Unpaid':['غير مدفوع','Impayé','Sin pagar','未付'],
+ 'No bill':['لا فاتورة','Pas de facture','Sin factura','无账单'],
+ 'Bill a class':['محاسبة فصل كامل','Facturer une classe','Facturar una clase','给班级开账单'],
+ 'Bill title':['عنوان الفاتورة','Titre de la facture','Título de la factura','账单名称'],
+ 'Due date (optional)':['تاريخ الاستحقاق (اختياري)','Date d\'échéance (facultatif)','Fecha de vencimiento (opcional)','到期日（可选）'],
+ 'Bill this class':['حاسب هذا الفصل','Facturer cette classe','Facturar esta clase','给这个班级开账单'],
+ 'Add a bill':['إضافة فاتورة','Ajouter une facture','Añadir una factura','添加账单'],
+ 'Add bill':['أضف الفاتورة','Ajouter','Añadir','添加'],
+ 'Record a payment':['تسجيل دفعة','Enregistrer un paiement','Registrar un pago','记录付款'],
+ 'Save payment':['حفظ الدفعة','Enregistrer le paiement','Guardar el pago','保存付款'],
+ 'No payments yet.':['لا دفعات بعد.','Aucun paiement pour l\'instant.','Aún no hay pagos.','还没有付款。'],
+ 'No bills yet.':['لا فواتير بعد.','Aucune facture pour l\'instant.','Aún no hay facturas.','还没有账单。'],
+ 'Cancel bill':['إلغاء الفاتورة','Annuler la facture','Cancelar la factura','取消账单'],
+ 'Credit':['رصيد زائد','Crédit','Saldo a favor','多付'],
+ 'Back to the list':['العودة إلى القائمة','Retour à la liste','Volver a la lista','返回列表'],
+ 'Could not load the fees. Please try again.':['تعذّر تحميل الرسوم. حاول مرة أخرى.','Impossible de charger les frais. Réessayez.','No se pudieron cargar las cuotas. Inténtalo de nuevo.','无法加载学费，请重试。'],
+ 'You need a connection to do this.':['تحتاج إلى اتصال بالإنترنت لتنفيذ ذلك.','Une connexion est nécessaire.','Necesitas conexión para hacer esto.','需要网络连接才能执行此操作。'],
+ 'Could not save. Please try again.':['تعذّر الحفظ. حاول مرة أخرى.','Enregistrement impossible. Réessayez.','No se pudo guardar. Inténtalo de nuevo.','无法保存，请重试。'],
+ 'Bill added.':['تمت إضافة الفاتورة.','Facture ajoutée.','Factura añadida.','账单已添加。'],
+ 'Payment saved.':['تم حفظ الدفعة.','Paiement enregistré.','Pago guardado.','付款已保存。'],
+ 'Bill cancelled.':['أُلغيت الفاتورة.','Facture annulée.','Factura cancelada.','账单已取消。'],
+ 'Billed {0} students.':['تمت محاسبة {0} طالبًا.','{0} élèves facturés.','Se facturó a {0} estudiantes.','已给 {0} 名学生开账单。'],
+ 'Bill {0} students in this class?':['هل تريد محاسبة {0} طالبًا في هذا الفصل؟','Facturer {0} élèves de cette classe ?','¿Facturar a {0} estudiantes de esta clase?','要给这个班级的 {0} 名学生开账单吗？'],
+ 'Cancel this bill?':['هل تريد إلغاء هذه الفاتورة؟','Annuler cette facture ?','¿Cancelar esta factura?','要取消这个账单吗？'],
+ 'This class has no students yet.':['لا يوجد طلاب في هذا الفصل بعد.','Cette classe n\'a pas encore d\'élèves.','Esta clase aún no tiene estudiantes.','这个班级还没有学生。'],
+ 'Due':['الاستحقاق','Échéance','Vence','到期'],
+ 'Owes {0}':['عليه {0}','Doit {0}','Debe {0}','欠 {0}'],
+ 'Paid {0} of {1}':['دفع {0} من {1}','Payé {0} sur {1}','Pagó {0} de {1}','已付 {0} / {1}'],
+ 'Only the school administrator can see the fees.':['المسؤول عن المدرسة فقط يمكنه رؤية الرسوم.','Seul l\'administrateur de l\'école peut voir les frais.','Solo el administrador de la escuela puede ver las cuotas.','只有学校管理员可以查看学费。'],
+ 'Join a school first.':['انضم إلى مدرسة أولًا.','Rejoignez d\'abord une école.','Primero únete a una escuela.','请先加入一所学校。'],
+ 'Student':['الطالب','Élève','Estudiante','学生'],
+ 'School':['المدرسة','École','Escuela','学校']
+};
+const LANGS = ['ar','fr','es','zh'];
+function curLang(){ let l = 'en'; try { l = localStorage.getItem('language') || 'en'; } catch(e){} return l; }
+function T(s){
+  const a = [].slice.call(arguments, 1); let r = s; const l = curLang(), i = LANGS.indexOf(l);
+  if(i >= 0 && LOC[s]) r = LOC[s][i]; else r = T0(s);
+  return String(r).replace(/\{(\d+)\}/g, (m, k) => a[+k]);
+}
+function el(tag, props, kids){ const n = document.createElement(tag); Object.keys(props || {}).forEach(k => { if(k === 'text') n.textContent = props[k]; else if(k === 'class') n.className = props[k]; else n.setAttribute(k, props[k]); }); (kids || []).forEach(c => c && n.appendChild(c)); return n; }
+const fmt = n => (Math.round(n * 100) / 100).toLocaleString('en-US', { minimumFractionDigits:2, maximumFractionDigits:2 });
+const p2 = n => (n < 10 ? '0' : '') + n;
+const ymd = d => d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+const CURS = ['SDG','USD','EUR','SAR','EGP','AED'];
+const STAT = { overdue:['Overdue','o'], part:['Part paid','h'], unpaid:['Unpaid','h'], paid:['Paid','p'], nobill:['No bill','n'] };
+let school = null, rows = [], filter = 'all', clsFilter = '', open = null;
+const view = () => $('view');
+function className(id){ const c = (school.classes || []).find(x => x.id === id); return c ? c.name : ''; }
+function msgBox(id){ return $(id); }
+function say(id, t, ok){ const m = $(id); if(!m) return; m.textContent = t || ''; m.className = 'msg' + (t ? (ok ? ' ok' : ' err') : ''); }
+function netOrSave(err){ return (window.LNE_OFF && LNE_OFF.isNet && LNE_OFF.isNet(err)) ? T('You need a connection to do this.') : T('Could not save. Please try again.'); }
+function money(n, c){ return fmt(n) + (c ? ' ' + c : ''); }
+function field(label, input){ return [ el('label', { text:label }), input ]; }
+function curSelect(id, v){ const s = el('select', { id:id }); CURS.forEach(c => s.appendChild(el('option', { value:c, text:c }))); try { const x = v || localStorage.getItem('lne_bud_cur'); if(x && CURS.indexOf(x) >= 0) s.value = x; } catch(e){} return s; }
+
+/* ---------- list ---------- */
+function drawList(){
+  open = null; const v = view(); v.textContent = '';
+  // totals per currency
+  const tot = {}; rows.forEach(r => { if(!r.currency) return; const t = tot[r.currency] = tot[r.currency] || { b:0, p:0 }; t.b += Number(r.billed); t.p += Number(r.paid); });
+  const card = el('div', { class:'card' }, [ el('h2', { text:T('Who owes what') }) ]);
+  const cs = Object.keys(tot);
+  if(!cs.length) card.appendChild(el('p', { class:'hint', text:T('No bills yet.') }));
+  cs.forEach(c => {
+    card.appendChild(el('div', { class:'cur', text:c, 'data-no-i18n':'' }));
+    const owed = tot[c].b - tot[c].p;
+    card.appendChild(el('div', { class:'tot' }, [
+      el('div', { class:'g' }, [ document.createTextNode(T('Collected')), el('b', { text:fmt(tot[c].p), 'data-no-i18n':'' }) ]),
+      el('div', {}, [ document.createTextNode(T('Billed')), el('b', { text:fmt(tot[c].b), 'data-no-i18n':'' }) ]),
+      el('div', { class:'r' }, [ document.createTextNode(owed < 0 ? T('Credit') : T('Owed')), el('b', { text:fmt(Math.abs(owed)), 'data-no-i18n':'' }) ])
+    ]));
+  });
+  v.appendChild(card);
+  // list
+  const lc = el('div', { class:'card' });
+  const chips = el('div', { class:'chips' });
+  [['all','All'],['overdue','Overdue'],['part','Part paid'],['unpaid','Unpaid'],['paid','Paid'],['nobill','No bill']].forEach(x => {
+    const b = el('button', { type:'button', class:filter === x[0] ? 'on' : '', text:T(x[1]) }); b.onclick = () => { filter = x[0]; drawList(); }; chips.appendChild(b);
+  });
+  lc.appendChild(chips);
+  const sel = el('select', { id:'fCls' }); sel.appendChild(el('option', { value:'', text:T('All classes') }));
+  (school.classes || []).forEach(c => sel.appendChild(el('option', { value:c.id, text:c.name })));
+  sel.value = clsFilter; sel.onchange = () => { clsFilter = sel.value; drawList(); }; lc.appendChild(sel);
+  const list = el('div', { style:'margin-top:8px' });
+  const shown = rows.filter(r => (filter === 'all' || r.status === filter) && (!clsFilter || r.classroom_id === clsFilter));
+  shown.forEach(r => {
+    const st = STAT[r.status] || STAT.nobill, billed = Number(r.billed), paid = Number(r.paid), owed = Number(r.owed);
+    const pct = billed > 0 ? Math.min(100, Math.round(paid * 100 / billed)) : 0;
+    const sub = r.currency && billed > 0 ? (owed > 0 ? T('Owes {0}', money(owed, r.currency)) : T('Paid {0} of {1}', fmt(paid), money(billed, r.currency))) : (r.currency ? T('Paid') + ' ' + money(paid, r.currency) : '');
+    const b = el('button', { type:'button', class:'row' }, [
+      el('div', { class:'h' }, [ el('b', { text:r.full_name, 'data-no-i18n':'' }), el('span', { class:'bd ' + st[1], text:T(st[0]) }) ]),
+      el('div', { class:'s' }, [ el('span', { text:className(r.classroom_id), 'data-no-i18n':'' }), document.createTextNode(sub ? ' · ' : ''), el('span', { text:sub, 'data-no-i18n':'' }) ]),
+      el('div', { class:'bar ' + (r.status === 'paid' ? 'g' : (r.status === 'overdue' ? 'r' : '')) }, [ el('i', { style:'width:' + pct + '%' }) ])
+    ]);
+    b.onclick = () => drawStudent(r.student_id, r.currency);
+    list.appendChild(b);
+  });
+  if(!shown.length) list.appendChild(el('p', { class:'hint', text:T('No bills yet.') }));
+  lc.appendChild(list); v.appendChild(lc);
+  // bill a class
+  const bc = el('div', { class:'card' }, [ el('h2', { text:T('Bill a class') }) ]);
+  const cl = el('select', { id:'bCls' }); (school.classes || []).forEach(c => cl.appendChild(el('option', { value:c.id, text:c.name })));
+  field(T('Class'), cl).forEach(n => bc.appendChild(n));
+  const bt = el('input', { type:'text', id:'bTitle', maxlength:'80', autocomplete:'off', value:'Fees' }); field(T('Bill title'), bt).forEach(n => bc.appendChild(n));
+  const ba = el('input', { type:'text', id:'bAmt', inputmode:'decimal', autocomplete:'off', dir:'ltr' });
+  bc.appendChild(el('div', { class:'two' }, [ el('div', {}, field(T('Amount'), ba)), el('div', {}, field(T('Currency'), curSelect('bCur'))) ]));
+  const bd = el('input', { type:'date', id:'bDue', dir:'ltr' }); field(T('Due date (optional)'), bd).forEach(n => bc.appendChild(n));
+  const btn = el('button', { class:'btn gold', type:'button', id:'bBtn', text:T('Bill this class') }); bc.appendChild(btn);
+  bc.appendChild(el('div', { class:'msg', id:'bMsg', role:'status' }));
+  btn.onclick = async () => {
+    const amt = Number(String(ba.value).replace(',', '.').replace(/\s/g, ''));
+    if(!cl.value){ say('bMsg', T('Choose a class.')); return; }
+    if(!isFinite(amt) || amt <= 0 || amt >= 1e11){ say('bMsg', T('Enter a valid amount.')); return; }
+    const n = rows.filter(r => r.classroom_id === cl.value).map(r => r.student_id).filter((x, i, a) => a.indexOf(x) === i).length;
+    if(!n){ say('bMsg', T('This class has no students yet.')); return; }
+    if(!confirm(T('Bill {0} students in this class?', n))) return;
+    btn.disabled = true; say('bMsg', '');
+    const r = await sb.rpc('lne_fee_bill_class', { p_class:cl.value, p_title:bt.value.trim() || 'Fees', p_amount:Math.round(amt * 100) / 100, p_currency:$('bCur').value, p_due:bd.value || null });
+    btn.disabled = false;
+    if(r.error){ say('bMsg', netOrSave(r.error)); return; }
+    try { localStorage.setItem('lne_bud_cur', $('bCur').value); } catch(e){}
+    await reload(); drawList(); say('bMsg', T('Billed {0} students.', r.data), true); window.scrollTo(0, 0);
+  };
+  v.appendChild(bc);
+}
+
+/* ---------- one student ---------- */
+async function drawStudent(sid, cur){
+  open = sid; const v = view(); v.textContent = '';
+  const r0 = rows.find(r => r.student_id === sid) || {};
+  const back = el('button', { class:'back', type:'button', text:'← ' + T('Back to the list') }); back.onclick = drawList; v.appendChild(back);
+  const head = el('div', { class:'card' }, [ el('h2', { text:r0.full_name || '', 'data-no-i18n':'' }), el('p', { class:'hint', text:className(r0.classroom_id), 'data-no-i18n':'' }) ]);
+  const mine = rows.filter(r => r.student_id === sid && r.currency);
+  mine.forEach(r => {
+    const owed = Number(r.owed);
+    head.appendChild(el('div', { class:'cur', text:r.currency, 'data-no-i18n':'' }));
+    head.appendChild(el('div', { class:'tot' }, [
+      el('div', {}, [ document.createTextNode(T('Billed')), el('b', { text:fmt(Number(r.billed)), 'data-no-i18n':'' }) ]),
+      el('div', { class:'g' }, [ document.createTextNode(T('Paid')), el('b', { text:fmt(Number(r.paid)), 'data-no-i18n':'' }) ]),
+      el('div', { class:'r' }, [ document.createTextNode(owed < 0 ? T('Credit') : T('Owed')), el('b', { text:fmt(Math.abs(owed)), 'data-no-i18n':'' }) ])
+    ]));
+  });
+  v.appendChild(head);
+  const box = el('div', { class:'card' }, [ el('p', { class:'hint', text:'…' }) ]); v.appendChild(box);
+  const [a, b] = await Promise.all([
+    sb.from('lne_receipts').select('id,receipt_no,receipt_date,amount,currency,method,status').eq('student_id', sid).order('receipt_no', { ascending:false }).limit(100),
+    sb.from('lne_fee_bills').select('id,title,amount,currency,due_date,status').eq('student_id', sid).eq('status', 'active').order('created_at', { ascending:false }).limit(100)
+  ]);
+  if(open !== sid) return;
+  box.textContent = '';
+  // payments
+  box.appendChild(el('h2', { text:T('Payments') }));
+  const pays = (a.data || []);
+  if(!pays.length) box.appendChild(el('p', { class:'hint', text:T('No payments yet.') }));
+  pays.forEach(p => box.appendChild(el('div', { class:'li' }, [
+    el('div', {}, [ el('span', { text:p.receipt_date, 'data-no-i18n':'', style:'display:block' }), el('a', { href:'skillstream-school-receipt.html?id=' + p.id, text:T('Receipt') + ' #' + p.receipt_no + (p.status === 'cancelled' ? ' (' + T('Cancelled') + ')' : '') }) ]),
+    el('div', { class:'a', text:money(Number(p.amount), p.currency), 'data-no-i18n':'', style:p.status === 'cancelled' ? 'text-decoration:line-through;opacity:.5' : '' })
+  ])));
+  // bills
+  box.appendChild(el('h2', { text:T('Bills'), style:'margin-top:16px' }));
+  const bills = (b.data || []);
+  if(!bills.length) box.appendChild(el('p', { class:'hint', text:T('No bills yet.') }));
+  bills.forEach(x => {
+    const cb = el('button', { class:'x', type:'button', text:T('Cancel bill') });
+    cb.onclick = async () => {
+      if(!confirm(T('Cancel this bill?'))) return;
+      const r = await sb.rpc('lne_fee_cancel_bill', { p_bill:x.id });
+      if(r.error){ say('pMsg', netOrSave(r.error)); return; }
+      await reload(); await drawStudent(sid, cur); say('pMsg', T('Bill cancelled.'), true);
+    };
+    box.appendChild(el('div', { class:'li' }, [
+      el('div', {}, [ el('span', { text:x.title, 'data-no-i18n':'', style:'display:block;font-weight:700;color:var(--ink)' }), el('span', { class:'m' }, [ document.createTextNode(x.due_date ? T('Due') + ' ' : ''), el('span', { text:x.due_date || '', 'data-no-i18n':'' }) ]), cb ]),
+      el('div', { class:'a', text:money(Number(x.amount), x.currency), 'data-no-i18n':'' })
+    ]));
+  });
+  // record a payment
+  const pc = el('div', { class:'card' }, [ el('h2', { text:T('Record a payment') }) ]);
+  const defCur = cur || (mine[0] && mine[0].currency) || null, defRow = mine.find(r => r.currency === defCur);
+  const pa = el('input', { type:'text', id:'pAmt', inputmode:'decimal', autocomplete:'off', dir:'ltr' }); if(defRow && Number(defRow.owed) > 0) pa.value = String(Number(defRow.owed));
+  pc.appendChild(el('div', { class:'two' }, [ el('div', {}, field(T('Amount'), pa)), el('div', {}, field(T('Currency'), curSelect('pCur', defCur))) ]));
+  const pm = el('select', { id:'pMeth' }); [['cash','Cash'],['transfer','Bank transfer'],['other','Other']].forEach(m => pm.appendChild(el('option', { value:m[0], text:T(m[1]) })));
+  field(T('Paid by'), pm).forEach(n => pc.appendChild(n));
+  const pn = el('input', { type:'text', id:'pNote', maxlength:'200', autocomplete:'off' }); field(T('Note on the receipt (optional)'), pn).forEach(n => pc.appendChild(n));
+  const pb = el('button', { class:'btn gold', type:'button', text:T('Save payment') }); pc.appendChild(pb);
+  pc.appendChild(el('div', { class:'msg', id:'pMsg', role:'status' }));
+  const done = el('a', { class:'btn hidden', id:'pRcp', href:'#', text:T('Print receipt') }); pc.appendChild(done);
+  pb.onclick = async () => {
+    const amt = Number(String(pa.value).replace(',', '.').replace(/\s/g, ''));
+    if(!isFinite(amt) || amt <= 0 || amt >= 1e11){ say('pMsg', T('Enter a valid amount.')); return; }
+    pb.disabled = true; say('pMsg', '');
+    const r = await sb.rpc('lne_fee_pay', { p_student:sid, p_amount:Math.round(amt * 100) / 100, p_currency:$('pCur').value, p_method:pm.value, p_note:pn.value.trim(), p_date:ymd(new Date()) });
+    pb.disabled = false;
+    if(r.error){ say('pMsg', netOrSave(r.error)); return; }
+    try { localStorage.setItem('lne_bud_cur', $('pCur').value); } catch(e){}
+    const rid = r.data && r.data.receipt_id;
+    await reload(); await drawStudent(sid, $('pCur') ? $('pCur').value : cur);
+    say('pMsg', T('Payment saved.'), true);
+    const d2 = $('pRcp'); if(rid && d2){ d2.href = 'skillstream-school-receipt.html?id=' + rid + '&print=1'; d2.classList.remove('hidden'); }
+  };
+  v.appendChild(pc);
+  // add a bill
+  const ac = el('div', { class:'card' }, [ el('h2', { text:T('Add a bill') }) ]);
+  const at = el('input', { type:'text', id:'aTitle', maxlength:'80', autocomplete:'off', value:'Fees' }); field(T('Bill title'), at).forEach(n => ac.appendChild(n));
+  const aa = el('input', { type:'text', id:'aAmt', inputmode:'decimal', autocomplete:'off', dir:'ltr' });
+  ac.appendChild(el('div', { class:'two' }, [ el('div', {}, field(T('Amount'), aa)), el('div', {}, field(T('Currency'), curSelect('aCur', defCur))) ]));
+  const ad = el('input', { type:'date', id:'aDue', dir:'ltr' }); field(T('Due date (optional)'), ad).forEach(n => ac.appendChild(n));
+  const ab = el('button', { class:'btn alt', type:'button', text:T('Add bill') }); ac.appendChild(ab);
+  ac.appendChild(el('div', { class:'msg', id:'aMsg', role:'status' }));
+  ab.onclick = async () => {
+    const amt = Number(String(aa.value).replace(',', '.').replace(/\s/g, ''));
+    if(!isFinite(amt) || amt <= 0 || amt >= 1e11){ say('aMsg', T('Enter a valid amount.')); return; }
+    ab.disabled = true; say('aMsg', '');
+    const r = await sb.rpc('lne_fee_add_bill', { p_student:sid, p_title:at.value.trim() || 'Fees', p_amount:Math.round(amt * 100) / 100, p_currency:$('aCur').value, p_due:ad.value || null });
+    ab.disabled = false;
+    if(r.error){ say('aMsg', netOrSave(r.error)); return; }
+    await reload(); await drawStudent(sid, $('aCur').value); say('aMsg', T('Bill added.'), true);
+  };
+  v.appendChild(ac);
+  window.scrollTo(0, 0);
+}
+
+async function reload(){
+  const r = await sb.rpc('lne_fee_overview');
+  if(r.error) throw r.error;
+  rows = r.data || [];
+}
+function fail(t){ $('loading').classList.remove('hidden'); $('loading').textContent = t; view().classList.add('hidden'); }
+(async function(){
+  $('tBack').textContent = T('School'); $('tEye').textContent = T('Fees'); $('tH1').textContent = T('Who owes what');
+  const s = await sb.auth.getSession();
+  if(!(s.data && s.data.session)){ location.href = 'skillstream-login.html'; return; }
+  const r = await sb.rpc('my_school');
+  if(r.error){ fail(T('Could not load the fees. Please try again.')); return; }
+  school = r.data;
+  if(!school){ fail(T('Join a school first.')); return; }
+  if(school.role !== 'admin'){ fail(T('Only the school administrator can see the fees.')); return; }
+  $('sub').textContent = school.name; $('sub').setAttribute('data-no-i18n', '');
+  try { await reload(); } catch(e){ fail((window.LNE_OFF && LNE_OFF.isNet && LNE_OFF.isNet(e)) ? T('You need a connection to do this.') : T('Could not load the fees. Please try again.')); return; }
+  $('loading').classList.add('hidden'); view().classList.remove('hidden'); drawList();
+  if(window.LNE_OFF && LNE_OFF.init) LNE_OFF.init(sb, s.data.session.user.id);
+})();
+</script>
+</body>
+</html>

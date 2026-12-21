@@ -73,6 +73,7 @@ const p2 = n => (n < 10 ? '0' : '') + n;
 function tile(box, href, title, sub){ box.appendChild(el('a', { class:'hub-card tile', href:href }, [ el('b', { text:T(title) }), el('span', { text:T(sub) }) ])); }
 function nowMin(){ const d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
 function mins(t){ const a = String(t || '').split(':'); return (+a[0]) * 60 + (+a[1] || 0); }
+const FEE_SUB = () => { let l = 'en'; try { l = localStorage.getItem('language') || 'en'; } catch(e){} return ({ ar:'من عليه كم', fr:'Qui doit quoi', es:'Quién debe cuánto', zh:'谁欠多少' })[l] || 'Who owes what'; };
 (async function(){
   const s = await sb.auth.getSession();
   if(!(s.data && s.data.session)){ location.href = 'skillstream-login.html'; return; }
@@ -126,6 +127,7 @@ function mins(t){ const a = String(t || '').split(':'); return (+a[0]) * 60 + (+
   }
   if(role === 'admin'){
     tile(tb, 'skillstream-school-students.html', 'Students', 'Register, receipts');
+    tile(tb, 'skillstream-school-fees.html', 'Fees', FEE_SUB());
     $('admH').classList.remove('hidden');
     const ab = $('admTiles');
     tile(ab, 'skillstream-school-budget.html', 'School budget', 'Income and expenses');
