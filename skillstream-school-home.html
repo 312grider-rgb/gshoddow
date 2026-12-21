@@ -43,6 +43,21 @@
   .pr.br{background:#F4EEDF;} .pr.now{box-shadow:0 0 0 2px var(--gold);}
   .pr .t{font-weight:700; font-size:12.5px; color:var(--muted); min-width:48px; direction:ltr; text-align:start;}
   .pr b{display:block; font-size:14.5px; color:var(--ink); overflow-wrap:normal;} .pr span{font-size:12.5px; color:var(--muted);}
+  .dsh{display:none;margin-bottom:6px} .dsh.on{display:block}
+  .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+  .stats a{display:block;text-decoration:none;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;color:var(--ink)}
+  .stats b{display:block;font-size:24px;font-family:'Fraunces',serif} .stats span{font-size:12px;color:var(--muted)}
+  .dc{display:block;text-decoration:none;color:inherit;background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
+  .dc .hd{display:flex;justify-content:space-between;align-items:center;background:var(--ink);color:#fff;padding:9px 14px;font-weight:700;font-size:14px}
+  .dc .hd{gap:8px}.dc .hd span{min-width:0}.dc .hd small{font-weight:600;color:var(--gold);font-size:12px;white-space:nowrap;flex:none}
+  .dc .bd{padding:12px 14px}
+  .att{display:flex;align-items:center;gap:14px} .ring{--p:0;width:74px;height:74px;border-radius:50%;background:conic-gradient(#3B6E3C calc(var(--p)*1%),#E9E2D2 0);display:flex;align-items:center;justify-content:center;flex:none}
+  .ring i{width:54px;height:54px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;color:var(--ink);font-size:16px}
+  .big{font-size:22px;font-weight:800;color:var(--ink);direction:ltr;unicode-bidi:plaintext}
+  .tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center}
+  .tri b{display:block;font-size:17px;direction:ltr;unicode-bidi:plaintext} .tri span{font-size:11.5px;color:var(--muted)}
+  .cur{font-size:11.5px;font-weight:800;color:var(--muted);letter-spacing:.06em;margin:8px 0 4px;direction:ltr;text-align:start}
+  .g1{color:#3B6E3C} .o1{color:#C98A1B} .r1{color:#A33A2B}
   .cn{font-weight:700; color:var(--ink); font-size:14px; margin:4px 2px 8px;}
 </style>
 </head>
@@ -55,6 +70,12 @@
 <div class="wrap">
   <div id="loading" class="card">Loading…</div>
   <div id="view" class="hidden">
+    <div class="dsh" id="dsh">
+      <div class="stats" id="dStats"></div>
+      <a class="dc" id="dAtt" href="skillstream-school-attendance.html"><div class="hd"><span id="dAttT">Today's attendance</span><small class="vw">View all →</small></div><div class="bd" id="dAttB"><p class="hint">…</p></div></a>
+      <a class="dc" id="dFee" href="skillstream-school-fees.html"><div class="hd"><span id="dFeeT">Fees</span><small class="vw">View all →</small></div><div class="bd" id="dFeeB"><p class="hint">…</p></div></a>
+      <a class="dc" id="dBud" href="skillstream-school-budget.html"><div class="hd"><span id="dBudT">School budget</span><small class="vw">View details →</small></div><div class="bd" id="dBudB"><p class="hint">…</p></div></a>
+    </div>
     <div class="h">Today</div>
     <div id="today"></div>
     <div class="grid" id="tiles" style="margin-top:6px"></div>
@@ -76,6 +97,63 @@ function tile(box, href, title, sub){ box.appendChild(el('a', { class:'hub-card 
 function nowMin(){ const d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
 function mins(t){ const a = String(t || '').split(':'); return (+a[0]) * 60 + (+a[1] || 0); }
 const FEE_SUB = () => { let l = 'en'; try { l = localStorage.getItem('language') || 'en'; } catch(e){} return ({ ar:'من عليه كم', fr:'Qui doit quoi', es:'Quién debe cuánto', zh:'谁欠多少' })[l] || 'Who owes what'; };
+
+/* ---------- ADMIN DASHBOARD (numbers only for the school administrator; each card loads on its own) ---------- */
+const DL = { ar:{ att:'حضور اليوم', fee:'الرسوم', bud:'ميزانية هذا الشهر', students:'طلاب', teachers:'معلمون', classes:'صفوف', pres:'حاضر', coll:'المحصّل', owed:'غير مدفوع', over:'متأخر', inc:'الدخل', exp:'المصروف', bal:'الرصيد', all:'عرض الكل ←', det:'التفاصيل ←', none:'لا توجد بيانات بعد', noatt:'لم يُسجَّل الحضور اليوم بعد', fail:'تعذّر التحميل', unit:'حاضر من' },
+  fr:{ att:'Présence aujourd’hui', fee:'Frais', bud:'Budget du mois', students:'Élèves', teachers:'Enseignants', classes:'Classes', pres:'présents', coll:'Encaissé', owed:'Impayé', over:'En retard', inc:'Revenus', exp:'Dépenses', bal:'Solde', all:'Tout voir →', det:'Détails →', none:'Rien pour le moment', noatt:'Présence pas encore saisie aujourd’hui', fail:'Chargement impossible', unit:'présents sur' },
+  es:{ att:'Asistencia de hoy', fee:'Cuotas', bud:'Presupuesto del mes', students:'Alumnos', teachers:'Docentes', classes:'Clases', pres:'presentes', coll:'Cobrado', owed:'Sin pagar', over:'Vencido', inc:'Ingresos', exp:'Gastos', bal:'Saldo', all:'Ver todo →', det:'Detalles →', none:'Aún no hay datos', noatt:'Aún no se registró la asistencia de hoy', fail:'No se pudo cargar', unit:'presentes de' },
+  zh:{ att:'今日考勤', fee:'费用', bud:'本月预算', students:'学生', teachers:'教师', classes:'班级', pres:'出勤', coll:'已收', owed:'未付', over:'逾期', inc:'收入', exp:'支出', bal:'结余', all:'查看全部 →', det:'详情 →', none:'暂无数据', noatt:'今天还没有考勤记录', fail:'加载失败', unit:'出勤 / 共' },
+  en:{ att:'Today’s attendance', fee:'Fees', bud:'This month’s budget', students:'Students', teachers:'Teachers', classes:'Classes', pres:'present', coll:'Collected', owed:'Unpaid', over:'Overdue', inc:'Income', exp:'Expenses', bal:'Balance', all:'View all →', det:'View details →', none:'Nothing yet', noatt:'Attendance not taken today yet', fail:'Could not load', unit:'present of' } };
+function DT(k){ let l = 'en'; try { l = localStorage.getItem('language') || 'en'; } catch(e){} return (DL[l] || DL.en)[k] || DL.en[k]; }
+const fm = n => (Math.round(Number(n) * 100) / 100).toLocaleString('en-US', { maximumFractionDigits:2 });
+const ymd = d => d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+function stat(box, href, n, k){ box.appendChild(el('a', { href:href }, [ el('b', { text:String(n), 'data-no-i18n':'' }), el('span', { text:DT(k) }) ])); }
+async function adminDash(sc){
+  $('dsh').classList.add('on');
+  $('dAttT').textContent = DT('att'); $('dFeeT').textContent = DT('fee'); $('dBudT').textContent = DT('bud');
+  const cardTxt = [['dAtt','all'],['dFee','all'],['dBud','det']]; cardTxt.forEach(x => { $(x[0]).querySelector('.vw').textContent = DT(x[1]); });
+  const fail = id => { $(id).textContent = ''; $(id).appendChild(el('p', { class:'hint', text:DT('fail') })); };
+  const now = new Date(), today = ymd(now), mFrom = ymd(new Date(now.getFullYear(), now.getMonth(), 1)), mTo = ymd(new Date(now.getFullYear(), now.getMonth() + 1, 1));
+  const [rep, att, fee, bud] = await Promise.all([
+    sb.rpc('school_report'), sb.rpc('lne_att_overview', { p_from:today, p_to:today }), sb.rpc('lne_fee_overview'),
+    sb.from('lne_budget_entries').select('kind,amount,currency').gte('entry_date', mFrom).lt('entry_date', mTo).limit(2000) ]);
+  // counts
+  const sbox = $('dStats'); sbox.textContent = '';
+  const cls = (sc.classes || []).length;
+  if(rep.data){ stat(sbox, 'skillstream-school-students.html', rep.data.students, 'students'); stat(sbox, 'skillstream-school.html', rep.data.teachers, 'teachers'); stat(sbox, 'skillstream-school.html', cls, 'classes'); }
+  else { stat(sbox, 'skillstream-school.html', cls, 'classes'); }
+  // attendance today
+  const ab = $('dAttB'); ab.textContent = '';
+  if(att.error){ fail('dAttB'); } else {
+    let P = 0, A = 0, L = 0; (att.data || []).forEach(x => { P += +x.present || 0; A += +x.absent || 0; L += +x.late || 0; });
+    const tot = P + A + L;
+    if(!tot){ ab.appendChild(el('p', { class:'hint', text:DT('noatt') })); }
+    else { const pc = Math.round((P + L) * 100 / tot), ring = el('div', { class:'ring' }, [ el('i', { text:pc + '%', 'data-no-i18n':'' }) ]); ring.style.setProperty('--p', pc);
+      ab.appendChild(el('div', { class:'att' }, [ ring, el('div', {}, [ el('div', { class:'big', text:(P + L) + ' / ' + tot, 'data-no-i18n':'' }), el('div', { class:'hint', text:DT('pres') }) ]) ])); }
+  }
+  // fees, per currency
+  const fb = $('dFeeB'); fb.textContent = '';
+  if(fee.error){ fail('dFeeB'); } else {
+    const by = {}; (fee.data || []).forEach(x => { if(!x.currency) return; const c = by[x.currency] = by[x.currency] || { paid:0, owed:0, over:0 }; const ow = Math.max(+x.owed || 0, 0); c.paid += +x.paid || 0; c.owed += ow; if(x.status === 'overdue') c.over += ow; });
+    const cs = Object.keys(by);
+    if(!cs.length) fb.appendChild(el('p', { class:'hint', text:DT('none') }));
+    cs.forEach(c => { fb.appendChild(el('div', { class:'cur', text:c, 'data-no-i18n':'' }));
+      const t = el('div', { class:'tri' });
+      [['coll', by[c].paid, 'g1'], ['owed', Math.max(by[c].owed - by[c].over, 0), 'o1'], ['over', by[c].over, 'r1']].forEach(x => t.appendChild(el('div', {}, [ el('b', { class:x[2], text:fm(x[1]), 'data-no-i18n':'' }), el('span', { text:DT(x[0]) }) ])));
+      fb.appendChild(t); });
+  }
+  // budget this month, per currency
+  const bb = $('dBudB'); bb.textContent = '';
+  if(bud.error){ fail('dBudB'); } else {
+    const by = {}; (bud.data || []).forEach(x => { const c = by[x.currency] = by[x.currency] || { i:0, e:0 }; if(x.kind === 'income') c.i += +x.amount || 0; else c.e += +x.amount || 0; });
+    const cs = Object.keys(by);
+    if(!cs.length) bb.appendChild(el('p', { class:'hint', text:DT('none') }));
+    cs.forEach(c => { bb.appendChild(el('div', { class:'cur', text:c, 'data-no-i18n':'' }));
+      const t = el('div', { class:'tri' });
+      [['inc', by[c].i, 'g1'], ['exp', by[c].e, 'r1'], ['bal', by[c].i - by[c].e, by[c].i - by[c].e < 0 ? 'r1' : 'g1']].forEach(x => t.appendChild(el('div', {}, [ el('b', { class:x[2], text:fm(x[1]), 'data-no-i18n':'' }), el('span', { text:DT(x[0]) }) ])));
+      bb.appendChild(t); });
+  }
+}
 (async function(){
   const s = await sb.auth.getSession();
   if(!(s.data && s.data.session)){ location.href = 'skillstream-login.html'; return; }
@@ -88,6 +166,7 @@ const FEE_SUB = () => { let l = 'en'; try { l = localStorage.getItem('language')
   if(!sc){ $('noSchool').classList.remove('hidden'); return; }
   try { localStorage.setItem('lne_school_u', uid); localStorage.setItem('lne_school', sc.role || ''); localStorage.setItem('lne_school_t', String(Date.now())); } catch(e){}
   const role = sc.role, classes = sc.classes || [];
+  if(role === 'admin') adminDash(sc).catch(function(e){ window.__de = String(e); });
   $('sName').textContent = sc.name; $('sName').setAttribute('data-no-i18n', '');
   $('sRole').textContent = T(role === 'admin' ? 'Administrator' : role === 'teacher' ? 'Teacher' : 'Student');
   $('view').classList.remove('hidden');
