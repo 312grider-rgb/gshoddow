@@ -44,6 +44,8 @@
   .pr .t{font-weight:700; font-size:12.5px; color:var(--muted); min-width:48px; direction:ltr; text-align:start;}
   .pr b{display:block; font-size:14.5px; color:var(--ink); overflow-wrap:normal;} .pr span{font-size:12.5px; color:var(--muted);}
   .dsh{display:none;margin-bottom:6px} .dsh.on{display:block}
+  .c-blue{--wa:#2F5F9E;--wt:#244C80;--wf:#DCE8FA} .c-purple{--wa:#7B5EA7;--wt:#5E4585;--wf:#E8E0F5} .c-rose{--wa:#B5523B;--wt:#8F3C29;--wf:#F8DED7}
+  .c-green{--wa:#4E8A4F;--wt:#3B6E3C;--wf:#DFF0DD} .c-amber{--wa:#C98A1B;--wt:#8A5A0C;--wf:#FBEBC2} .c-teal{--wa:#2A8C9A;--wt:#1F6F6B;--wf:#D6F0F2}
   .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
   .stats a{display:block;text-decoration:none;background:var(--wf,#fff);border:1.5px solid var(--wa,#B5523B);border-top:5px solid var(--wa,#B5523B);border-radius:14px;padding:9px 6px;text-align:center;color:var(--ink)}
   .stats b{display:block;font-size:24px;font-family:'Fraunces',serif} .stats span{font-size:12px;color:var(--muted)}
@@ -72,9 +74,9 @@
   <div id="view" class="hidden">
     <div class="dsh" id="dsh">
       <div class="stats" id="dStats"></div>
-      <a class="dc" id="dAtt" href="skillstream-school-attendance.html"><div class="hd"><span id="dAttT">Today's attendance</span><small class="vw">View all →</small></div><div class="bd" id="dAttB"><p class="hint">…</p></div></a>
-      <a class="dc" id="dFee" href="skillstream-school-fees.html"><div class="hd"><span id="dFeeT">Fees</span><small class="vw">View all →</small></div><div class="bd" id="dFeeB"><p class="hint">…</p></div></a>
-      <a class="dc" id="dBud" href="skillstream-school-budget.html"><div class="hd"><span id="dBudT">School budget</span><small class="vw">Details →</small></div><div class="bd" id="dBudB"><p class="hint">…</p></div></a>
+      <a class="dc c-green" id="dAtt" data-c="1" href="skillstream-school-attendance.html"><div class="hd"><span id="dAttT">Today's attendance</span><small class="vw">View all →</small></div><div class="bd" id="dAttB"><p class="hint">…</p></div></a>
+      <a class="dc c-amber" id="dFee" href="skillstream-school-fees.html"><div class="hd"><span id="dFeeT">Fees</span><small class="vw">View all →</small></div><div class="bd" id="dFeeB"><p class="hint">…</p></div></a>
+      <a class="dc c-teal" id="dBud" href="skillstream-school-budget.html"><div class="hd"><span id="dBudT">School budget</span><small class="vw">Details →</small></div><div class="bd" id="dBudB"><p class="hint">…</p></div></a>
     </div>
     <div class="h">Today</div>
     <div id="today"></div>
@@ -107,7 +109,8 @@ const DL = { ar:{ att:'حضور اليوم', fee:'الرسوم', bud:'ميزان
 function DT(k){ let l = 'en'; try { l = localStorage.getItem('language') || 'en'; } catch(e){} return (DL[l] || DL.en)[k] || DL.en[k]; }
 const fm = n => (Math.round(Number(n) * 100) / 100).toLocaleString('en-US', { maximumFractionDigits:2 });
 const ymd = d => d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
-function stat(box, href, n, k){ box.appendChild(el('a', { href:href }, [ el('b', { text:String(n), 'data-no-i18n':'' }), el('span', { text:DT(k) }) ])); }
+const STC = { students:'c-blue', teachers:'c-purple', classes:'c-rose' };
+function stat(box, href, n, k){ box.appendChild(el('a', { href:href, class:STC[k] || '' }, [ el('b', { text:String(n), 'data-no-i18n':'' }), el('span', { text:DT(k) }) ])); }
 async function adminDash(sc){
   $('dsh').classList.add('on');
   $('dAttT').textContent = DT('att'); $('dFeeT').textContent = DT('fee'); $('dBudT').textContent = DT('bud');
