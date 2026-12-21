@@ -25,6 +25,7 @@
           ] },
           { title: 'My learning', links: [
             L('plan', 'Ideas & Plans', 'Capture ideas and turn them into plans', 'skillstream-ideas.html'),
+            L('book', 'My Journal', 'Write your day, spending and wins', 'skillstream-notebook.html'),
             L('quiz', 'Revise', 'Your flashcards due today', 'skillstream-revise.html'),
             L('ai', 'My Learning', 'Your goals and a path of steps to tick off', 'skillstream-engine.html'),
             L('book', 'My courses', 'The courses you are taking', 'skillstream-courses.html'),
@@ -163,8 +164,9 @@
       '.hub-card:focus-visible{outline:3px solid #C9A24E;outline-offset:2px}' +
       '.hub-more{margin-top:20px}.hub-more summary{cursor:pointer;list-style:none;text-align:center;padding:14px;border-radius:14px;border:1.5px dashed #C9A24E;color:#8A6A1F;font-weight:700;font-size:15px}.hub-more summary::-webkit-details-marker{display:none}.hub-more[open] summary{margin-bottom:12px}' +
       '.hub-grid.hub-tiles{display:flex;overflow-x:auto;gap:8px;padding:2px 2px 8px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}.hub-tiles .hub-card{flex:0 0 112px;align-items:center;text-align:center;padding:10px 4px;gap:4px;scroll-snap-align:start}.hub-tiles .hub-card b{font-size:12px;overflow-wrap:break-word;word-break:normal;hyphens:none}.hub-tiles .hub-ic{transform:scale(.7);margin:-8px 0}.hub-tiles .hub-d{display:none}' +
-      '.hub-feat .hub-card:first-child{grid-column:1/-1;flex-direction:row;align-items:center;gap:12px;background:linear-gradient(135deg,#FFF3D6,#F7DFA8);border-color:#E3C374;min-height:84px;padding:14px}.hub-feat .hub-card:first-child .hub-t{gap:3px}' +
-      '.hub-grid:not(.hub-tiles) .hub-card{background:linear-gradient(180deg,#fff,#FCF7EC)}' +
+      '.hub-feat .hub-card:first-child{grid-column:1/-1;flex-direction:row;align-items:center;gap:12px;min-height:84px;padding:14px}.hub-feat .hub-card:first-child .hub-t{gap:3px}' +
+      '.hub-c0{--wa:#2F5F9E;--wt:#244C80;--wf:#DCE8FA}.hub-c1{--wa:#7B5EA7;--wt:#5E4585;--wf:#E8E0F5}.hub-c2{--wa:#B5523B;--wt:#8F3C29;--wf:#F8DED7}' +
+      '.hub-c3{--wa:#4E8A4F;--wt:#3B6E3C;--wf:#DFF0DD}.hub-c4{--wa:#C98A1B;--wt:#8A5A0C;--wf:#FBEBC2}.hub-c5{--wa:#2A8C9A;--wt:#1F6F6B;--wf:#D6F0F2}' +
       '@media (min-width:700px){.hub-grid:not(.hub-tiles){grid-template-columns:repeat(3,minmax(0,1fr))}}';
     document.head.appendChild(st);
   }
@@ -185,6 +187,7 @@
     var h1 = document.getElementById('hubTitle'); if (h1) h1.textContent = def.title;
     var p = document.getElementById('hubIntro'); if (p) p.textContent = def.intro;
     var tt = def.title + ' — Learning Never Ends'; document.title = tt;
+    var ci = 0;
     def.sections.forEach(function (sec) {
       var links = sec.links.filter(function (l) { return !l.only || l.only === (role === 'teacher' ? 'teacher' : 'student'); });
       if (!links.length) return;
@@ -196,7 +199,7 @@
       } else {
         var h = document.createElement('div'); h.className = 'hub-h'; h.textContent = sec.title; root.appendChild(h);
       }
-      var grid = document.createElement('div'); grid.className = 'hub-grid' + (sec.tiles ? ' hub-tiles' : '') + (sec.feature ? ' hub-feat' : '');
+      var grid = document.createElement('div'); grid.className = 'hub-c' + ((ci++) % 6) + ' hub-grid' + (sec.tiles ? ' hub-tiles' : '') + (sec.feature ? ' hub-feat' : '');
       links.forEach(function (l) {
         var a = document.createElement('a'); a.className = 'hub-card'; a.href = l.href;
         var ic = document.createElement('span'); ic.className = 'hub-ic'; ic.setAttribute('data-c', C3D[l.icon] || 'sap'); ic.setAttribute('aria-hidden', 'true'); ic.innerHTML = icons[l.icon] || '';   // our own fixed icon markup, never user data
