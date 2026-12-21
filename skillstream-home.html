@@ -187,6 +187,17 @@ async function init(){
     if(window._homeRole === 'teacher') localStorage.removeItem('lne_view');
   } catch(e){}
 
+  // Institution mode: people who chose "Institution management" go straight to their school (a choice kept on this phone).
+  try {
+    const q = new URLSearchParams(location.search), m = q.get('mode');
+    if(m === 'school') localStorage.setItem('lne_mode', 'school');
+    else if(m === 'learn') localStorage.removeItem('lne_mode');
+    if(localStorage.getItem('lne_mode') === 'school' && !q.get('choose')){
+      const lastS = +(sessionStorage.getItem('lne_school_bounce') || 0);
+      if(Date.now() - lastS > 15000){ sessionStorage.setItem('lne_school_bounce', String(Date.now())); window.location.replace('skillstream-school-home.html'); return; }
+    }
+  } catch(e){}
+
   // Land on the person's own page (student -> student dashboard, teacher -> teacher dashboard).
   // "Switch view" (Settings) opens this page with ?choose=1 to pick a view instead.
   try {
@@ -268,6 +279,7 @@ function applyHomeLanguage(lang){
   const role = window._homeRole || 'student';
   
   document.getElementById('viewCards').innerHTML = `
+    ${schoolBtn(true)}
     ${role === 'teacher' ? '' : `<a class="view-card compact ${role === 'student' ? 'suggested' : ''}" href="skillstream-dashboard.html" onclick="try{localStorage.setItem('lne_role','student')}catch(e){}">
       ${role === 'student' ? `<span class="suggested-tag">${t.yourAccount}</span>` : ''}
       <button onclick="event.preventDefault(); event.stopPropagation(); speak('${t.studentTitle}. ${t.studentDesc}'.replace(/'/g,''));" style="position:absolute; top:16px; right:16px; background:rgba(20,31,56,0.06); border:none; width:34px; height:34px; border-radius:50%; font-size:16px;">🔊</button>
@@ -286,6 +298,7 @@ function applyHomeLanguage(lang){
       <div class="go">${t.teacherGo}</div>
     </a>`}
 
+    ${schoolBtn(false)}
     <a class="view-card compact" href="skillstream-ai-hub.html">
       <button onclick="event.preventDefault(); event.stopPropagation(); speak('${t.aiTitle}. ${t.aiDesc}'.replace(/'/g,''));" style="position:absolute; top:16px; right:16px; background:rgba(20,31,56,0.06); border:none; width:34px; height:34px; border-radius:50%; font-size:16px;">🔊</button>
       <div class="icon" data-ic="ask" data-cc="oce"></div>
@@ -319,6 +332,32 @@ function catHtml(){
       +c.l.map(function(x){return '<a href="'+x[1]+'">'+x[0]+'</a>'}).join('')+'</div></details>';
   }).join('')+'<a class="cat-plans" href="skillstream-pricing.html">Plans and pricing</a>';
 }
+
+
+/* ---------- INSTITUTION MANAGEMENT card ----------
+   School members see it first; everyone else sees it lower down as a way to set up an institution. */
+const SCH_LOC = {
+  en:{t:'Institution management', d:'Students, fees, timetable, attendance and budget', n:'Run a school or training centre'},
+  ar:{t:'إدارة المؤسسة', d:'الطلاب والرسوم والجدول والحضور والميزانية', n:'أدِر مدرسة أو مركز تدريب'},
+  fr:{t:'Gestion de l’établissement', d:'Élèves, frais, horaires, présence et budget', n:'Gérez une école ou un centre de formation'},
+  es:{t:'Gestión de la institución', d:'Alumnos, cuotas, horario, asistencia y presupuesto', n:'Dirija una escuela o centro de formación'},
+  zh:{t:'机构管理', d:'学生、费用、课表、考勤和预算', n:'管理学校或培训中心'}
+};
+function schoolBtn(first){
+  let member = ''; try { member = localStorage.getItem('lne_school') || ''; } catch(e){}
+  if(first !== !!member) return '';
+  const l = SCH_LOC[localStorage.getItem('language') || 'en'] || SCH_LOC.en;
+  return `<a class="view-card compact ${member ? 'suggested' : ''}" href="skillstream-school-home.html" onclick="try{localStorage.setItem('lne_mode','school')}catch(e){}">
+      <div class="icon" data-ic="stud" data-cc="rose"></div>
+      <h2>${l.t}</h2>
+      <p>${member ? l.d : l.n}</p>
+    </a>`;
+}
+// Choosing any learning card switches the phone back to the learning view.
+document.addEventListener('click', function(e){
+  const a = e.target.closest && e.target.closest('#viewCards a.view-card, #viewCards .cat-links a');
+  if(a && !/school-home/.test(a.getAttribute('href') || '')){ try{ localStorage.removeItem('lne_mode'); }catch(x){} }
+});
 
 function changeHomeLanguage(){
   const lang = document.getElementById('langSwitcher').value;
