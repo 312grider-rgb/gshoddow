@@ -95,7 +95,9 @@ const $ = id => document.getElementById(id);
 const T = s => (window.LNE_I18N && LNE_I18N.t) ? LNE_I18N.t(s) : s;
 function el(tag, props, kids){ const n = document.createElement(tag); Object.keys(props || {}).forEach(k => { if(k === 'text') n.textContent = props[k]; else if(k === 'class') n.className = props[k]; else n.setAttribute(k, props[k]); }); (kids || []).forEach(c => n.appendChild(c)); return n; }
 const p2 = n => (n < 10 ? '0' : '') + n;
-function tile(box, href, title, sub){ box.appendChild(el('a', { class:'hub-card tile', href:href }, [ el('b', { text:T(title) }), el('span', { text:T(sub) }) ])); }
+const TILEC = { 'school-attendance':'c-green', 'school-timetable':'c-purple', 'school.html':'c-rose', 'school-students':'c-blue', 'school-fees':'c-amber', 'school-budget':'c-teal' };
+function tileColour(href){ const k = Object.keys(TILEC).find(x => String(href).indexOf('skillstream-' + x) === 0); return k ? TILEC[k] : 'c-purple'; }
+function tile(box, href, title, sub){ box.appendChild(el('a', { class:'hub-card tile ' + (title === 'People' ? 'c-purple' : tileColour(href)), href:href }, [ el('b', { text:T(title) }), el('span', { text:T(sub) }) ])); }
 function nowMin(){ const d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
 function mins(t){ const a = String(t || '').split(':'); return (+a[0]) * 60 + (+a[1] || 0); }
 const FEE_SUB = () => { let l = 'en'; try { l = localStorage.getItem('language') || 'en'; } catch(e){} return ({ ar:'من عليه كم', fr:'Qui doit quoi', es:'Quién debe cuánto', zh:'谁欠多少' })[l] || 'Who owes what'; };
