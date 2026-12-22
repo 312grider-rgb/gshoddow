@@ -84,7 +84,7 @@
     <div class="h hidden" id="admH">Admin only</div>
     <div class="grid" id="admTiles"></div>
   </div>
-  <div id="noSchool" class="card hidden"><h2>You are not in a school yet.</h2><p class="hint" id="instPending" style="display:none"></p><p class="hint">Ask your school for a code, then join it here.</p><a class="btn" href="skillstream-school.html" style="display:block;text-align:center;text-decoration:none">Join a school</a></div>
+  <div id="noSchool" class="card hidden"><h2>You are not in a school yet.</h2><div id="mkSchool" style="display:none"><p class="hint" id="mkHint"></p><label id="mkNL" style="display:block;font-weight:700;margin:10px 0 4px"></label><input id="mkName" maxlength="100" autocomplete="organization" style="width:100%;padding:11px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;background:#fff"><label id="mkCL" style="display:block;font-weight:700;margin:10px 0 4px"></label><input id="mkCountry" maxlength="60" style="width:100%;padding:11px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;background:#fff"><button class="btn" id="mkGo" type="button" style="margin-top:14px;width:100%"></button><p class="hint" id="mkMsg" style="color:#A33A2B"></p></div><p class="hint">Ask your school for a code, then join it here.</p><a class="btn" href="skillstream-school.html" style="display:block;text-align:center;text-decoration:none">Join a school</a></div>
 </div>
 <p style="text-align:center;margin:18px 0 6px"><a id="learnLink" href="skillstream-home.html?choose=1&amp;mode=learn" style="color:inherit;opacity:.8;font-size:14px" data-no-i18n>Open the learning side</a></p>
 <script>(function(){var L={ar:'افتح جانب التعلّم',fr:'Ouvrir l’espace d’apprentissage',es:'Abrir la parte de aprendizaje',zh:'打开学习部分'};try{var t=L[localStorage.getItem('language')];if(t)document.getElementById('learnLink').textContent=t}catch(e){}})();</script>
@@ -103,8 +103,30 @@ function mins(t){ const a = String(t || '').split(':'); return (+a[0]) * 60 + (+
 const FEE_SUB = () => { let l = 'en'; try { l = localStorage.getItem('language') || 'en'; } catch(e){} return ({ ar:'من عليه كم', fr:'Qui doit quoi', es:'Quién debe cuánto', zh:'谁欠多少' })[l] || 'Who owes what'; };
 
 
-(function(){ var L={en:'Registered an institution? Our team is setting it up. It will appear here as soon as it is activated.',ar:'سجّلت مؤسسة؟ فريقنا يقوم بإعدادها وستظهر هنا فور تفعيلها.',fr:'Vous avez inscrit un établissement ? Notre équipe le configure ; il apparaîtra ici dès son activation.',es:'¿Registró una institución? Nuestro equipo la está configurando y aparecerá aquí en cuanto se active.',zh:'已注册机构？我们的团队正在设置，激活后会显示在这里。'};
-  window.__instPending=function(){ try{ var t=L[localStorage.getItem('language')]||L.en; var e=document.getElementById('instPending'); e.textContent=t; e.style.display=''; }catch(x){} }; })();
+(function(){
+  var L={en:{h:'Your institution account is ready. Create your school to start managing it.',n:'School name',c:'Country (optional)',g:'Create my school',b:'Please write a school name of at least 3 letters.',f:'Could not create the school. Please try again.'},
+   ar:{h:'حساب مؤسستك جاهز. أنشئ مدرستك لتبدأ بإدارتها.',n:'اسم المدرسة',c:'الدولة (اختياري)',g:'أنشئ مدرستي',b:'اكتب اسم مدرسة من 3 أحرف على الأقل.',f:'تعذّر إنشاء المدرسة. حاول مرة أخرى.'},
+   fr:{h:'Le compte de votre établissement est prêt. Créez votre école pour commencer à la gérer.',n:'Nom de l’école',c:'Pays (facultatif)',g:'Créer mon école',b:'Écrivez un nom d’école d’au moins 3 lettres.',f:'Impossible de créer l’école. Réessayez.'},
+   es:{h:'La cuenta de su institución está lista. Cree su escuela para empezar a gestionarla.',n:'Nombre de la escuela',c:'País (opcional)',g:'Crear mi escuela',b:'Escriba un nombre de escuela de al menos 3 letras.',f:'No se pudo crear la escuela. Inténtelo de nuevo.'},
+   zh:{h:'您的机构账号已就绪。创建学校即可开始管理。',n:'学校名称',c:'国家（可选）',g:'创建我的学校',b:'请输入至少 3 个字符的学校名称。',f:'无法创建学校，请重试。'}};
+  function T(k){ var l='en'; try{ l=localStorage.getItem('language')||'en'; }catch(e){} return (L[l]||L.en)[k]||L.en[k]; }
+  window.__instPending=async function(){
+    try{
+      var ss=await sb.auth.getSession(), u=ss.data&&ss.data.session&&ss.data.session.user, md=(u&&u.user_metadata)||{};
+      if(md.account_type!=='institution') return;
+      document.getElementById('mkHint').textContent=T('h'); document.getElementById('mkNL').textContent=T('n'); document.getElementById('mkCL').textContent=T('c'); document.getElementById('mkGo').textContent=T('g');
+      document.getElementById('mkName').value=md.institution_name||''; document.getElementById('mkSchool').style.display='';
+      document.getElementById('mkGo').onclick=async function(){
+        var nm=document.getElementById('mkName').value.trim(), m=document.getElementById('mkMsg'); m.textContent='';
+        if(nm.length<3){ m.textContent=T('b'); return; }
+        this.disabled=true;
+        var r=await sb.rpc('lne_create_my_school',{ p_name:nm, p_country:document.getElementById('mkCountry').value.trim()||null });
+        if(r.error){ m.textContent=(/function|schema cache/i.test(r.error.message)?T('f'):r.error.message); this.disabled=false; return; }
+        location.reload();
+      };
+    }catch(e){}
+  };
+})();
 /* ---------- ADMIN DASHBOARD (numbers only for the school administrator; each card loads on its own) ---------- */
 const DL = { ar:{ att:'حضور اليوم', fee:'الرسوم', bud:'ميزانية هذا الشهر', students:'طلاب', teachers:'معلمون', classes:'صفوف', pres:'حاضر', coll:'المحصّل', owed:'غير مدفوع', over:'متأخر', inc:'الدخل', exp:'المصروف', bal:'الرصيد', all:'عرض الكل ←', det:'التفاصيل ←', none:'لا توجد بيانات بعد', noatt:'لم يُسجَّل الحضور اليوم بعد', fail:'تعذّر التحميل', unit:'حاضر من' },
   fr:{ att:'Présence aujourd’hui', fee:'Frais', bud:'Budget du mois', students:'Élèves', teachers:'Enseignants', classes:'Classes', pres:'présents', coll:'Encaissé', owed:'Impayé', over:'En retard', inc:'Revenus', exp:'Dépenses', bal:'Solde', all:'Tout voir →', det:'Détails →', none:'Rien pour le moment', noatt:'Présence pas encore saisie aujourd’hui', fail:'Chargement impossible', unit:'présents sur' },
