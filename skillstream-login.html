@@ -260,6 +260,7 @@ async function handleSubmit(){
       }
 
       try { const md = (data.user && data.user.user_metadata) || {}; if(md.account_type === 'parent') localStorage.setItem('lne_view', 'parent'); else localStorage.removeItem('lne_view'); } catch(e){}
+      try { const md2 = (data.user && data.user.user_metadata) || {}; if(md2.account_type === 'institution'){ localStorage.setItem('lne_mode', 'school'); window.location.href = 'skillstream-school-home.html'; return; } } catch(e){}
       await savePendingLevelTest(data.user.id);
       let applyNext = false;
       try { applyNext = localStorage.getItem('lne_apply_teacher') === '1'; if(applyNext) localStorage.removeItem('lne_apply_teacher'); } catch(e){}

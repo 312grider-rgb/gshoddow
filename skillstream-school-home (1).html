@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/i18n.js?v=1"></script>
+<link href="css/rtl.css?v=2" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>School — Paradise Of The Eternal Learners</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="js/supabase.js"></script><script>window.supabase||document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.5/dist/umd/supabase.js"><\/script>')</script>
+<script src="js/lne-offline.js"></script>
+<style>
+  :root{ --ink:#141F38; --ink-2:#1F2E52; --gold:#C9A24E; --cream:#FBF7EF; --charcoal:#2B2B2B; --line:#E9E2D2; --danger:#A33A2B; --muted:#6B6558; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:'Inter',sans-serif; background:var(--cream); color:var(--charcoal); padding-bottom:96px;}
+  h1,h2,h3{font-family:'Fraunces',serif; color:var(--ink);}
+  header.top{background:linear-gradient(160deg,var(--ink) 0%,var(--ink-2) 100%); color:var(--cream); padding:22px 18px;}
+  header.top .eyebrow{font-size:12px; letter-spacing:1.5px; text-transform:uppercase; color:var(--gold); margin-bottom:4px; font-weight:700;}
+  header.top h1{margin:0; font-size:24px; color:var(--cream); overflow-wrap:anywhere;}
+  header.top p{margin:8px 0 0; font-size:14px; color:rgba(251,247,239,.82); line-height:1.5;}
+  html[dir=rtl] .bk{display:inline-block; transform:scaleX(-1);}
+  header.top a{color:var(--gold); font-size:13px; text-decoration:none; font-weight:600;}
+  .wrap{padding:14px; max-width:760px; margin:0 auto;}
+  .card{background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:14px; overflow-wrap:anywhere; min-width:0;}
+  .card h2{margin:0 0 8px; font-size:18px;}
+  .hint{font-size:12.5px; color:var(--muted); line-height:1.5;}
+  label{display:block; font-size:13px; font-weight:700; color:var(--ink); margin:12px 0 6px;}
+  input[type=text],input[type=time],select{width:100%; border:1.5px solid var(--line); border-radius:10px; padding:11px; font:inherit; font-size:15px; background:#fff; color:var(--charcoal);}
+  :focus-visible{outline:3px solid var(--gold); outline-offset:2px;}
+  .btn{background:var(--ink); color:#fff; border:none; border-radius:10px; padding:13px 18px; font:inherit; font-size:15px; font-weight:700; cursor:pointer; margin-top:12px; width:100%; min-height:46px;}
+  .btn.alt{background:#fff; color:var(--ink); border:1.5px solid var(--ink);}
+  .btn.gold{background:var(--gold); color:var(--ink);}
+  .btn[disabled]{opacity:.55;}
+  .msg{font-size:13.5px; margin:10px 0 0; min-height:18px; line-height:1.5;} .msg.err{color:var(--danger);} .msg.ok{color:#3F6B47;}
+  .hidden{display:none;}
+
+  .h{font-weight:800; font-size:12px; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); margin:18px 2px 8px;}
+  .grid{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  a.tile{display:block; text-decoration:none; background:var(--wf,#fff); border:1.5px solid var(--wa,#B5523B); border-top:5px solid var(--wa,#B5523B); border-radius:14px; padding:12px; color:var(--ink); min-width:0;}
+  a.tile b{display:block; font-size:15px; overflow-wrap:normal;} a.tile span{display:block; font-size:12.5px; color:var(--muted); margin-top:3px; overflow-wrap:break-word;}
+  .pr{display:flex; gap:10px; border:1.5px solid var(--line); border-top:4px solid var(--wa,#B5523B); background:#fff; border-radius:14px; padding:9px 12px; margin-bottom:8px;}
+  .pr.br{background:#F4EEDF;} .pr.now{box-shadow:0 0 0 2px var(--gold);}
+  .pr .t{font-weight:700; font-size:12.5px; color:var(--muted); min-width:48px; direction:ltr; text-align:start;}
+  .pr b{display:block; font-size:14.5px; color:var(--ink); overflow-wrap:normal;} .pr span{font-size:12.5px; color:var(--muted);}
+  .dsh{display:none;margin-bottom:6px} .dsh.on{display:block}
+  .c-blue{--wa:#2F5F9E;--wt:#244C80;--wf:#DCE8FA} .c-purple{--wa:#7B5EA7;--wt:#5E4585;--wf:#E8E0F5} .c-rose{--wa:#B5523B;--wt:#8F3C29;--wf:#F8DED7}
+  .c-green{--wa:#4E8A4F;--wt:#3B6E3C;--wf:#DFF0DD} .c-amber{--wa:#C98A1B;--wt:#8A5A0C;--wf:#FBEBC2} .c-teal{--wa:#2A8C9A;--wt:#1F6F6B;--wf:#D6F0F2}
+  .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+  .stats a{display:block;text-decoration:none;background:var(--wf,#fff);border:1.5px solid var(--wa,#B5523B);border-top:5px solid var(--wa,#B5523B);border-radius:14px;padding:9px 6px;text-align:center;color:var(--ink)}
+  .stats b{display:block;font-size:24px;font-family:'Fraunces',serif} .stats span{font-size:12px;color:var(--muted)}
+  .dc{display:block;text-decoration:none;color:inherit;background:var(--wf,#fff);border:1.5px solid var(--wa,#B5523B);border-top:5px solid var(--wa,#B5523B);border-radius:14px;margin-bottom:10px;overflow:hidden}
+  .dc .hd{display:flex;justify-content:space-between;align-items:center;padding:10px 14px 0;font-weight:800;font-size:15px;color:var(--ink)}
+  .dc .hd{gap:8px}.dc .hd span{min-width:0}.dc .hd small{white-space:nowrap;flex:none;font-weight:700;color:var(--wt,#8A5A0C);font-size:12.5px}
+  .dc .bd{padding:12px 14px}
+  .att{display:flex;align-items:center;gap:14px} .ring{--p:0;width:74px;height:74px;border-radius:50%;background:conic-gradient(var(--wa,#3B6E3C) calc(var(--p)*1%),rgba(0,0,0,.08) 0);display:flex;align-items:center;justify-content:center;flex:none}
+  .ring i{width:54px;height:54px;border-radius:50%;background:var(--wf,#fff);display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;color:var(--ink);font-size:16px}
+  .big{font-size:22px;font-weight:800;color:var(--ink);direction:ltr;unicode-bidi:plaintext}
+  .tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center}
+  .tri b{display:block;font-size:17px;direction:ltr;unicode-bidi:plaintext} .tri span{font-size:11.5px;color:var(--muted)}
+  .cur{font-size:11.5px;font-weight:800;color:var(--muted);letter-spacing:.06em;margin:8px 0 4px;direction:ltr;text-align:start}
+  .g1{color:#3B6E3C} .o1{color:#C98A1B} .r1{color:#A33A2B}
+  .cn{font-weight:700; color:var(--ink); font-size:14px; margin:4px 2px 8px;}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="eyebrow">School</div>
+  <h1 id="sName">School</h1>
+  <p id="sRole"></p>
+</header>
+<div class="wrap">
+  <div id="loading" class="card">Loading…</div>
+  <div id="view" class="hidden">
+    <div class="dsh" id="dsh">
+      <div class="stats" id="dStats"></div>
+      <a class="dc c-green" id="dAtt" data-c="1" href="skillstream-school-attendance.html"><div class="hd"><span id="dAttT">Today's attendance</span><small class="vw">View all →</small></div><div class="bd" id="dAttB"><p class="hint">…</p></div></a>
+      <a class="dc c-amber" id="dFee" href="skillstream-school-fees.html"><div class="hd"><span id="dFeeT">Fees</span><small class="vw">View all →</small></div><div class="bd" id="dFeeB"><p class="hint">…</p></div></a>
+      <a class="dc c-teal" id="dBud" href="skillstream-school-budget.html"><div class="hd"><span id="dBudT">School budget</span><small class="vw">Details →</small></div><div class="bd" id="dBudB"><p class="hint">…</p></div></a>
+    </div>
+    <div class="h">Today</div>
+    <div id="today"></div>
+    <div class="grid" id="tiles" style="margin-top:6px"></div>
+    <div class="h hidden" id="admH">Admin only</div>
+    <div class="grid" id="admTiles"></div>
+  </div>
+  <div id="noSchool" class="card hidden"><h2>You are not in a school yet.</h2><p class="hint" id="instPending" style="display:none"></p><p class="hint">Ask your school for a code, then join it here.</p><a class="btn" href="skillstream-school.html" style="display:block;text-align:center;text-decoration:none">Join a school</a></div>
+</div>
+<p style="text-align:center;margin:18px 0 6px"><a id="learnLink" href="skillstream-home.html?choose=1&amp;mode=learn" style="color:inherit;opacity:.8;font-size:14px" data-no-i18n>Open the learning side</a></p>
+<script>(function(){var L={ar:'افتح جانب التعلّم',fr:'Ouvrir l’espace d’apprentissage',es:'Abrir la parte de aprendizaje',zh:'打开学习部分'};try{var t=L[localStorage.getItem('language')];if(t)document.getElementById('learnLink').textContent=t}catch(e){}})();</script>
+<script src="js/nav.js" defer></script>
+<script>
+const sb = window.supabase.createClient('https://vauudtedojtcveiqajlr.supabase.co', 'sb_publishable_mKrbrP7s7BLQgb6u0IQ8xg_wn--izVE');
+const $ = id => document.getElementById(id);
+const T = s => (window.LNE_I18N && LNE_I18N.t) ? LNE_I18N.t(s) : s;
+function el(tag, props, kids){ const n = document.createElement(tag); Object.keys(props || {}).forEach(k => { if(k === 'text') n.textContent = props[k]; else if(k === 'class') n.className = props[k]; else n.setAttribute(k, props[k]); }); (kids || []).forEach(c => n.appendChild(c)); return n; }
+const p2 = n => (n < 10 ? '0' : '') + n;
+const TILEC = { 'school-attendance':'c-green', 'school-timetable':'c-purple', 'school.html':'c-rose', 'school-students':'c-blue', 'school-fees':'c-amber', 'school-budget':'c-teal' };
+function tileColour(href){ const k = Object.keys(TILEC).find(x => String(href).indexOf('skillstream-' + x) === 0); return k ? TILEC[k] : 'c-purple'; }
+function tile(box, href, title, sub){ box.appendChild(el('a', { class:'hub-card tile ' + (title === 'People' ? 'c-purple' : tileColour(href)), href:href }, [ el('b', { text:T(title) }), el('span', { text:T(sub) }) ])); }
+function nowMin(){ const d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
+function mins(t){ const a = String(t || '').split(':'); return (+a[0]) * 60 + (+a[1] || 0); }
+const FEE_SUB = () => { let l = 'en'; try { l = localStorage.getItem('language') || 'en'; } catch(e){} return ({ ar:'من عليه كم', fr:'Qui doit quoi', es:'Quién debe cuánto', zh:'谁欠多少' })[l] || 'Who owes what'; };
+
+
+(function(){ var L={en:'Registered an institution? Our team is setting it up. It will appear here as soon as it is activated.',ar:'سجّلت مؤسسة؟ فريقنا يقوم بإعدادها وستظهر هنا فور تفعيلها.',fr:'Vous avez inscrit un établissement ? Notre équipe le configure ; il apparaîtra ici dès son activation.',es:'¿Registró una institución? Nuestro equipo la está configurando y aparecerá aquí en cuanto se active.',zh:'已注册机构？我们的团队正在设置，激活后会显示在这里。'};
+  window.__instPending=function(){ try{ var t=L[localStorage.getItem('language')]||L.en; var e=document.getElementById('instPending'); e.textContent=t; e.style.display=''; }catch(x){} }; })();
+/* ---------- ADMIN DASHBOARD (numbers only for the school administrator; each card loads on its own) ---------- */
+const DL = { ar:{ att:'حضور اليوم', fee:'الرسوم', bud:'ميزانية هذا الشهر', students:'طلاب', teachers:'معلمون', classes:'صفوف', pres:'حاضر', coll:'المحصّل', owed:'غير مدفوع', over:'متأخر', inc:'الدخل', exp:'المصروف', bal:'الرصيد', all:'عرض الكل ←', det:'التفاصيل ←', none:'لا توجد بيانات بعد', noatt:'لم يُسجَّل الحضور اليوم بعد', fail:'تعذّر التحميل', unit:'حاضر من' },
+  fr:{ att:'Présence aujourd’hui', fee:'Frais', bud:'Budget du mois', students:'Élèves', teachers:'Enseignants', classes:'Classes', pres:'présents', coll:'Encaissé', owed:'Impayé', over:'En retard', inc:'Revenus', exp:'Dépenses', bal:'Solde', all:'Tout voir →', det:'Détails →', none:'Rien pour le moment', noatt:'Présence pas encore saisie aujourd’hui', fail:'Chargement impossible', unit:'présents sur' },
+  es:{ att:'Asistencia de hoy', fee:'Cuotas', bud:'Presupuesto del mes', students:'Alumnos', teachers:'Docentes', classes:'Clases', pres:'presentes', coll:'Cobrado', owed:'Sin pagar', over:'Vencido', inc:'Ingresos', exp:'Gastos', bal:'Saldo', all:'Ver todo →', det:'Detalles →', none:'Aún no hay datos', noatt:'Aún no se registró la asistencia de hoy', fail:'No se pudo cargar', unit:'presentes de' },
+  zh:{ att:'今日考勤', fee:'费用', bud:'本月预算', students:'学生', teachers:'教师', classes:'班级', pres:'出勤', coll:'已收', owed:'未付', over:'逾期', inc:'收入', exp:'支出', bal:'结余', all:'查看全部 →', det:'详情 →', none:'暂无数据', noatt:'今天还没有考勤记录', fail:'加载失败', unit:'出勤 / 共' },
+  en:{ att:'Today’s attendance', fee:'Fees', bud:'This month’s budget', students:'Students', teachers:'Teachers', classes:'Classes', pres:'present', coll:'Collected', owed:'Unpaid', over:'Overdue', inc:'Income', exp:'Expenses', bal:'Balance', all:'View all →', det:'Details →', none:'Nothing yet', noatt:'Attendance not taken today yet', fail:'Could not load', unit:'present of' } };
+function DT(k){ let l = 'en'; try { l = localStorage.getItem('language') || 'en'; } catch(e){} return (DL[l] || DL.en)[k] || DL.en[k]; }
+const fm = n => (Math.round(Number(n) * 100) / 100).toLocaleString('en-US', { maximumFractionDigits:2 });
+const ymd = d => d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+const STC = { students:'c-blue', teachers:'c-purple', classes:'c-rose' };
+function stat(box, href, n, k){ box.appendChild(el('a', { href:href, class:STC[k] || '' }, [ el('b', { text:String(n), 'data-no-i18n':'' }), el('span', { text:DT(k) }) ])); }
+async function adminDash(sc){
+  $('dsh').classList.add('on');
+  $('dAttT').textContent = DT('att'); $('dFeeT').textContent = DT('fee'); $('dBudT').textContent = DT('bud');
+  const cardTxt = [['dAtt','all'],['dFee','all'],['dBud','det']]; cardTxt.forEach(x => { $(x[0]).querySelector('.vw').textContent = DT(x[1]); });
+  const fail = id => { $(id).textContent = ''; $(id).appendChild(el('p', { class:'hint', text:DT('fail') })); };
+  const now = new Date(), today = ymd(now), mFrom = ymd(new Date(now.getFullYear(), now.getMonth(), 1)), mTo = ymd(new Date(now.getFullYear(), now.getMonth() + 1, 1));
+  const [rep, reg, att, fee, bud] = await Promise.all([
+    sb.rpc('school_report'), sb.from('lne_students').select('id', { count:'exact', head:true }), sb.rpc('lne_att_overview', { p_from:today, p_to:today }), sb.rpc('lne_fee_overview'),
+    sb.from('lne_budget_entries').select('kind,amount,currency').gte('entry_date', mFrom).lt('entry_date', mTo).limit(2000) ]);
+  // counts
+  const sbox = $('dStats'); sbox.textContent = '';
+  const cls = (sc.classes || []).length;
+  const nReg = (!reg.error && typeof reg.count === 'number') ? reg.count : 0, nAcc = rep.data ? (+rep.data.students || 0) : 0;
+  if(rep.data){ stat(sbox, 'skillstream-school-students.html', nReg + nAcc, 'students'); stat(sbox, 'skillstream-school.html', rep.data.teachers, 'teachers'); stat(sbox, 'skillstream-school.html', cls, 'classes'); }
+  else { stat(sbox, 'skillstream-school.html', cls, 'classes'); }
+  // attendance today
+  const ab = $('dAttB'); ab.textContent = '';
+  if(att.error){ fail('dAttB'); } else {
+    let P = 0, A = 0, L = 0; (att.data || []).forEach(x => { P += +x.present || 0; A += +x.absent || 0; L += +x.late || 0; });
+    const tot = P + A + L;
+    if(!tot){ ab.appendChild(el('p', { class:'hint', text:DT('noatt') })); }
+    else { const pc = Math.round((P + L) * 100 / tot), ring = el('div', { class:'ring' }, [ el('i', { text:pc + '%', 'data-no-i18n':'' }) ]); ring.style.setProperty('--p', pc);
+      ab.appendChild(el('div', { class:'att' }, [ ring, el('div', {}, [ el('div', { class:'big', text:(P + L) + ' / ' + tot, 'data-no-i18n':'' }), el('div', { class:'hint', text:DT('pres') }) ]) ])); }
+  }
+  // fees, per currency
+  const fb = $('dFeeB'); fb.textContent = '';
+  if(fee.error){ fail('dFeeB'); } else {
+    const by = {}; (fee.data || []).forEach(x => { if(!x.currency) return; const c = by[x.currency] = by[x.currency] || { paid:0, owed:0, over:0 }; const ow = Math.max(+x.owed || 0, 0); c.paid += +x.paid || 0; c.owed += ow; if(x.status === 'overdue') c.over += ow; });
+    const cs = Object.keys(by);
+    if(!cs.length) fb.appendChild(el('p', { class:'hint', text:DT('none') }));
+    cs.forEach(c => { fb.appendChild(el('div', { class:'cur', text:c, 'data-no-i18n':'' }));
+      const t = el('div', { class:'tri' });
+      [['coll', by[c].paid, 'g1'], ['owed', Math.max(by[c].owed - by[c].over, 0), 'o1'], ['over', by[c].over, 'r1']].forEach(x => t.appendChild(el('div', {}, [ el('b', { class:x[2], text:fm(x[1]), 'data-no-i18n':'' }), el('span', { text:DT(x[0]) }) ])));
+      fb.appendChild(t); });
+  }
+  // budget this month, per currency
+  const bb = $('dBudB'); bb.textContent = '';
+  if(bud.error){ fail('dBudB'); } else {
+    const by = {}; (bud.data || []).forEach(x => { const c = by[x.currency] = by[x.currency] || { i:0, e:0 }; if(x.kind === 'income') c.i += +x.amount || 0; else c.e += +x.amount || 0; });
+    const cs = Object.keys(by);
+    if(!cs.length) bb.appendChild(el('p', { class:'hint', text:DT('none') }));
+    cs.forEach(c => { bb.appendChild(el('div', { class:'cur', text:c, 'data-no-i18n':'' }));
+      const t = el('div', { class:'tri' });
+      [['inc', by[c].i, 'g1'], ['exp', by[c].e, 'r1'], ['bal', by[c].i - by[c].e, by[c].i - by[c].e < 0 ? 'r1' : 'g1']].forEach(x => t.appendChild(el('div', {}, [ el('b', { class:x[2], text:fm(x[1]), 'data-no-i18n':'' }), el('span', { text:DT(x[0]) }) ])));
+      bb.appendChild(t); });
+  }
+}
+(async function(){
+  const s = await sb.auth.getSession();
+  if(!(s.data && s.data.session)){ location.href = 'skillstream-login.html'; return; }
+  const uid = s.data.session.user.id;
+  const r = await sb.rpc('my_school');
+  let sc = r.data;
+  if(r.error){ const c = LNE_OFF.isNet(r.error) ? LNE_OFF.cacheGet(uid, 'my_school') : null; if(c) sc = c; else { $('loading').textContent = T('Could not load your school. Please try again.'); return; } }
+  else LNE_OFF.cacheSet(uid, 'my_school', sc);
+  $('loading').classList.add('hidden');
+  if(!sc){ $('noSchool').classList.remove('hidden'); try{ window.__instPending(); }catch(e){} return; }
+  try { localStorage.setItem('lne_school_u', uid); localStorage.setItem('lne_school', sc.role || ''); localStorage.setItem('lne_school_t', String(Date.now())); } catch(e){}
+  const role = sc.role, classes = sc.classes || [];
+  if(role === 'admin') adminDash(sc).catch(function(e){ window.__de = String(e); });
+  $('sName').textContent = sc.name; $('sName').setAttribute('data-no-i18n', '');
+  $('sRole').textContent = T(role === 'admin' ? 'Administrator' : role === 'teacher' ? 'Teacher' : 'Student');
+  $('view').classList.remove('hidden');
+  // today's lessons
+  const day = new Date().getDay(), key = 'sh_today_' + new Date().toDateString().replace(/\s/g, '');
+  const ids = classes.map(c => c.id).slice(0, 3);
+  let slots = null;
+  if(ids.length){
+    const q = await sb.from('lne_tt_slots').select('classroom_id,weekday,starts,ends,kind,subject,teacher_name').in('classroom_id', ids).eq('weekday', day).order('starts', { ascending:true }).limit(60);
+    if(!q.error){ slots = q.data || []; LNE_OFF.cacheSet(uid, key, slots); } else slots = LNE_OFF.cacheGet(uid, key);
+  }
+  const box = $('today');
+  const mine = (slots || []).filter(x => Number(x.weekday) === day && ids.indexOf(x.classroom_id) >= 0);
+  if(!mine.length){ box.appendChild(el('div', { class:'card' }, [ el('p', { class:'hint', text:T('Nothing is scheduled for today.') }) ])); }
+  ids.forEach(id => {
+    const rows = mine.filter(x => x.classroom_id === id).sort((a, b) => mins(a.starts) - mins(b.starts)); if(!rows.length) return;
+    if(ids.length > 1) box.appendChild(el('div', { class:'cn', 'data-no-i18n':'', text:(classes.find(c => c.id === id) || {}).name || '' }));
+    const nm = nowMin();
+    rows.forEach(x => {
+      const on = mins(x.starts) <= nm && nm < mins(x.ends);
+      const d = el('div', { class:'pr' + (x.kind === 'break' ? ' br' : '') + (on ? ' now' : '') }, [ el('div', { class:'t', text:String(x.starts).slice(0, 5) + '\n' + String(x.ends).slice(0, 5) }) ]);
+      d.firstChild.style.whiteSpace = 'pre-line';
+      const bt = el('b', { text:x.kind === 'break' ? T('Break') : x.subject }); if(x.kind !== 'break') bt.setAttribute('data-no-i18n', '');
+      const inner = el('div', {}, [ bt ]);
+      if(x.teacher_name) inner.appendChild(el('span', { text:x.teacher_name, 'data-no-i18n':'' }));
+      d.appendChild(inner); box.appendChild(d);
+    });
+  });
+  // tiles
+  const one = classes.length === 1 ? '?class=' + encodeURIComponent(classes[0].id) : '';
+  const tb = $('tiles');
+  if(role === 'student'){
+    tile(tb, 'skillstream-school-timetable.html' + one, 'Timetable', 'Your week');
+    tile(tb, 'skillstream-school-attendance.html' + one, 'My attendance', 'Days present and absent');
+  } else {
+    tile(tb, 'skillstream-school-attendance.html' + (role === 'admin' ? '' : one), 'Attendance', role === 'admin' ? 'All classes this month' : 'Mark today');
+    tile(tb, 'skillstream-school-timetable.html' + one, 'Timetable', role === 'admin' ? 'Edit the week' : 'Your week');
+    tile(tb, 'skillstream-school.html', 'Classes', 'Create and manage');
+  }
+  if(role === 'admin'){
+    tile(tb, 'skillstream-school-students.html', 'Students', 'Register, receipts');
+    tile(tb, 'skillstream-school-fees.html', 'Fees', FEE_SUB());
+    $('admH').classList.remove('hidden');
+    const ab = $('admTiles');
+    tile(ab, 'skillstream-school-budget.html', 'School budget', 'Income and expenses');
+    tile(ab, 'skillstream-school.html', 'People', 'Teachers and codes');
+  }
+  LNE_OFF.init(sb, uid);
+})();
+</script>
+</body>
+</html>

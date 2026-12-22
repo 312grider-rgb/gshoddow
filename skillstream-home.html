@@ -347,7 +347,7 @@ function schoolBtn(first){
   let member = ''; try { member = localStorage.getItem('lne_school') || ''; } catch(e){}
   if(first !== !!member) return '';
   const l = SCH_LOC[localStorage.getItem('language') || 'en'] || SCH_LOC.en;
-  return `<a class="view-card compact ${member ? 'suggested' : ''}" href="skillstream-school-home.html" onclick="try{localStorage.setItem('lne_mode','school')}catch(e){}">
+  return `<a class="view-card compact ${member ? 'suggested' : ''}" href="${member ? 'skillstream-school-home.html' : 'skillstream-institution.html'}" onclick="${member ? "try{localStorage.setItem('lne_mode','school')}catch(e){}" : ''}">
       <div class="icon" data-ic="stud" data-cc="rose"></div>
       <h2>${l.t}</h2>
       <p>${member ? l.d : l.n}</p>
