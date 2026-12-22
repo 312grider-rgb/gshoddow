@@ -140,11 +140,12 @@
     } catch (e) {}
   }
   // "Institution mode": chosen on Home (kept on this phone). People who run or belong to a school then get school tabs instead of the learning tabs.
-  function schoolMode() { try { return localStorage.getItem('lne_mode') === 'school' && !!schoolRole(); } catch (e) { return false; } }
+  function schoolMode() { try { return localStorage.getItem('lne_mode') === 'school'; } catch (e) { return false; } }
   function schoolItems() {
     var role = schoolRole(), P = SCHOOL_PAGES;
     var out = [{ icon: ICON.school, label: 'School', href: 'skillstream-school-home.html', match: ['skillstream-school-home.html', 'skillstream-school.html'] }];
-    if (role === 'admin') {
+    if (!role) { /* institution account whose school is not activated yet */ }
+    else if (role === 'admin') {
       out.push({ icon: ICON.people, label: 'Students', href: 'skillstream-school-students.html', match: ['skillstream-school-students.html'] });
       out.push({ icon: ICON.trophy, label: 'Fees', href: 'skillstream-school-fees.html', match: ['skillstream-school-fees.html', 'skillstream-school-receipt.html'] });
       out.push({ icon: ICON.library, label: 'Budget', href: 'skillstream-school-budget.html', match: ['skillstream-school-budget.html'] });
