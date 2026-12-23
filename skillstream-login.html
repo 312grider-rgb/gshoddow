@@ -11,12 +11,12 @@
 <script src="js/supabase.js"></script><script>window.supabase||document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.5/dist/umd/supabase.js"><\/script>')</script>
 <style>
   :root{
-    --ink:#141F38; --ink-2:#1F2E52; --gold:#C9A24E; --gold-light:#E4C583; --cream:#FBF7EF; --sage:#6B8F71;
+    --ink:#5A3512; --ink-2:#7A4A1F; --gold:#C9A24E; --gold-light:#E4C583; --cream:#FBF7EF; --sage:#6B8F71;
     --charcoal:#2B2B2B; --line:#E9E2D2; --danger:#B5533C;
   }
   *{box-sizing:border-box;}
   body{
-    margin:0; min-height:100vh; font-family:'Inter',sans-serif; background:var(--ink);
+    margin:0; min-height:100vh; font-family:'Inter',sans-serif; background:var(--ink); background:linear-gradient(160deg,#8A5A24,#5A3512 55%,#3B2208);
     display:flex; flex-direction:column; gap:14px; align-items:center; justify-content:center; padding:24px;
   }
   h1,.display{font-family:'Syne',sans-serif;}
@@ -25,6 +25,8 @@
   .card{
     background:var(--cream); width:100%; max-width:380px; border-radius:20px; padding:28px 24px;
   }
+  .card.c-blue{background:#DCE8FA!important;border:1.5px solid #2F5F9E!important;border-top:5px solid #2F5F9E!important}.card.c-green{background:#DFF0DD!important;border:1.5px solid #4E8A4F!important;border-top:5px solid #4E8A4F!important}
+  html body::before{background:linear-gradient(160deg,#8A5A24,#5A3512 55%,#3B2208)!important}
   .eyebrow{font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; color:#8A6A1F; font-weight:700; margin-bottom:6px; text-align:center;}
   h1{font-size:22px; color:var(--ink); text-align:center; margin:0 0 4px;}
   .sub{font-size:13.5px; color:#666; text-align:center; margin:0 0 22px;}
@@ -47,6 +49,7 @@
   input:focus{outline:none; border-color:var(--gold);}
 
   .role-picker{display:flex; gap:8px; margin-top:6px;}
+  .role-picker{flex-wrap:wrap}.role-picker .role-btn{flex:1 1 0;min-width:0;padding-left:6px;padding-right:6px;font-size:13px}
   .role-btn{
     flex:1; background:#fff; border:1.5px solid var(--line); padding:12px 8px; border-radius:10px;
     font-size:13.5px; font-weight:700; color:var(--ink); cursor:pointer; text-align:center;
@@ -72,7 +75,7 @@
 <body>
 
 <img class="lne-logo-hero" src="css/logo-hero.webp" alt="Learning Never Ends — Paradise Of The Eternal Learners" width="720" height="317" style="box-shadow:none;border-radius:0;width:min(88%,360px);height:auto">
-<div class="card">
+<div class="card c-blue" id="authCard">
   <div class="eyebrow">Learning Never Ends</div>
   <h1 id="cardTitle">Welcome Back</h1>
   <p class="sub">Paradise Of The Eternal Learners</p>
@@ -155,6 +158,7 @@ if(_validRole){
 
 function setMode(newMode){
   mode = newMode;
+  try { var ac = document.getElementById('authCard'); ac.classList.toggle('c-blue', mode === 'login'); ac.classList.toggle('c-green', mode === 'signup'); } catch(e){}
   document.getElementById('loginTabBtn').classList.toggle('active', mode === 'login');
   document.getElementById('signupTabBtn').classList.toggle('active', mode === 'signup');
   document.getElementById('signupFields').style.display = mode === 'signup' ? 'block' : 'none';

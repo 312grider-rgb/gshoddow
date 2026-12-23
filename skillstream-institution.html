@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <script src="js/i18n.js?v=1"></script>
+<script>/* Same page treatment as the login page (no header wash over the card) */ try{ document.documentElement.setAttribute("data-page","skillstream-login"); }catch(e){}</script>
 <link href="css/rtl.css?v=2" rel="stylesheet">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,11 +11,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="js/supabase.js"></script><script>window.supabase||document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.5/dist/umd/supabase.min.js"><\/script>')</script>
 <style>
-  :root{--ink:#2E4A1E;--gold:#C9A24E;--cream:#FBF7EF;--line:#E3DCC5;--danger:#B5533C;--sage:#3B6E3C}
+  :root{--ink:#5A3512;--ink-2:#7A4A1F;--gold:#C9A24E;--gold-light:#E4C583;--cream:#FBF7EF;--sage:#6B8F71;--charcoal:#2B2B2B;--line:#E9E2D2;--danger:#B5533C}
   *{box-sizing:border-box}
-  body{margin:0;min-height:100vh;font-family:'Inter',sans-serif;background:linear-gradient(160deg,#53642A,#2E4A1E);display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;padding:24px}
+  body{margin:0;min-height:100vh;font-family:'Inter',sans-serif;background:var(--ink);background:linear-gradient(160deg,#8A5A24,#5A3512 55%,#3B2208);display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;padding:24px}
   h1{font-family:'Syne',sans-serif;font-size:22px;color:var(--ink);text-align:center;margin:0 0 4px}
-  .card{background:var(--cream);width:100%;max-width:380px;border-radius:20px;padding:28px 24px}
+  .card{background:var(--wf,var(--cream));border:1.5px solid var(--wa,var(--line));border-top:5px solid var(--wa,var(--gold));width:100%;max-width:380px;border-radius:20px;padding:28px 24px}
+  html body::before{background:linear-gradient(160deg,#8A5A24,#5A3512 55%,#3B2208)!important}
   .eyebrow{font-size:11.5px;letter-spacing:1.5px;text-transform:uppercase;color:#8A6A1F;font-weight:700;margin-bottom:6px;text-align:center}
   .sub{font-size:13.5px;color:#666;text-align:center;margin:0 0 20px}
   .tg{display:flex;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:4px;margin-bottom:18px}
@@ -25,6 +27,9 @@
   input:focus{outline:none;border-color:var(--gold)}
   .go{width:100%;background:var(--ink);color:#fff;border:none;padding:14px;border-radius:11px;font-size:15.5px;font-weight:700;margin-top:20px;cursor:pointer}
   .go:disabled{opacity:.6}
+  .card.c-blue{background:#DCE8FA!important;border-color:#2F5F9E!important}.card.c-green{background:#DFF0DD!important;border-color:#4E8A4F!important}.note.c-amber{background:#FBEBC2!important;border-color:#C98A1B!important}
+  .c-blue{--wa:#2F5F9E;--wt:#244C80;--wf:#DCE8FA}.c-green{--wa:#4E8A4F;--wt:#3B6E3C;--wf:#DFF0DD}.c-amber{--wa:#C98A1B;--wt:#8A5A0C;--wf:#FBEBC2}
+  .note{border:1.5px solid var(--wa);border-top:5px solid var(--wa);background:var(--wf);border-radius:14px;padding:10px 12px}
   .msg{margin-top:14px;padding:11px 13px;border-radius:9px;font-size:13.5px;display:none;line-height:1.45}
   .msg.err{background:#FBEAE6;color:var(--danger);display:block}.msg.ok{background:#EAF0EC;color:var(--sage);display:block}
   .lk{text-align:center;margin-top:16px;font-size:13px}.lk a{color:var(--ink);font-weight:700;text-decoration:none}
@@ -32,7 +37,7 @@
 </style>
 </head>
 <body>
-<div class="card" data-no-i18n>
+<div class="card c-blue" id="cd" data-no-i18n>
   <div class="eyebrow" id="eb"></div>
   <h1 id="ti"></h1>
   <p class="sub" id="su"></p>
@@ -45,7 +50,7 @@
   <label id="lPw"></label><input type="password" id="pw" autocomplete="current-password">
   <button class="go" id="go" type="button"></button>
   <div class="msg" id="msg"></div>
-  <p class="note" id="nt" style="display:none"></p>
+  <p class="note c-amber" id="nt" style="display:none"></p>
   <div class="lk"><a href="#" id="fg"></a></div>
   <div class="lk"><a href="skillstream-login.html" id="ln"></a></div>
 </div>
@@ -84,6 +89,7 @@ function paint(){
   $('lInst').textContent=T('inst'); $('lName').textContent=T('nm'); $('lEm').textContent=T('em'); $('lPw').textContent=T('pw');
   $('go').textContent = mode==='in' ? T('goIn') : T('goUp'); $('fg').textContent=T('fg'); $('ln').textContent=T('ln'); $('nt').textContent=T('nt');
   $('upF').style.display = mode==='up' ? '' : 'none'; $('nt').style.display = mode==='up' ? '' : 'none';
+  $('cd').className = 'card ' + (mode==='in' ? 'c-blue' : 'c-green');
   $('tIn').className = mode==='in' ? 'on' : ''; $('tUp').className = mode==='up' ? 'on' : '';
   $('pw').setAttribute('autocomplete', mode==='in' ? 'current-password' : 'new-password');
   if(LG==='ar') document.documentElement.dir='rtl';
