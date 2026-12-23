@@ -140,7 +140,7 @@
     } catch (e) {}
   }
   // "Institution mode": chosen on Home (kept on this phone). People who run or belong to a school then get school tabs instead of the learning tabs.
-  function schoolMode() { try { return localStorage.getItem('lne_mode') === 'school'; } catch (e) { return false; } }
+  function schoolMode() { try { return localStorage.getItem('lne_mode') === 'school' || (schoolRole() === 'admin' && SCHOOL_PAGES.indexOf(currentFile()) >= 0); } catch (e) { return false; } }
   function schoolItems() {
     var role = schoolRole(), P = SCHOOL_PAGES;
     var out = [{ icon: ICON.school, label: 'School', href: 'skillstream-school-home.html', match: ['skillstream-school-home.html', 'skillstream-school.html'] }];
@@ -158,7 +158,8 @@
   }
   function withSchool(items) {
     if (schoolMode()) return schoolItems();
-    if (!schoolRole() || items === PARENT_ITEMS) return items;
+    // Administrators manage the school from institution mode; the learner tabs stay clean (no School tab).
+    if (!schoolRole() || schoolRole() === 'admin' || items === PARENT_ITEMS) return items;
     var out = items.slice(), at = out.length - 1;   // just before Profile
     out.splice(at, 0, { icon: ICON.school, label: 'School', href: 'skillstream-school-home.html', school: true });
     return out;
@@ -170,7 +171,7 @@
       var f = currentFile();
       if (!/^skillstream-(teacher-)?dashboard\.html$/i.test(f)) return;
       var role = schoolRole(), old = document.getElementById('lneSchoolCard');
-      if (!role) { if (old) old.remove(); return; }
+      if (!role || role === 'admin') { if (old) old.remove(); return; }   // admins use institution mode / the Home card
       if (old) return;
       var anchor = document.getElementById('todayCard'); if (!anchor || !anchor.parentNode) return;
       var title = role === 'admin' ? 'Run your school' : 'My school';
