@@ -60,6 +60,21 @@ try {
   .login a{color:var(--gold);font-weight:800;text-decoration:none}
   .tag{text-align:center;margin-top:14px;color:#cfe0ff;font-weight:600;font-size:14px}
   .ic [data-ic]{display:inline-block}
+  /* App colours: brown background, a different soft colour for each card */
+  html{background:#2A1706}
+  body{background:radial-gradient(90% 40% at 85% 6%,rgba(201,138,27,.30) 0%,transparent 70%),radial-gradient(90% 40% at 10% 30%,rgba(138,90,36,.45) 0%,transparent 70%),linear-gradient(#6A3B14 0%,#4A2A0E 50%,#2A1706 100%)}
+  .brand img{background:#3B2208;border-color:rgba(247,198,90,.55)}
+  .lp-hero img{filter:drop-shadow(0 0 28px rgba(247,198,90,.5))}
+  .pan,.jr{border-color:rgba(247,198,90,.45)}.pan h2{background:#4A2A0E}
+  .jc.d{background:linear-gradient(#E4F3E2,#8FC48E)}
+  .jc:after{background:#5A3512}
+  .g .t{color:#3B2208;box-shadow:none;border-width:1.5px}
+  .g .t small{opacity:.8}
+  .g .t:nth-child(1){background:#F8DED7;border-color:#B5523B}
+  .g .t:nth-child(2){background:#D6F0F2;border-color:#2A8C9A}
+  .g .t:nth-child(3){background:#DCE8FA;border-color:#2F5F9E}
+  .g .t:nth-child(4){background:#FBEBC2;border-color:#C98A1B}
+  .tag{color:#F3D9A8}
 </style>
 </head>
 <body>
@@ -79,7 +94,7 @@ try {
     <div class="j">
       <a class="jc a" href="skillstream-login.html?mode=signup&amp;role=student" data-v="click-student"><span class="ic"><span data-ic="stud"></span></span><span class="tx"><span>I am a learner</span><small>Register and start learning</small></span></a>
       <a class="jc b" href="skillstream-login.html?mode=signup&amp;role=parent" data-v="click-parent"><span class="ic"><span data-ic="user"></span></span><span class="tx"><span>I am a parent</span><small>Follow your child's progress</small></span></a>
-      <a class="jc a" id="jcInst" href="skillstream-institution.html" data-v="click-institution"><span class="ic"><span data-ic="stud"></span></span><span class="tx"><span id="jcInstT">I run an institution</span><small id="jcInstS">Students, fees, timetable and attendance</small></span></a>
+      <a class="jc d" id="jcInst" href="skillstream-institution.html" data-v="click-institution"><span class="ic"><span data-ic="stud"></span></span><span class="tx"><span id="jcInstT">I run an institution</span><small id="jcInstS">Students, fees, timetable and attendance</small></span></a>
       <a class="jc c" href="skillstream-login.html?mode=signup&amp;role=teacher" data-v="click-teacher"><span class="ic"><span data-ic="teach"></span></span><span class="tx"><span>I am a mentor</span><small>Register and share what you know</small></span></a>
     </div>
   </div>
