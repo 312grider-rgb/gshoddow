@@ -829,6 +829,8 @@ let dashChatHistory = [];
 let dashLearningProfileCache = null;
 
 function toggleAiTeacherPanel(){
+  /* Voice Mode 2 (shared js/voice2.js) is the main voice screen; the old sheet below stays as a fallback. */
+  if(window.LNE_VOICE2 && LNE_VOICE2.supported && document.getElementById('aiTeacherPanel').style.display === 'none' && LNE_VOICE2.open()) return;
   const panel = document.getElementById('aiTeacherPanel');
   panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
 }
@@ -947,6 +949,30 @@ function speakDashAi(text){
 }
 </script>
 <script src="js/nav.js" defer></script>
+<script src="js/voice2.js"></script>
+<script>
+/* connects the shared Voice Mode 2 screen to this page's AI Teacher */
+if(window.LNE_VOICE2){ LNE_VOICE2.init({
+  histLen: function(){ return dashChatHistory.length; },
+  trim: function(n){ dashChatHistory.length = n; },
+  clear: function(){ dashChatHistory.length = 0; },
+  refresh: function(){ try{ renderDashChat(); }catch(e){} },
+  ask: async function(said){
+    dashChatHistory.push({ role:'user', text: said });
+    const conversation = dashChatHistory.map(m => (m.role === 'user' ? 'Student: ' : 'AI Teacher: ') + m.text).join('\n');
+    let memoryContext = ''; try{ memoryContext = await getDashLearningProfileContext(); }catch(e){}
+    const prompt = `You are a friendly AI teacher talking with a student on their dashboard. ${memoryContext} Pitch your explanation at the right level for them when relevant. Keep responses conversational and under 100 words since this will be spoken aloud.\n\nConversation so far:\n${conversation}\n\nAI Teacher:`;
+    try{
+      const response = await fetch('/api/ask-ai', { method:'POST', headers: await aiHeaders(sb), body: JSON.stringify({ prompt, maxTokens:300 }) });
+      const data = await response.json();
+      if(data.error || !data.text) throw new Error(data.error || 'No answer');
+      dashChatHistory.push({ role:'ai', text: data.text });
+      try{ LNE_HIST.log(sb, 'teacher', said, data.text); }catch(e){}
+      return data.text;
+    }catch(err){ dashChatHistory.pop(); return null; }
+  }
+}); }
+</script>
 
 <script>
 (function(){
