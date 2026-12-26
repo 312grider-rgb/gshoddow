@@ -953,6 +953,7 @@ function speakDashAi(text){
 <script>
 /* connects the shared Voice Mode 2 screen to this page's AI Teacher */
 if(window.LNE_VOICE2){ LNE_VOICE2.init({
+  sb: sb,
   histLen: function(){ return dashChatHistory.length; },
   trim: function(n){ dashChatHistory.length = n; },
   clear: function(){ dashChatHistory.length = 0; },

@@ -910,6 +910,7 @@ async function askTeacher(){
 document.addEventListener('DOMContentLoaded', function(){
   if(!window.LNE_VOICE2 || !LNE_VOICE2.supported) return;
   LNE_VOICE2.init({
+    sb: sb,
     histLen: () => teacherHistory.length,
     trim: n => { teacherHistory.length = n; },
     clear: () => { teacherHistory.length = 0; },
