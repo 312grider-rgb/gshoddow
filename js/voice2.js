@@ -72,6 +72,7 @@
     <label><span id="vSetA">Keep listening after each answer</span><input type="checkbox" id="pAuto"></label>
     <label><span id="vSetR">Remember this conversation</span><input type="checkbox" id="pRem"></label>
     <label><span id="vSetS">Reply out loud</span><input type="checkbox" id="pSpk"></label>
+    <label id="vArRow" style="display:none"><span id="vSetL">Arabic accent</span><select id="pArL" style="max-width:55%;background:#16264a;color:#EAF4FF;border:1px solid rgba(111,227,255,.4);border-radius:10px;padding:8px;font:600 14px Inter,sans-serif"><option value="ar-SA">فصحى (السعودية)</option><option value="ar-EG">مصرية</option><option value="ar-AE">إماراتية (الخليج)</option><option value="ar-JO">أردنية / شامية</option></select></label>
     <button class="vclear" type="button" id="vClr">Clear memory now</button>
     <small id="vSetP">Speech-to-text is done by your phone's speech service (usually Google). We do not record your voice. The microphone is only on while the "Microphone on" label is showing.</small>
     <button class="vdone" type="button" id="vSetOk">Done</button>
@@ -112,13 +113,14 @@
   const $ = id => document.getElementById(id);
   const LANGS = { en:'en-US', ar:'ar-SA', fr:'fr-FR', es:'es-ES', zh:'zh-CN' };
   const L0 = () => (window.LNE_I18N && LNE_I18N.lang) || localStorage.getItem('language') || 'en';
-  const lang = () => LANGS[L0()] || 'en-US';
+  const lang = () => LANGS[L0()] || 'en-US';                       /* spoken replies: keep the standard voice */
+  const recLang = () => L0() === 'ar' ? (prefs.arLang || 'ar-SA') : lang();   /* listening: the accent the user chose */
   const LOC = {
-    en:{jq:'Add to my journal?',save:'Save',cancelB:'Cancel',saved:'Saved to your journal.',savedOff:'Saved on this phone. It will sync when you are online.',jfail:'Could not save. Please try again.',jempty:'Your journal is empty. Add what you achieved or spent today.',jwhat:'What should I write in your journal?',nonotif:'You have no notifications.',notifN:'You have {n} recent notifications.',kwin:'🏆 Win',klearnt:'📚 Learnt',kmissed:'⏳ Missed',kspend:'💸 Spend',knote:'📝 Note',idle:'Tap the microphone and speak',listening:'Listening…',thinking:'Thinking…',speaking:'Speaking… tap the circle to interrupt',on:'Microphone on',paused:'Mic paused',off:'Mic off',text:'Text chat',end:'End',set:'⚙ Settings',setT:'Voice settings',auto:'Keep listening after each answer',rem:'Remember this conversation',spk:'Reply out loud',clr:'Clear memory now',priv:'Speech-to-text is done by your phone\'s speech service (usually Google). We do not record your voice. The microphone is only on while the "Microphone on" label is showing.',ok:'Done',yes:'Yes',no:'No',hello:'Hello! I\'m your AI Teacher. What would you like to learn today?',blocked:'Microphone is blocked. Allow it in your browser settings.',nohear:'I could not hear you. Tap the microphone to try again.',offline:'No internet. Voice needs a connection. Please try again later.',netErr:'The speech service could not be reached. Tap the microphone to retry.',wrong:'Something went wrong. Please try again.',cleared:'Memory cleared.',sleep:'Mic is off. Tap the microphone when you want to talk.',open:'Open the {x} page?',opening:'Opening…',cancel:'Okay, I will stay here.',pickYN:'Please say yes or no.'},
-    ar:{jq:'هل أضيف هذا إلى يومياتي؟',save:'حفظ',cancelB:'إلغاء',saved:'تم الحفظ في يومياتك.',savedOff:'تم الحفظ على هذا الهاتف وسيتم المزامنة عند الاتصال بالإنترنت.',jfail:'تعذر الحفظ. حاول مرة أخرى.',jempty:'يومياتك فارغة. أضف ما أنجزته أو أنفقته اليوم.',jwhat:'ماذا أكتب في يومياتك؟',nonotif:'ليس لديك إشعارات.',notifN:'لديك {n} إشعارات حديثة.',kwin:'🏆 إنجاز',klearnt:'📚 تعلمت',kmissed:'⏳ فاتني',kspend:'💸 مصروف',knote:'📝 ملاحظة',idle:'اضغط على الميكروفون وتحدث',listening:'أستمع…',thinking:'أفكر…',speaking:'أتحدث… اضغط على الدائرة للمقاطعة',on:'الميكروفون يعمل',paused:'الميكروفون متوقف مؤقتاً',off:'الميكروفون مغلق',text:'محادثة نصية',end:'إنهاء',set:'⚙ الإعدادات',setT:'إعدادات الصوت',auto:'استمر في الاستماع بعد كل إجابة',rem:'تذكر هذه المحادثة',spk:'الرد بصوت عالٍ',clr:'مسح الذاكرة الآن',priv:'تحويل الكلام إلى نص يتم بواسطة خدمة الكلام في هاتفك (غالباً Google). نحن لا نسجل صوتك. الميكروفون يعمل فقط عندما تظهر عبارة "الميكروفون يعمل".',ok:'تم',yes:'نعم',no:'لا',hello:'مرحباً! أنا معلمك الذكي. ماذا تريد أن تتعلم اليوم؟',blocked:'الميكروفون محظور. اسمح به من إعدادات المتصفح.',nohear:'لم أسمعك. اضغط على الميكروفون للمحاولة مجدداً.',offline:'لا يوجد إنترنت. الصوت يحتاج إلى اتصال. حاول لاحقاً.',netErr:'تعذر الوصول إلى خدمة الكلام. اضغط على الميكروفون لإعادة المحاولة.',wrong:'حدث خطأ. حاول مرة أخرى.',cleared:'تم مسح الذاكرة.',sleep:'الميكروفون مغلق. اضغط عليه عندما تريد التحدث.',open:'هل تريد فتح صفحة {x}؟',opening:'جارٍ الفتح…',cancel:'حسناً، سأبقى هنا.',pickYN:'من فضلك قل نعم أو لا.'},
-    fr:{jq:'Ajouter à mon journal ?',save:'Enregistrer',cancelB:'Annuler',saved:'Enregistré dans votre journal.',savedOff:'Enregistré sur ce téléphone. Synchronisation dès que vous êtes en ligne.',jfail:'Échec de l\'enregistrement. Réessayez.',jempty:'Votre journal est vide. Ajoutez ce que vous avez accompli ou dépensé aujourd\'hui.',jwhat:'Que dois-je écrire dans votre journal ?',nonotif:'Vous n\'avez aucune notification.',notifN:'Vous avez {n} notifications récentes.',kwin:'🏆 Réussite',klearnt:'📚 Appris',kmissed:'⏳ Manqué',kspend:'💸 Dépense',knote:'📝 Note',idle:'Touchez le micro et parlez',listening:'J\'écoute…',thinking:'Je réfléchis…',speaking:'Je parle… touchez le cercle pour interrompre',on:'Micro activé',paused:'Micro en pause',off:'Micro coupé',text:'Chat texte',end:'Fin',set:'⚙ Réglages',setT:'Réglages vocaux',auto:'Continuer à écouter après chaque réponse',rem:'Se souvenir de cette conversation',spk:'Répondre à voix haute',clr:'Effacer la mémoire maintenant',priv:'La reconnaissance vocale est faite par le service vocal de votre téléphone (souvent Google). Nous n\'enregistrons pas votre voix. Le micro n\'est actif que lorsque « Micro activé » est affiché.',ok:'OK',yes:'Oui',no:'Non',hello:'Bonjour ! Je suis votre professeur IA. Que voulez-vous apprendre aujourd\'hui ?',blocked:'Le micro est bloqué. Autorisez-le dans les réglages du navigateur.',nohear:'Je ne vous ai pas entendu. Touchez le micro pour réessayer.',offline:'Pas d\'internet. La voix nécessite une connexion.',netErr:'Le service vocal est injoignable. Touchez le micro pour réessayer.',wrong:'Une erreur s\'est produite. Réessayez.',cleared:'Mémoire effacée.',sleep:'Le micro est coupé. Touchez-le pour parler.',open:'Ouvrir la page {x} ?',opening:'Ouverture…',cancel:'D\'accord, je reste ici.',pickYN:'Dites oui ou non, s\'il vous plaît.'},
-    es:{jq:'¿Añadir a mi diario?',save:'Guardar',cancelB:'Cancelar',saved:'Guardado en tu diario.',savedOff:'Guardado en este teléfono. Se sincronizará cuando haya internet.',jfail:'No se pudo guardar. Inténtalo de nuevo.',jempty:'Tu diario está vacío. Añade lo que lograste o gastaste hoy.',jwhat:'¿Qué escribo en tu diario?',nonotif:'No tienes notificaciones.',notifN:'Tienes {n} notificaciones recientes.',kwin:'🏆 Logro',klearnt:'📚 Aprendí',kmissed:'⏳ Pendiente',kspend:'💸 Gasto',knote:'📝 Nota',idle:'Toca el micrófono y habla',listening:'Escuchando…',thinking:'Pensando…',speaking:'Hablando… toca el círculo para interrumpir',on:'Micrófono activado',paused:'Micrófono en pausa',off:'Micrófono apagado',text:'Chat de texto',end:'Terminar',set:'⚙ Ajustes',setT:'Ajustes de voz',auto:'Seguir escuchando después de cada respuesta',rem:'Recordar esta conversación',spk:'Responder en voz alta',clr:'Borrar la memoria ahora',priv:'El reconocimiento de voz lo hace el servicio de voz de tu teléfono (normalmente Google). No grabamos tu voz. El micrófono solo está activo cuando se muestra "Micrófono activado".',ok:'Listo',yes:'Sí',no:'No',hello:'¡Hola! Soy tu profesor de IA. ¿Qué quieres aprender hoy?',blocked:'El micrófono está bloqueado. Permítelo en los ajustes del navegador.',nohear:'No te oí. Toca el micrófono para intentarlo de nuevo.',offline:'Sin internet. La voz necesita conexión.',netErr:'No se pudo acceder al servicio de voz. Toca el micrófono para reintentar.',wrong:'Algo salió mal. Inténtalo de nuevo.',cleared:'Memoria borrada.',sleep:'El micrófono está apagado. Tócalo cuando quieras hablar.',open:'¿Abrir la página {x}?',opening:'Abriendo…',cancel:'Vale, me quedo aquí.',pickYN:'Di sí o no, por favor.'},
-    zh:{jq:'要添加到我的日记吗？',save:'保存',cancelB:'取消',saved:'已保存到你的日记。',savedOff:'已保存在此手机，联网后会同步。',jfail:'保存失败，请重试。',jempty:'你的日记是空的。请添加今天的成就或花销。',jwhat:'我该在你的日记里写什么？',nonotif:'你没有通知。',notifN:'你有 {n} 条最近通知。',kwin:'🏆 成就',klearnt:'📚 学到',kmissed:'⏳ 错过',kspend:'💸 花销',knote:'📝 备注',idle:'点击麦克风并说话',listening:'正在听…',thinking:'思考中…',speaking:'正在说话… 点击圆圈可打断',on:'麦克风已开启',paused:'麦克风已暂停',off:'麦克风已关闭',text:'文字聊天',end:'结束',set:'⚙ 设置',setT:'语音设置',auto:'每次回答后继续聆听',rem:'记住本次对话',spk:'朗读回答',clr:'立即清除记忆',priv:'语音转文字由手机的语音服务完成（通常是 Google）。我们不会录制你的声音。只有显示“麦克风已开启”时麦克风才在工作。',ok:'完成',yes:'是',no:'否',hello:'你好！我是你的 AI 老师。今天想学什么？',blocked:'麦克风被禁用。请在浏览器设置中允许。',nohear:'我没听到。点击麦克风重试。',offline:'没有网络。语音需要联网。',netErr:'无法连接语音服务。点击麦克风重试。',wrong:'出错了，请重试。',cleared:'记忆已清除。',sleep:'麦克风已关闭。想说话时请点击它。',open:'要打开{x}页面吗？',opening:'正在打开…',cancel:'好的，我留在这里。',pickYN:'请说“是”或“否”。'}
+    en:{arAcc:'Arabic accent',accFall:'That accent is not available on this phone. Using standard Arabic.',jdelq:'Delete your last journal entry?',jdel:'Deleted.',jnolast:'Your journal has no entries yet.',jeditq:'Change your last entry to:',jedit:'Updated.',jq:'Add to my journal?',save:'Save',cancelB:'Cancel',saved:'Saved to your journal.',savedOff:'Saved on this phone. It will sync when you are online.',jfail:'Could not save. Please try again.',jempty:'Your journal is empty. Add what you achieved or spent today.',jwhat:'What should I write in your journal?',nonotif:'You have no notifications.',notifN:'You have {n} recent notifications.',kwin:'🏆 Win',klearnt:'📚 Learnt',kmissed:'⏳ Missed',kspend:'💸 Spend',knote:'📝 Note',idle:'Tap the microphone and speak',listening:'Listening…',thinking:'Thinking…',speaking:'Speaking… tap the circle to interrupt',on:'Microphone on',paused:'Mic paused',off:'Mic off',text:'Text chat',end:'End',set:'⚙ Settings',setT:'Voice settings',auto:'Keep listening after each answer',rem:'Remember this conversation',spk:'Reply out loud',clr:'Clear memory now',priv:'Speech-to-text is done by your phone\'s speech service (usually Google). We do not record your voice. The microphone is only on while the "Microphone on" label is showing.',ok:'Done',yes:'Yes',no:'No',hello:'Hello! I\'m your AI Teacher. What would you like to learn today?',blocked:'Microphone is blocked. Allow it in your browser settings.',nohear:'I could not hear you. Tap the microphone to try again.',offline:'No internet. Voice needs a connection. Please try again later.',netErr:'The speech service could not be reached. Tap the microphone to retry.',wrong:'Something went wrong. Please try again.',cleared:'Memory cleared.',sleep:'Mic is off. Tap the microphone when you want to talk.',open:'Open the {x} page?',opening:'Opening…',cancel:'Okay, I will stay here.',pickYN:'Please say yes or no.'},
+    ar:{arAcc:'اللهجة العربية',accFall:'هذه اللهجة غير متوفرة على هذا الهاتف. سأستخدم العربية الفصحى.',jdelq:'هل تريد حذف آخر إدخال في يومياتك؟',jdel:'تم الحذف.',jnolast:'ليس في يومياتك أي إدخالات بعد.',jeditq:'تغيير آخر إدخال إلى:',jedit:'تم التحديث.',jq:'هل أضيف هذا إلى يومياتي؟',save:'حفظ',cancelB:'إلغاء',saved:'تم الحفظ في يومياتك.',savedOff:'تم الحفظ على هذا الهاتف وسيتم المزامنة عند الاتصال بالإنترنت.',jfail:'تعذر الحفظ. حاول مرة أخرى.',jempty:'يومياتك فارغة. أضف ما أنجزته أو أنفقته اليوم.',jwhat:'ماذا أكتب في يومياتك؟',nonotif:'ليس لديك إشعارات.',notifN:'لديك {n} إشعارات حديثة.',kwin:'🏆 إنجاز',klearnt:'📚 تعلمت',kmissed:'⏳ فاتني',kspend:'💸 مصروف',knote:'📝 ملاحظة',idle:'اضغط على الميكروفون وتحدث',listening:'أستمع…',thinking:'أفكر…',speaking:'أتحدث… اضغط على الدائرة للمقاطعة',on:'الميكروفون يعمل',paused:'الميكروفون متوقف مؤقتاً',off:'الميكروفون مغلق',text:'محادثة نصية',end:'إنهاء',set:'⚙ الإعدادات',setT:'إعدادات الصوت',auto:'استمر في الاستماع بعد كل إجابة',rem:'تذكر هذه المحادثة',spk:'الرد بصوت عالٍ',clr:'مسح الذاكرة الآن',priv:'تحويل الكلام إلى نص يتم بواسطة خدمة الكلام في هاتفك (غالباً Google). نحن لا نسجل صوتك. الميكروفون يعمل فقط عندما تظهر عبارة "الميكروفون يعمل".',ok:'تم',yes:'نعم',no:'لا',hello:'مرحباً! أنا معلمك الذكي. ماذا تريد أن تتعلم اليوم؟',blocked:'الميكروفون محظور. اسمح به من إعدادات المتصفح.',nohear:'لم أسمعك. اضغط على الميكروفون للمحاولة مجدداً.',offline:'لا يوجد إنترنت. الصوت يحتاج إلى اتصال. حاول لاحقاً.',netErr:'تعذر الوصول إلى خدمة الكلام. اضغط على الميكروفون لإعادة المحاولة.',wrong:'حدث خطأ. حاول مرة أخرى.',cleared:'تم مسح الذاكرة.',sleep:'الميكروفون مغلق. اضغط عليه عندما تريد التحدث.',open:'هل تريد فتح صفحة {x}؟',opening:'جارٍ الفتح…',cancel:'حسناً، سأبقى هنا.',pickYN:'من فضلك قل نعم أو لا.'},
+    fr:{arAcc:'Accent arabe',accFall:'Cet accent n\'est pas disponible sur ce téléphone. J\'utilise l\'arabe standard.',jdelq:'Supprimer votre dernière entrée du journal ?',jdel:'Supprimé.',jnolast:'Votre journal est encore vide.',jeditq:'Modifier votre dernière entrée en :',jedit:'Mis à jour.',jq:'Ajouter à mon journal ?',save:'Enregistrer',cancelB:'Annuler',saved:'Enregistré dans votre journal.',savedOff:'Enregistré sur ce téléphone. Synchronisation dès que vous êtes en ligne.',jfail:'Échec de l\'enregistrement. Réessayez.',jempty:'Votre journal est vide. Ajoutez ce que vous avez accompli ou dépensé aujourd\'hui.',jwhat:'Que dois-je écrire dans votre journal ?',nonotif:'Vous n\'avez aucune notification.',notifN:'Vous avez {n} notifications récentes.',kwin:'🏆 Réussite',klearnt:'📚 Appris',kmissed:'⏳ Manqué',kspend:'💸 Dépense',knote:'📝 Note',idle:'Touchez le micro et parlez',listening:'J\'écoute…',thinking:'Je réfléchis…',speaking:'Je parle… touchez le cercle pour interrompre',on:'Micro activé',paused:'Micro en pause',off:'Micro coupé',text:'Chat texte',end:'Fin',set:'⚙ Réglages',setT:'Réglages vocaux',auto:'Continuer à écouter après chaque réponse',rem:'Se souvenir de cette conversation',spk:'Répondre à voix haute',clr:'Effacer la mémoire maintenant',priv:'La reconnaissance vocale est faite par le service vocal de votre téléphone (souvent Google). Nous n\'enregistrons pas votre voix. Le micro n\'est actif que lorsque « Micro activé » est affiché.',ok:'OK',yes:'Oui',no:'Non',hello:'Bonjour ! Je suis votre professeur IA. Que voulez-vous apprendre aujourd\'hui ?',blocked:'Le micro est bloqué. Autorisez-le dans les réglages du navigateur.',nohear:'Je ne vous ai pas entendu. Touchez le micro pour réessayer.',offline:'Pas d\'internet. La voix nécessite une connexion.',netErr:'Le service vocal est injoignable. Touchez le micro pour réessayer.',wrong:'Une erreur s\'est produite. Réessayez.',cleared:'Mémoire effacée.',sleep:'Le micro est coupé. Touchez-le pour parler.',open:'Ouvrir la page {x} ?',opening:'Ouverture…',cancel:'D\'accord, je reste ici.',pickYN:'Dites oui ou non, s\'il vous plaît.'},
+    es:{arAcc:'Acento árabe',accFall:'Ese acento no está disponible en este teléfono. Uso árabe estándar.',jdelq:'¿Borrar tu última entrada del diario?',jdel:'Borrado.',jnolast:'Tu diario aún no tiene entradas.',jeditq:'Cambiar tu última entrada a:',jedit:'Actualizado.',jq:'¿Añadir a mi diario?',save:'Guardar',cancelB:'Cancelar',saved:'Guardado en tu diario.',savedOff:'Guardado en este teléfono. Se sincronizará cuando haya internet.',jfail:'No se pudo guardar. Inténtalo de nuevo.',jempty:'Tu diario está vacío. Añade lo que lograste o gastaste hoy.',jwhat:'¿Qué escribo en tu diario?',nonotif:'No tienes notificaciones.',notifN:'Tienes {n} notificaciones recientes.',kwin:'🏆 Logro',klearnt:'📚 Aprendí',kmissed:'⏳ Pendiente',kspend:'💸 Gasto',knote:'📝 Nota',idle:'Toca el micrófono y habla',listening:'Escuchando…',thinking:'Pensando…',speaking:'Hablando… toca el círculo para interrumpir',on:'Micrófono activado',paused:'Micrófono en pausa',off:'Micrófono apagado',text:'Chat de texto',end:'Terminar',set:'⚙ Ajustes',setT:'Ajustes de voz',auto:'Seguir escuchando después de cada respuesta',rem:'Recordar esta conversación',spk:'Responder en voz alta',clr:'Borrar la memoria ahora',priv:'El reconocimiento de voz lo hace el servicio de voz de tu teléfono (normalmente Google). No grabamos tu voz. El micrófono solo está activo cuando se muestra "Micrófono activado".',ok:'Listo',yes:'Sí',no:'No',hello:'¡Hola! Soy tu profesor de IA. ¿Qué quieres aprender hoy?',blocked:'El micrófono está bloqueado. Permítelo en los ajustes del navegador.',nohear:'No te oí. Toca el micrófono para intentarlo de nuevo.',offline:'Sin internet. La voz necesita conexión.',netErr:'No se pudo acceder al servicio de voz. Toca el micrófono para reintentar.',wrong:'Algo salió mal. Inténtalo de nuevo.',cleared:'Memoria borrada.',sleep:'El micrófono está apagado. Tócalo cuando quieras hablar.',open:'¿Abrir la página {x}?',opening:'Abriendo…',cancel:'Vale, me quedo aquí.',pickYN:'Di sí o no, por favor.'},
+    zh:{arAcc:'阿拉伯语口音',accFall:'此手机不支持该口音，将使用标准阿拉伯语。',jdelq:'要删除你最后一条日记吗？',jdel:'已删除。',jnolast:'你的日记还没有记录。',jeditq:'把最后一条改为：',jedit:'已更新。',jq:'要添加到我的日记吗？',save:'保存',cancelB:'取消',saved:'已保存到你的日记。',savedOff:'已保存在此手机，联网后会同步。',jfail:'保存失败，请重试。',jempty:'你的日记是空的。请添加今天的成就或花销。',jwhat:'我该在你的日记里写什么？',nonotif:'你没有通知。',notifN:'你有 {n} 条最近通知。',kwin:'🏆 成就',klearnt:'📚 学到',kmissed:'⏳ 错过',kspend:'💸 花销',knote:'📝 备注',idle:'点击麦克风并说话',listening:'正在听…',thinking:'思考中…',speaking:'正在说话… 点击圆圈可打断',on:'麦克风已开启',paused:'麦克风已暂停',off:'麦克风已关闭',text:'文字聊天',end:'结束',set:'⚙ 设置',setT:'语音设置',auto:'每次回答后继续聆听',rem:'记住本次对话',spk:'朗读回答',clr:'立即清除记忆',priv:'语音转文字由手机的语音服务完成（通常是 Google）。我们不会录制你的声音。只有显示“麦克风已开启”时麦克风才在工作。',ok:'完成',yes:'是',no:'否',hello:'你好！我是你的 AI 老师。今天想学什么？',blocked:'麦克风被禁用。请在浏览器设置中允许。',nohear:'我没听到。点击麦克风重试。',offline:'没有网络。语音需要联网。',netErr:'无法连接语音服务。点击麦克风重试。',wrong:'出错了，请重试。',cleared:'记忆已清除。',sleep:'麦克风已关闭。想说话时请点击它。',open:'要打开{x}页面吗？',opening:'正在打开…',cancel:'好的，我留在这里。',pickYN:'请说“是”或“否”。'}
   };
   const L = k => (LOC[L0()] || LOC.en)[k] || LOC.en[k] || k;
   /* voice navigation: needs an opening verb + a page word, then asks Yes/No */
@@ -135,7 +137,7 @@
   const YES = /(\bsave\b|احفظ|حفظ|enregistre|guarda|保存|\byes\b|\byeah\b|\bok\b|\bsure\b|نعم|أجل|ايوه|أيوه|\boui\b|\bsí\b|\bsi\b|是|好|对)/i;
   const NO = /(إلغاء|الغ|annule|cancela|取消|\bno\b|\bnope\b|\bcancel\b|لا\b|\bnon\b|不|否)/i;
   const PK = 'lne_voice2';
-  let prefs = {auto:true, rem:true, spk:true};
+  let prefs = {auto:true, rem:true, spk:true, arLang:'ar-SA'};
   try{ Object.assign(prefs, JSON.parse(localStorage.getItem(PK) || '{}')); }catch(e){}
   const savePrefs = () => { try{ localStorage.setItem(PK, JSON.stringify(prefs)); }catch(e){} };
   let cfg = null, built = false, rec = null, state = 'idle', token = 0, silence = 0, startLen = 0, pending = null, mode = 'ask';
@@ -145,6 +147,7 @@
     for(const id in set) $(id).textContent = L(set[id]);
     document.getElementById('voiceMode').dir = L0() === 'ar' ? 'rtl' : 'ltr';
     $('pAuto').checked = prefs.auto; $('pRem').checked = prefs.rem; $('pSpk').checked = prefs.spk;
+    $('vArRow').style.display = L0() === 'ar' ? 'flex' : 'none'; $('pArL').value = prefs.arLang || 'ar-SA'; $('vSetL').textContent = L('arAcc');
   }
   function set(st, text){
     state = st; $('voiceMode').className = st + (pending ? ' conf' : '');
@@ -201,7 +204,7 @@
     if(/(game|movie|cinema|fun|toy|لعبة|فيلم|سينما|jeu|film|juego|película|游戏|电影)/i.test(t)) return 'Fun';
     return 'Other';
   }
-  function draftRow(text){
+  function draftRow(text, hint){
     const t = String(text).trim().slice(0, 600);
     const num = t.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).match(/\d+(?:[.,]\d+)?/);
     const spend = /(spent|paid|spend|صرفت|دفعت|أنفقت|dépensé|depense|payé|paye|gasté|gaste|pagué|pague|花了|花费)/i.test(t) && num;
@@ -209,10 +212,15 @@
     if(spend){ row.kind = 'spend'; row.amount = parseFloat(num[0].replace(',', '.')); row.category = catOf(t); }
     else if(/(learn|learnt|learned|studied|تعلمت|درست|appris|j'ai étudié|aprendí|aprendi|estudié|学到|学了)/i.test(t)) row.kind = 'learnt';
     else if(/(missed|did not|didn't|forgot|failed to|لم أ|نسيت|فاتني|raté|oublié|n'ai pas|no hice|olvidé|olvide|没有|忘了)/i.test(t)) row.kind = 'missed';
+    if(hint){
+      if(hint.kind){ row.kind = hint.kind; }
+      if(row.kind === 'spend'){ row.amount = hint.amount != null ? hint.amount : (row.amount != null ? row.amount : null); row.category = hint.category || row.category || catOf(t); if(row.amount == null){ row.kind = 'win'; delete row.amount; delete row.category; } }
+      else { delete row.amount; delete row.category; }
+    }
     return row;
   }
-  function journalDraft(text){
-    const row = draftRow(text);
+  function journalDraft(text, hint){
+    const row = draftRow(text, hint);
     pending = { type: 'save', row };
     const label = L('k' + row.kind) + (row.kind === 'spend' ? ' · ' + row.amount + (localStorage.getItem('lne_journal_cur') ? ' ' + localStorage.getItem('lne_journal_cur') : '') : '');
     const q = L('jq') + '\n' + label + '\n' + row.body;
@@ -257,6 +265,55 @@
     const txt = list.length ? L('notifN').replace('{n}', list.length) + '\n' + list.map(n => '• ' + (n.title || '') + (n.body ? ': ' + n.body : '')).join('\n') : L('nonotif');
     $('vText').textContent = txt; speak(txt);
   }
+
+  const J_DEL = /((delete|remove|erase|undo)\s+(my\s+)?(last|latest)\s+(journal\s+)?(entry|note)|(احذف|امسح|أزل)\s+(آخر|اخر)\s+(إدخال|مدخل|ملاحظة|يومياتي)|(supprime|efface)\s+(ma\s+)?dernière\s+(entrée|note)|(elimina|borra)\s+(mi\s+)?última\s+(entrada|nota)|删除.{0,4}(最后|最近).{0,4}(一条|记录|日记))/i;
+  const J_EDIT_EN = /(change|edit|update|correct)\s+(my\s+)?(last|latest)\s+(journal\s+)?(entry|note)\s*(to|into|:)\s*(.+)$/i;
+  const J_EDIT_AR = /(عدل|غير|صحح)\s+(آخر|اخر)\s+(إدخال|مدخل|ملاحظة)\s*(إلى|الى|ل|:)\s*(.+)$/;
+  async function lastEntry(){
+    try{ const r = await cfg.sb.from('lne_journal').select('id,kind,body,amount,day').order('created_at', { ascending: false }).limit(1); if(r.error) return null; return (r.data && r.data[0]) || null; }catch(e){ return null; }
+  }
+  async function journalDelete(){
+    set('thinking', L('thinking'));
+    const e = await lastEntry();
+    if(state !== 'thinking') return;
+    if(!e){ set('idle', L('jnolast')); speak(L('jnolast')); return; }
+    pending = { type: 'del', id: e.id };
+    set('idle', L('jdelq') + '\n' + L('k' + e.kind) + (e.kind === 'spend' && e.amount != null ? ' · ' + e.amount : '') + '\n' + (e.body || ''));
+    showConfirm(true, 'del'); speak(L('jdelq'));
+  }
+  async function journalEdit(newText){
+    set('thinking', L('thinking'));
+    const e = await lastEntry();
+    if(state !== 'thinking') return;
+    if(!e){ set('idle', L('jnolast')); speak(L('jnolast')); return; }
+    const body = String(newText).trim().slice(0, 600);
+    pending = { type: 'edit', id: e.id, body: body };
+    set('idle', L('jeditq') + '\n' + body);
+    showConfirm(true, 'edit'); speak(L('jeditq') + ' ' + body);
+  }
+  async function runJournalOp(op){
+    await loadOff(); const uid = await myId();
+    if(window.LNE_OFF && uid) return await LNE_OFF.run(cfg.sb, uid, op);
+    const q = cfg.sb.from(op.table);
+    const r = op.t === 'delete' ? await q.delete().eq('id', op.id) : await q.update(op.row).eq('id', op.id);
+    return { error: r.error, queued: false };
+  }
+
+  /* a loosely worded sentence about the journal / spending / notifications: let the AI work out what is meant.
+     The AI only classifies; every change still needs the user's Save/Yes, and nothing is run from the AI's own words. */
+  const GATE = /(journal|diary|يومياتي|مذكرتي|دفتري|diario|日记|\bspent\b|\bspend\b|\bpaid\b|\bbought\b|expense|صرفت|دفعت|اشتريت|أنفقت|dépensé|payé|acheté|gasté|pagué|compré|花了|买了|notification|إشعار|اشعار|notificaci|通知)/i;
+  const KINDS = ['win', 'learnt', 'missed', 'spend'], CATS = ['Food', 'Transport', 'Study', 'Bills', 'Health', 'Fun', 'Savings', 'Other'];
+  async function aiIntent(said){
+    const prompt = 'Classify the user sentence for a learning app voice assistant. Reply with ONE JSON object only, no other text. Keys: "intent" is one of "journal_add" (user wants to record something in their journal: an achievement, something learned, something missed, or money spent), "journal_read" (asks for a summary or review of their journal or week), "notifications" (asks to hear their notifications), "none" (anything else, including general questions). For journal_add also give "kind" (win, learnt, missed or spend), "text" (the entry in the user\'s own words, max 200 characters), and for spend also "amount" (a number) and "category" (Food, Transport, Study, Bills, Health, Fun, Savings or Other). The sentence may be in English, Arabic, French, Spanish or Chinese. Sentence: ' + JSON.stringify(String(said).slice(0, 300));
+    try{
+      const resp = await fetch('/api/ask-ai', { method: 'POST', headers: await aiHeaders(cfg.sb), body: JSON.stringify({ prompt: prompt, maxTokens: 150, feature: 'journal-ask' }) });
+      const data = await resp.json(); if(data.error || !data.text) return null;
+      const m = String(data.text).match(/\{[\s\S]*\}/); if(!m) return null;
+      const o = JSON.parse(m[0]);
+      if(['journal_add', 'journal_read', 'notifications', 'none'].indexOf(o.intent) < 0) return null;
+      return o;
+    }catch(e){ return null; }
+  }
   function findNav(said){
     if(!VERB.test(said)) return null;
     const s = said.toLowerCase();
@@ -279,6 +336,14 @@
       const msg = r.error ? L('jfail') : L(r.queued ? 'savedOff' : 'saved');
       set('idle', msg); speak(msg); return;
     }
+    if(p.type === 'del' || p.type === 'edit'){
+      if(!yes){ set('idle', L('cancel')); return; }
+      set('thinking', L('thinking'));
+      let r = { error: true };
+      try{ r = await runJournalOp(p.type === 'del' ? { t: 'delete', table: 'lne_journal', id: p.id } : { t: 'update', table: 'lne_journal', id: p.id, row: { body: p.body } }); }catch(e){ r = { error: e }; }
+      const msg = r.error ? L('jfail') : L(p.type === 'del' ? 'jdel' : 'jedit');
+      set('idle', msg); speak(msg); return;
+    }
     if(yes){ set('idle', L('opening')); setTimeout(() => { location.href = p.u; }, 300); }
     else { set('idle', L('cancel')); }
   }
@@ -297,12 +362,28 @@
         return journalDraft(rest);
       }
       if(SPEND_START.test(said)) return journalDraft(said);
+      if(J_DEL.test(said)) return journalDelete();
+      const em = said.match(J_EDIT_EN) || said.match(J_EDIT_AR);
+      if(em) return journalEdit(em[em.length - 1]);
       if(J_READ.test(said)) return journalRead(said);
       if(N_READ.test(said)) return readNotifs();
     }
     const nav = findNav(said);
     if(nav){ $('vText').textContent = said; return askConfirm(nav); }
     set('thinking', said);
+    if(cfg.sb && GATE.test(said)){
+      const it = await aiIntent(said);
+      if(state !== 'thinking') return;
+      if(it && it.intent === 'journal_add' && it.text){
+        const hint = {};
+        if(KINDS.indexOf(it.kind) >= 0) hint.kind = it.kind;
+        const amt = parseFloat(it.amount); if(hint.kind === 'spend' && amt > 0 && amt < 1e9) hint.amount = amt;
+        if(CATS.indexOf(it.category) >= 0) hint.category = it.category;
+        return journalDraft(String(it.text), hint);
+      }
+      if(it && it.intent === 'journal_read') return journalRead(said);
+      if(it && it.intent === 'notifications') return readNotifs();
+    }
     let ans = null;
     try{ ans = await cfg.ask(said); }catch(e){ ans = null; }
     if(state !== 'thinking') return;
@@ -313,7 +394,7 @@
     mode = m || 'ask';
     stopSpeech(); stopRec();
     if(!navigator.onLine){ set('idle', L('offline')); return; }
-    const r = new SR(); r.lang = lang(); r.interimResults = false; r.maxAlternatives = 1; r.continuous = false;
+    const r = new SR(); r.lang = recLang(); r.interimResults = false; r.maxAlternatives = 1; r.continuous = false;
     rec = r; let got = '';
     r.onresult = e => { got = ''; for(let k = 0; k < e.results.length; k++) got += e.results[k][0].transcript; got = got.trim(); };
     r.onerror = e => {
@@ -321,6 +402,7 @@
       const er = e && e.error;
       if(er === 'not-allowed' || er === 'service-not-allowed'){ set('idle', L('blocked')); }
       else if(er === 'network'){ set('idle', L('netErr')); }
+      else if(er === 'language-not-supported' && prefs.arLang !== 'ar-SA'){ prefs.arLang = 'ar-SA'; savePrefs(); try{ $('pArL').value = 'ar-SA'; }catch(x){} set('idle', L('accFall')); }
       else if(er === 'no-speech' || er === 'aborted'){ r._silent = true; }
       else set('idle', L('nohear'));
     };
@@ -360,6 +442,7 @@
   $('vSet').onclick = () => { if(state === 'listening'){ stopRec(); set('idle'); } $('vSheet').style.display = 'block'; };
   $('vSetOk').onclick = () => { $('vSheet').style.display = 'none'; };
   $('pAuto').onchange = e => { prefs.auto = e.target.checked; savePrefs(); };
+  $('pArL').onchange = e => { prefs.arLang = e.target.value; savePrefs(); };
   $('pRem').onchange = e => { prefs.rem = e.target.checked; savePrefs(); };
   $('pSpk').onchange = e => { prefs.spk = e.target.checked; savePrefs(); if(!prefs.spk && state === 'speaking'){ stopSpeech(); set('idle'); } };
   $('vClr').onclick = () => { cfg.clear(); startLen = 0; try{ cfg.refresh && cfg.refresh(); }catch(e){} $('vSheet').style.display = 'none'; set('idle', L('cleared')); };
