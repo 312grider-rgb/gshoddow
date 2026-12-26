@@ -4,54 +4,60 @@
 (function(){
   'use strict';
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  var CSS = `  #voiceMode{position:fixed;inset:0;z-index:200;display:none;flex-direction:column;align-items:center;justify-content:space-between;padding:18px 16px 26px;background:linear-gradient(170deg,#F4F1EA,#D9D6D0 55%,#BEBAB2);color:#3A3630;text-align:center;--gold:#B8923A;--gold2:#E3C57A}
+  var CSS = `  #voiceMode{position:fixed;inset:0;z-index:200;display:none;flex-direction:column;align-items:center;justify-content:space-between;padding:18px 16px 26px;background:radial-gradient(120% 80% at 50% 0%,#17406B,#0A1228 70%);color:#EAF4FF;text-align:center;--gold:#E3C57A;--gold2:#B8923A;--cy:#6FE3FF}
   #voiceMode .vtop{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px}
-  #voiceMode .vbtn{white-space:nowrap;border:1.5px solid rgba(184,146,58,.55);background:rgba(255,255,255,.55);color:#5A4A22;border-radius:999px;padding:9px 14px;font:700 14px Inter,sans-serif;cursor:pointer;min-height:44px}
+  #voiceMode .vbtn{white-space:nowrap;border:1.5px solid rgba(111,227,255,.45);background:rgba(255,255,255,.08);color:#EAF4FF;border-radius:999px;padding:9px 14px;font:700 14px Inter,sans-serif;cursor:pointer;min-height:44px}
   #voiceMode .vmid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:safe center;min-height:0;padding:6px 0;width:100%;overflow-y:auto}
-  #voiceMode.conf #vWave{display:none}
-  #vPill{flex:none}
-  #vPill{white-space:nowrap;display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:6px 13px;font:700 13px Inter,sans-serif;background:rgba(255,255,255,.6);border:1.5px solid rgba(0,0,0,.12);color:#5b564c}
-  #vPill i{width:9px;height:9px;border-radius:50%;background:#9a958a;display:inline-block}
-  #voiceMode.listening #vPill{border-color:#2E9E6A;color:#1d6f49}#voiceMode.listening #vPill i{background:#2E9E6A;animation:vblink 1s infinite}
-  #voiceMode.thinking #vPill,#voiceMode.speaking #vPill{border-color:var(--gold);color:#7a5d17}#voiceMode.thinking #vPill i,#voiceMode.speaking #vPill i{background:var(--gold)}
+  #vPill{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:6px 13px;font:700 13px Inter,sans-serif;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.2);color:#B9CCE6}
+  #vPill i{width:9px;height:9px;border-radius:50%;background:#7D8DA8;display:inline-block}
+  #voiceMode.listening #vPill{border-color:#59E0A8;color:#8CF0C6}#voiceMode.listening #vPill i{background:#59E0A8;animation:vblink 1s infinite}
+  #voiceMode.thinking #vPill,#voiceMode.speaking #vPill{border-color:var(--cy);color:var(--cy)}#voiceMode.thinking #vPill i,#voiceMode.speaking #vPill i{background:var(--cy)}
   @keyframes vblink{50%{opacity:.25}}
-  #vBot{flex:none;width:100px;height:100px;border-radius:50%;margin:16px 0 4px;background:radial-gradient(circle at 35% 30%,#FFF6DC,var(--gold2) 40%,var(--gold) 78%,#8a6a22);box-shadow:0 0 0 8px rgba(184,146,58,.18),0 18px 36px rgba(60,45,10,.28);animation:vfloat 3.4s ease-in-out infinite;cursor:pointer}
-  #voiceMode.listening #vBot{box-shadow:0 0 0 12px rgba(46,158,106,.22),0 0 46px rgba(184,146,58,.7);animation:vlisten 1.4s ease-in-out infinite}
-  #voiceMode.speaking #vBot{animation:vtalk .55s ease-in-out infinite alternate}
-  #voiceMode.thinking #vBot{animation:vthink 1.2s linear infinite}
-  @keyframes vfloat{50%{transform:translateY(-7px)}}
-  @keyframes vlisten{50%{transform:scale(1.07)}}
-  @keyframes vtalk{to{transform:scale(1.05)}}
-  @keyframes vthink{50%{opacity:.65}}
-  #vWave{flex:none;display:flex;gap:5px;align-items:center;height:36px;margin:2px 0 6px}
-  #vWave span{flex:none;width:5px;height:8px;border-radius:3px;background:linear-gradient(var(--gold2),var(--gold));opacity:.45}
+  #vBot{flex:none;width:124px;height:136px;margin:8px 0 2px;transition:width .2s,height .2s;cursor:pointer;animation:vfloat 3.4s ease-in-out infinite;filter:drop-shadow(0 0 22px rgba(55,183,245,.55))}
+  #vBot svg,.lneBotFab svg{width:100%;height:100%;display:block}
+  .lneBot .eye{transform-box:fill-box;transform-origin:center;animation:vbl 4.5s infinite}
+  @keyframes vbl{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+  .lneBot .tip{animation:vtip 1.8s ease-in-out infinite}@keyframes vtip{50%{opacity:.35}}
+  #voiceMode.listening #vBot{animation:vlisten 1.2s ease-in-out infinite;filter:drop-shadow(0 0 26px rgba(89,224,168,.7))}
+  #voiceMode.listening .lneBot .eye{fill:#7CFFC4}
+  #voiceMode.thinking .lneBot .eyes{transform-box:fill-box;animation:vscan 1.1s ease-in-out infinite}
+  #voiceMode.thinking .lneBot .eye{fill:#C6B5FF}
+  #voiceMode.speaking .lneBot .mouth{transform-box:fill-box;transform-origin:center;animation:vtalk .34s ease-in-out infinite alternate}
+  @keyframes vfloat{50%{transform:translateY(-7px)}}@keyframes vlisten{50%{transform:scale(1.06)}}
+  @keyframes vscan{0%,100%{transform:translateX(-7px)}50%{transform:translateX(7px)}}
+  @keyframes vtalk{from{transform:scaleY(.4)}to{transform:scaleY(2.4)}}
+  #vWave{flex:none;display:flex;gap:5px;align-items:center;height:34px;margin:2px 0 6px}
+  #vWave span{flex:none;width:5px;height:8px;border-radius:3px;background:linear-gradient(var(--cy),var(--gold));opacity:.4}
   #voiceMode.listening #vWave span,#voiceMode.speaking #vWave span{opacity:1;animation:vbar .9s ease-in-out infinite}
   #vWave span:nth-child(2n){animation-delay:.15s!important}#vWave span:nth-child(3n){animation-delay:.3s!important}#vWave span:nth-child(5n){animation-delay:.45s!important}
-  @keyframes vbar{0%,100%{height:8px}50%{height:38px}}
-  #vState{flex:none;font-size:17px;font-weight:800;margin:4px 0 6px;color:#3A3630}
+  @keyframes vbar{0%,100%{height:8px}50%{height:32px}}
+  #voiceMode.conf #vWave,#voiceMode.conf #vState{display:none}
+  #voiceMode.conf #vBot{width:84px;height:92px}
+  #vState{flex:none;font-size:16px;font-weight:800;margin:4px 0 6px;color:#EAF4FF}
   body.lne-voice #lneSearchBtn{display:none!important}
-  #vText{flex:0 1 auto;min-height:2.6em;font-size:15px;line-height:1.55;max-width:460px;overflow:auto;color:#4a453c;padding:0 6px}
+  #vText{flex:0 1 auto;min-height:2.6em;font-size:15px;line-height:1.55;max-width:460px;overflow:auto;color:#B9D4EC;padding:0 6px;white-space:pre-line}
   #vConfirm{flex:none;display:none;gap:10px;margin-top:10px}#vConfirm button{min-width:96px}
-  #vConfirm .yes{background:linear-gradient(150deg,#E3C57A,#B8923A);color:#3a2d08}
-  #vMic{width:84px;height:84px;border-radius:50%;border:0;font-size:34px;color:#3a2d08;cursor:pointer;background:linear-gradient(150deg,#F1DB9E,#B8923A);box-shadow:0 0 0 8px rgba(184,146,58,.2),0 12px 24px rgba(60,45,10,.3)}
-  #voiceMode.listening #vMic{background:linear-gradient(150deg,#59C48F,#2E9E6A);color:#fff;box-shadow:0 0 0 10px rgba(46,158,106,.25)}
-  .vbar{display:flex;gap:10px;margin-top:14px;justify-content:center}
-  #vSheet{position:absolute;left:0;right:0;bottom:0;background:#FBF9F4;border-radius:22px 22px 0 0;padding:16px 18px 24px;text-align:left;box-shadow:0 -10px 30px rgba(0,0,0,.25);display:none;z-index:3}
-  #vSheet h3{margin:0 0 8px;font:800 17px Inter,sans-serif;color:#3A3630}
-  #vSheet label{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid rgba(0,0,0,.08);font:600 15px Inter,sans-serif;color:#3A3630}
-  #vSheet input[type=checkbox]{appearance:none;-webkit-appearance:none;width:46px;height:27px;border-radius:99px;background:#c9c4b8;position:relative;flex:none;cursor:pointer;transition:.2s}
+  #vConfirm .yes{background:linear-gradient(150deg,#F5DE9A,#B8923A);color:#3a2d08;border-color:transparent}
+  #vMic{width:76px;height:76px;border-radius:50%;border:0;font-size:30px;color:#fff;cursor:pointer;background:linear-gradient(150deg,#37B7F5,#1450C8);box-shadow:0 0 0 8px rgba(55,183,245,.18),0 0 26px rgba(55,183,245,.55)}
+  #voiceMode.listening #vMic{background:linear-gradient(150deg,#59E0A8,#1E9E6A);box-shadow:0 0 0 10px rgba(89,224,168,.22),0 0 30px rgba(89,224,168,.55)}
+  .vbar{display:flex;gap:10px;margin-top:12px;justify-content:center}
+  #vSheet{position:absolute;left:0;right:0;bottom:0;background:#0F1D3A;border-top:1px solid rgba(111,227,255,.35);border-radius:22px 22px 0 0;padding:16px 18px 24px;text-align:left;box-shadow:0 -10px 30px rgba(0,0,0,.5);display:none;z-index:3;color:#EAF4FF}
+  #vSheet h3{margin:0 0 8px;font:800 17px Inter,sans-serif;color:#EAF4FF}
+  #vSheet label{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.1);font:600 15px Inter,sans-serif;color:#EAF4FF}
+  #vSheet input[type=checkbox]{appearance:none;-webkit-appearance:none;width:46px;height:27px;border-radius:99px;background:#44526F;position:relative;flex:none;cursor:pointer;transition:.2s}
   #vSheet input[type=checkbox]::after{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:.2s}
-  #vSheet input[type=checkbox]:checked{background:var(--gold)}#vSheet input[type=checkbox]:checked::after{left:22px}
+  #vSheet input[type=checkbox]:checked{background:#2AA6E8}#vSheet input[type=checkbox]:checked::after{left:22px}
   [dir=rtl] #vSheet input[type=checkbox]::after{left:auto;right:3px}[dir=rtl] #vSheet input[type=checkbox]:checked::after{right:22px;left:auto}
-  #vSheet .vclear{margin-top:12px;width:100%;border:1.5px solid #c0564a;color:#a23b30;background:#fff;border-radius:12px;padding:11px;font:700 14px Inter,sans-serif;cursor:pointer}
-  #vSheet .vdone{margin-top:10px;width:100%;border:0;background:linear-gradient(150deg,#E3C57A,#B8923A);color:#3a2d08;border-radius:12px;padding:12px;font:800 15px Inter,sans-serif;cursor:pointer}
-  #vSheet small{display:block;margin-top:10px;color:#6b665b;font:500 12.5px/1.5 Inter,sans-serif}
+  #vSheet .vclear{margin-top:12px;width:100%;border:1.5px solid #E0766A;color:#FFB4AB;background:transparent;border-radius:12px;padding:11px;font:700 14px Inter,sans-serif;cursor:pointer}
+  #vSheet .vdone{margin-top:10px;width:100%;border:0;background:linear-gradient(150deg,#F5DE9A,#B8923A);color:#3a2d08;border-radius:12px;padding:12px;font:800 15px Inter,sans-serif;cursor:pointer}
+  #vSheet small{display:block;margin-top:10px;color:#9FB6D2;font:500 12.5px/1.5 Inter,sans-serif}
+  .lneBotFab{position:fixed!important;bottom:84px!important;right:16px!important;z-index:60!important;width:64px!important;height:64px!important;border-radius:50%!important;background:radial-gradient(circle,#17406B,#0A1E5C)!important;border:2px solid #6FE3FF!important;box-shadow:0 0 22px rgba(55,183,245,.7)!important;padding:6px 5px 0!important;overflow:hidden!important;cursor:pointer;animation:vfloat 3.4s ease-in-out infinite}
 `;
   var HTML = `<div id="voiceMode" role="dialog" aria-modal="true" aria-label="Live voice">
   <div class="vtop"><button class="vbtn" type="button" id="vText2">Text chat</button><button class="vbtn" type="button" id="vEnd">End</button></div>
   <div class="vmid">
     <span id="vPill" aria-live="polite"><i></i><span id="vPillT">Mic off</span></span>
-    <div id="vBot" role="button" aria-label="AI"></div>
+    <div id="vBot" role="button" aria-label="AI robot"></div>
     <div id="vWave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
     <div id="vState">Tap the microphone and speak</div>
     <div id="vText">Hello! I'm your AI Teacher. What would you like to learn today?</div>
@@ -74,17 +80,45 @@
 `;
   window.LNE_VOICE2 = { supported: !!SR, init: function(){}, open: function(){ return false; } };
   if(!SR) return;
+
+  function botSVG(p){
+    return '<svg class="lneBot" viewBox="0 0 200 220" aria-hidden="true"><defs>'+
+    '<linearGradient id="'+p+'sh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F7FAFF"/><stop offset=".55" stop-color="#C9D6E8"/><stop offset="1" stop-color="#8FA3C2"/></linearGradient>'+
+    '<linearGradient id="'+p+'vs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16315F"/><stop offset="1" stop-color="#050B1E"/></linearGradient>'+
+    '<linearGradient id="'+p+'gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F5DE9A"/><stop offset="1" stop-color="#B8923A"/></linearGradient>'+
+    '<radialGradient id="'+p+'ey"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#8FF0FF"/><stop offset="1" stop-color="#18B6F0"/></radialGradient>'+
+    '<filter id="'+p+'gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'+
+    '<rect x="97" y="14" width="6" height="26" rx="3" fill="url(#'+p+'gd)"/><circle class="tip" cx="100" cy="12" r="7" fill="#8FF0FF" filter="url(#'+p+'gl)"/>'+
+    '<rect x="14" y="88" width="20" height="46" rx="10" fill="url(#'+p+'gd)"/><rect x="166" y="88" width="20" height="46" rx="10" fill="url(#'+p+'gd)"/>'+
+    '<rect x="19" y="100" width="4" height="22" rx="2" fill="#8FF0FF" filter="url(#'+p+'gl)"/><rect x="177" y="100" width="4" height="22" rx="2" fill="#8FF0FF" filter="url(#'+p+'gl)"/>'+
+    '<path d="M100 38C58 38 30 62 30 104c0 36 26 58 70 58s70-22 70-58c0-42-28-66-70-66z" fill="url(#'+p+'sh)" stroke="#6E85AB" stroke-width="2"/>'+
+    '<path d="M100 62C68 62 48 78 48 104c0 26 20 40 52 40s52-14 52-40c0-26-20-42-52-42z" fill="url(#'+p+'vs)" stroke="#37B7F5" stroke-width="2"/>'+
+    '<path d="M62 82c12-10 30-14 52-12" stroke="#fff" stroke-opacity=".35" stroke-width="4" fill="none" stroke-linecap="round"/>'+
+    '<g class="eyes" filter="url(#'+p+'gl)"><ellipse class="eye" cx="76" cy="106" rx="11" ry="14" fill="url(#'+p+'ey)"/><ellipse class="eye" cx="124" cy="106" rx="11" ry="14" fill="url(#'+p+'ey)"/></g>'+
+    '<path class="mouth" d="M84 130q16 9 32 0" stroke="#8FF0FF" stroke-width="3.5" fill="none" stroke-linecap="round" filter="url(#'+p+'gl)"/>'+
+    '<rect x="80" y="160" width="40" height="12" rx="4" fill="#5E7396"/>'+
+    '<path d="M58 176h84c8 0 14 6 14 14v8H44v-8c0-8 6-14 14-14z" fill="url(#'+p+'sh)" stroke="#6E85AB" stroke-width="2"/>'+
+    '<circle cx="100" cy="188" r="6" fill="#8FF0FF" filter="url(#'+p+'gl)"/>'+
+    '<rect x="66" y="186" width="18" height="4" rx="2" fill="url(#'+p+'gd)"/><rect x="116" y="186" width="18" height="4" rx="2" fill="url(#'+p+'gd)"/></svg>';
+  }
+  /* the corner button on pages that have #aiTeacherFab: the robot replaces the emoji */
+  function dressFab(){
+    var f = document.getElementById('aiTeacherFab');
+    if(!f || f.getAttribute('data-bot')) return;
+    f.setAttribute('data-bot','1'); f.removeAttribute('style'); f.className = 'lneBotFab'; f.innerHTML = botSVG('fb'); f.setAttribute('aria-label','AI Teacher');
+    if(!document.getElementById('lneVoice2Css')){ var st = document.createElement('style'); st.id = 'lneVoice2Css'; st.textContent = CSS; document.head.appendChild(st); }
+  }
   var canSpeak = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
   const $ = id => document.getElementById(id);
   const LANGS = { en:'en-US', ar:'ar-SA', fr:'fr-FR', es:'es-ES', zh:'zh-CN' };
   const L0 = () => (window.LNE_I18N && LNE_I18N.lang) || localStorage.getItem('language') || 'en';
   const lang = () => LANGS[L0()] || 'en-US';
   const LOC = {
-    en:{idle:'Tap the microphone and speak',listening:'Listening…',thinking:'Thinking…',speaking:'Speaking… tap the circle to interrupt',on:'Microphone on',paused:'Mic paused',off:'Mic off',text:'Text chat',end:'End',set:'⚙ Settings',setT:'Voice settings',auto:'Keep listening after each answer',rem:'Remember this conversation',spk:'Reply out loud',clr:'Clear memory now',priv:'Speech-to-text is done by your phone\'s speech service (usually Google). We do not record your voice. The microphone is only on while the "Microphone on" label is showing.',ok:'Done',yes:'Yes',no:'No',hello:'Hello! I\'m your AI Teacher. What would you like to learn today?',blocked:'Microphone is blocked. Allow it in your browser settings.',nohear:'I could not hear you. Tap the microphone to try again.',offline:'No internet. Voice needs a connection. Please try again later.',netErr:'The speech service could not be reached. Tap the microphone to retry.',wrong:'Something went wrong. Please try again.',cleared:'Memory cleared.',sleep:'Mic is off. Tap the microphone when you want to talk.',open:'Open the {x} page?',opening:'Opening…',cancel:'Okay, I will stay here.',pickYN:'Please say yes or no.'},
-    ar:{idle:'اضغط على الميكروفون وتحدث',listening:'أستمع…',thinking:'أفكر…',speaking:'أتحدث… اضغط على الدائرة للمقاطعة',on:'الميكروفون يعمل',paused:'الميكروفون متوقف مؤقتاً',off:'الميكروفون مغلق',text:'محادثة نصية',end:'إنهاء',set:'⚙ الإعدادات',setT:'إعدادات الصوت',auto:'استمر في الاستماع بعد كل إجابة',rem:'تذكر هذه المحادثة',spk:'الرد بصوت عالٍ',clr:'مسح الذاكرة الآن',priv:'تحويل الكلام إلى نص يتم بواسطة خدمة الكلام في هاتفك (غالباً Google). نحن لا نسجل صوتك. الميكروفون يعمل فقط عندما تظهر عبارة "الميكروفون يعمل".',ok:'تم',yes:'نعم',no:'لا',hello:'مرحباً! أنا معلمك الذكي. ماذا تريد أن تتعلم اليوم؟',blocked:'الميكروفون محظور. اسمح به من إعدادات المتصفح.',nohear:'لم أسمعك. اضغط على الميكروفون للمحاولة مجدداً.',offline:'لا يوجد إنترنت. الصوت يحتاج إلى اتصال. حاول لاحقاً.',netErr:'تعذر الوصول إلى خدمة الكلام. اضغط على الميكروفون لإعادة المحاولة.',wrong:'حدث خطأ. حاول مرة أخرى.',cleared:'تم مسح الذاكرة.',sleep:'الميكروفون مغلق. اضغط عليه عندما تريد التحدث.',open:'هل تريد فتح صفحة {x}؟',opening:'جارٍ الفتح…',cancel:'حسناً، سأبقى هنا.',pickYN:'من فضلك قل نعم أو لا.'},
-    fr:{idle:'Touchez le micro et parlez',listening:'J\'écoute…',thinking:'Je réfléchis…',speaking:'Je parle… touchez le cercle pour interrompre',on:'Micro activé',paused:'Micro en pause',off:'Micro coupé',text:'Chat texte',end:'Fin',set:'⚙ Réglages',setT:'Réglages vocaux',auto:'Continuer à écouter après chaque réponse',rem:'Se souvenir de cette conversation',spk:'Répondre à voix haute',clr:'Effacer la mémoire maintenant',priv:'La reconnaissance vocale est faite par le service vocal de votre téléphone (souvent Google). Nous n\'enregistrons pas votre voix. Le micro n\'est actif que lorsque « Micro activé » est affiché.',ok:'OK',yes:'Oui',no:'Non',hello:'Bonjour ! Je suis votre professeur IA. Que voulez-vous apprendre aujourd\'hui ?',blocked:'Le micro est bloqué. Autorisez-le dans les réglages du navigateur.',nohear:'Je ne vous ai pas entendu. Touchez le micro pour réessayer.',offline:'Pas d\'internet. La voix nécessite une connexion.',netErr:'Le service vocal est injoignable. Touchez le micro pour réessayer.',wrong:'Une erreur s\'est produite. Réessayez.',cleared:'Mémoire effacée.',sleep:'Le micro est coupé. Touchez-le pour parler.',open:'Ouvrir la page {x} ?',opening:'Ouverture…',cancel:'D\'accord, je reste ici.',pickYN:'Dites oui ou non, s\'il vous plaît.'},
-    es:{idle:'Toca el micrófono y habla',listening:'Escuchando…',thinking:'Pensando…',speaking:'Hablando… toca el círculo para interrumpir',on:'Micrófono activado',paused:'Micrófono en pausa',off:'Micrófono apagado',text:'Chat de texto',end:'Terminar',set:'⚙ Ajustes',setT:'Ajustes de voz',auto:'Seguir escuchando después de cada respuesta',rem:'Recordar esta conversación',spk:'Responder en voz alta',clr:'Borrar la memoria ahora',priv:'El reconocimiento de voz lo hace el servicio de voz de tu teléfono (normalmente Google). No grabamos tu voz. El micrófono solo está activo cuando se muestra "Micrófono activado".',ok:'Listo',yes:'Sí',no:'No',hello:'¡Hola! Soy tu profesor de IA. ¿Qué quieres aprender hoy?',blocked:'El micrófono está bloqueado. Permítelo en los ajustes del navegador.',nohear:'No te oí. Toca el micrófono para intentarlo de nuevo.',offline:'Sin internet. La voz necesita conexión.',netErr:'No se pudo acceder al servicio de voz. Toca el micrófono para reintentar.',wrong:'Algo salió mal. Inténtalo de nuevo.',cleared:'Memoria borrada.',sleep:'El micrófono está apagado. Tócalo cuando quieras hablar.',open:'¿Abrir la página {x}?',opening:'Abriendo…',cancel:'Vale, me quedo aquí.',pickYN:'Di sí o no, por favor.'},
-    zh:{idle:'点击麦克风并说话',listening:'正在听…',thinking:'思考中…',speaking:'正在说话… 点击圆圈可打断',on:'麦克风已开启',paused:'麦克风已暂停',off:'麦克风已关闭',text:'文字聊天',end:'结束',set:'⚙ 设置',setT:'语音设置',auto:'每次回答后继续聆听',rem:'记住本次对话',spk:'朗读回答',clr:'立即清除记忆',priv:'语音转文字由手机的语音服务完成（通常是 Google）。我们不会录制你的声音。只有显示“麦克风已开启”时麦克风才在工作。',ok:'完成',yes:'是',no:'否',hello:'你好！我是你的 AI 老师。今天想学什么？',blocked:'麦克风被禁用。请在浏览器设置中允许。',nohear:'我没听到。点击麦克风重试。',offline:'没有网络。语音需要联网。',netErr:'无法连接语音服务。点击麦克风重试。',wrong:'出错了，请重试。',cleared:'记忆已清除。',sleep:'麦克风已关闭。想说话时请点击它。',open:'要打开{x}页面吗？',opening:'正在打开…',cancel:'好的，我留在这里。',pickYN:'请说“是”或“否”。'}
+    en:{jq:'Add to my journal?',save:'Save',cancelB:'Cancel',saved:'Saved to your journal.',savedOff:'Saved on this phone. It will sync when you are online.',jfail:'Could not save. Please try again.',jempty:'Your journal is empty. Add what you achieved or spent today.',jwhat:'What should I write in your journal?',nonotif:'You have no notifications.',notifN:'You have {n} recent notifications.',kwin:'🏆 Win',klearnt:'📚 Learnt',kmissed:'⏳ Missed',kspend:'💸 Spend',knote:'📝 Note',idle:'Tap the microphone and speak',listening:'Listening…',thinking:'Thinking…',speaking:'Speaking… tap the circle to interrupt',on:'Microphone on',paused:'Mic paused',off:'Mic off',text:'Text chat',end:'End',set:'⚙ Settings',setT:'Voice settings',auto:'Keep listening after each answer',rem:'Remember this conversation',spk:'Reply out loud',clr:'Clear memory now',priv:'Speech-to-text is done by your phone\'s speech service (usually Google). We do not record your voice. The microphone is only on while the "Microphone on" label is showing.',ok:'Done',yes:'Yes',no:'No',hello:'Hello! I\'m your AI Teacher. What would you like to learn today?',blocked:'Microphone is blocked. Allow it in your browser settings.',nohear:'I could not hear you. Tap the microphone to try again.',offline:'No internet. Voice needs a connection. Please try again later.',netErr:'The speech service could not be reached. Tap the microphone to retry.',wrong:'Something went wrong. Please try again.',cleared:'Memory cleared.',sleep:'Mic is off. Tap the microphone when you want to talk.',open:'Open the {x} page?',opening:'Opening…',cancel:'Okay, I will stay here.',pickYN:'Please say yes or no.'},
+    ar:{jq:'هل أضيف هذا إلى يومياتي؟',save:'حفظ',cancelB:'إلغاء',saved:'تم الحفظ في يومياتك.',savedOff:'تم الحفظ على هذا الهاتف وسيتم المزامنة عند الاتصال بالإنترنت.',jfail:'تعذر الحفظ. حاول مرة أخرى.',jempty:'يومياتك فارغة. أضف ما أنجزته أو أنفقته اليوم.',jwhat:'ماذا أكتب في يومياتك؟',nonotif:'ليس لديك إشعارات.',notifN:'لديك {n} إشعارات حديثة.',kwin:'🏆 إنجاز',klearnt:'📚 تعلمت',kmissed:'⏳ فاتني',kspend:'💸 مصروف',knote:'📝 ملاحظة',idle:'اضغط على الميكروفون وتحدث',listening:'أستمع…',thinking:'أفكر…',speaking:'أتحدث… اضغط على الدائرة للمقاطعة',on:'الميكروفون يعمل',paused:'الميكروفون متوقف مؤقتاً',off:'الميكروفون مغلق',text:'محادثة نصية',end:'إنهاء',set:'⚙ الإعدادات',setT:'إعدادات الصوت',auto:'استمر في الاستماع بعد كل إجابة',rem:'تذكر هذه المحادثة',spk:'الرد بصوت عالٍ',clr:'مسح الذاكرة الآن',priv:'تحويل الكلام إلى نص يتم بواسطة خدمة الكلام في هاتفك (غالباً Google). نحن لا نسجل صوتك. الميكروفون يعمل فقط عندما تظهر عبارة "الميكروفون يعمل".',ok:'تم',yes:'نعم',no:'لا',hello:'مرحباً! أنا معلمك الذكي. ماذا تريد أن تتعلم اليوم؟',blocked:'الميكروفون محظور. اسمح به من إعدادات المتصفح.',nohear:'لم أسمعك. اضغط على الميكروفون للمحاولة مجدداً.',offline:'لا يوجد إنترنت. الصوت يحتاج إلى اتصال. حاول لاحقاً.',netErr:'تعذر الوصول إلى خدمة الكلام. اضغط على الميكروفون لإعادة المحاولة.',wrong:'حدث خطأ. حاول مرة أخرى.',cleared:'تم مسح الذاكرة.',sleep:'الميكروفون مغلق. اضغط عليه عندما تريد التحدث.',open:'هل تريد فتح صفحة {x}؟',opening:'جارٍ الفتح…',cancel:'حسناً، سأبقى هنا.',pickYN:'من فضلك قل نعم أو لا.'},
+    fr:{jq:'Ajouter à mon journal ?',save:'Enregistrer',cancelB:'Annuler',saved:'Enregistré dans votre journal.',savedOff:'Enregistré sur ce téléphone. Synchronisation dès que vous êtes en ligne.',jfail:'Échec de l\'enregistrement. Réessayez.',jempty:'Votre journal est vide. Ajoutez ce que vous avez accompli ou dépensé aujourd\'hui.',jwhat:'Que dois-je écrire dans votre journal ?',nonotif:'Vous n\'avez aucune notification.',notifN:'Vous avez {n} notifications récentes.',kwin:'🏆 Réussite',klearnt:'📚 Appris',kmissed:'⏳ Manqué',kspend:'💸 Dépense',knote:'📝 Note',idle:'Touchez le micro et parlez',listening:'J\'écoute…',thinking:'Je réfléchis…',speaking:'Je parle… touchez le cercle pour interrompre',on:'Micro activé',paused:'Micro en pause',off:'Micro coupé',text:'Chat texte',end:'Fin',set:'⚙ Réglages',setT:'Réglages vocaux',auto:'Continuer à écouter après chaque réponse',rem:'Se souvenir de cette conversation',spk:'Répondre à voix haute',clr:'Effacer la mémoire maintenant',priv:'La reconnaissance vocale est faite par le service vocal de votre téléphone (souvent Google). Nous n\'enregistrons pas votre voix. Le micro n\'est actif que lorsque « Micro activé » est affiché.',ok:'OK',yes:'Oui',no:'Non',hello:'Bonjour ! Je suis votre professeur IA. Que voulez-vous apprendre aujourd\'hui ?',blocked:'Le micro est bloqué. Autorisez-le dans les réglages du navigateur.',nohear:'Je ne vous ai pas entendu. Touchez le micro pour réessayer.',offline:'Pas d\'internet. La voix nécessite une connexion.',netErr:'Le service vocal est injoignable. Touchez le micro pour réessayer.',wrong:'Une erreur s\'est produite. Réessayez.',cleared:'Mémoire effacée.',sleep:'Le micro est coupé. Touchez-le pour parler.',open:'Ouvrir la page {x} ?',opening:'Ouverture…',cancel:'D\'accord, je reste ici.',pickYN:'Dites oui ou non, s\'il vous plaît.'},
+    es:{jq:'¿Añadir a mi diario?',save:'Guardar',cancelB:'Cancelar',saved:'Guardado en tu diario.',savedOff:'Guardado en este teléfono. Se sincronizará cuando haya internet.',jfail:'No se pudo guardar. Inténtalo de nuevo.',jempty:'Tu diario está vacío. Añade lo que lograste o gastaste hoy.',jwhat:'¿Qué escribo en tu diario?',nonotif:'No tienes notificaciones.',notifN:'Tienes {n} notificaciones recientes.',kwin:'🏆 Logro',klearnt:'📚 Aprendí',kmissed:'⏳ Pendiente',kspend:'💸 Gasto',knote:'📝 Nota',idle:'Toca el micrófono y habla',listening:'Escuchando…',thinking:'Pensando…',speaking:'Hablando… toca el círculo para interrumpir',on:'Micrófono activado',paused:'Micrófono en pausa',off:'Micrófono apagado',text:'Chat de texto',end:'Terminar',set:'⚙ Ajustes',setT:'Ajustes de voz',auto:'Seguir escuchando después de cada respuesta',rem:'Recordar esta conversación',spk:'Responder en voz alta',clr:'Borrar la memoria ahora',priv:'El reconocimiento de voz lo hace el servicio de voz de tu teléfono (normalmente Google). No grabamos tu voz. El micrófono solo está activo cuando se muestra "Micrófono activado".',ok:'Listo',yes:'Sí',no:'No',hello:'¡Hola! Soy tu profesor de IA. ¿Qué quieres aprender hoy?',blocked:'El micrófono está bloqueado. Permítelo en los ajustes del navegador.',nohear:'No te oí. Toca el micrófono para intentarlo de nuevo.',offline:'Sin internet. La voz necesita conexión.',netErr:'No se pudo acceder al servicio de voz. Toca el micrófono para reintentar.',wrong:'Algo salió mal. Inténtalo de nuevo.',cleared:'Memoria borrada.',sleep:'El micrófono está apagado. Tócalo cuando quieras hablar.',open:'¿Abrir la página {x}?',opening:'Abriendo…',cancel:'Vale, me quedo aquí.',pickYN:'Di sí o no, por favor.'},
+    zh:{jq:'要添加到我的日记吗？',save:'保存',cancelB:'取消',saved:'已保存到你的日记。',savedOff:'已保存在此手机，联网后会同步。',jfail:'保存失败，请重试。',jempty:'你的日记是空的。请添加今天的成就或花销。',jwhat:'我该在你的日记里写什么？',nonotif:'你没有通知。',notifN:'你有 {n} 条最近通知。',kwin:'🏆 成就',klearnt:'📚 学到',kmissed:'⏳ 错过',kspend:'💸 花销',knote:'📝 备注',idle:'点击麦克风并说话',listening:'正在听…',thinking:'思考中…',speaking:'正在说话… 点击圆圈可打断',on:'麦克风已开启',paused:'麦克风已暂停',off:'麦克风已关闭',text:'文字聊天',end:'结束',set:'⚙ 设置',setT:'语音设置',auto:'每次回答后继续聆听',rem:'记住本次对话',spk:'朗读回答',clr:'立即清除记忆',priv:'语音转文字由手机的语音服务完成（通常是 Google）。我们不会录制你的声音。只有显示“麦克风已开启”时麦克风才在工作。',ok:'完成',yes:'是',no:'否',hello:'你好！我是你的 AI 老师。今天想学什么？',blocked:'麦克风被禁用。请在浏览器设置中允许。',nohear:'我没听到。点击麦克风重试。',offline:'没有网络。语音需要联网。',netErr:'无法连接语音服务。点击麦克风重试。',wrong:'出错了，请重试。',cleared:'记忆已清除。',sleep:'麦克风已关闭。想说话时请点击它。',open:'要打开{x}页面吗？',opening:'正在打开…',cancel:'好的，我留在这里。',pickYN:'请说“是”或“否”。'}
   };
   const L = k => (LOC[L0()] || LOC.en)[k] || LOC.en[k] || k;
   /* voice navigation: needs an opening verb + a page word, then asks Yes/No */
@@ -94,11 +128,12 @@
     {u:'skillstream-games.html', n:{en:'Games',ar:'الألعاب',fr:'Jeux',es:'Juegos',zh:'游戏'}, k:['games','game','الألعاب','jeux','juegos','游戏']},
     {u:'skillstream-profile.html', n:{en:'Profile',ar:'الملف الشخصي',fr:'Profil',es:'Perfil',zh:'个人资料'}, k:['profile','الملف','profil','perfil','个人资料']},
     {u:'skillstream-settings.html', n:{en:'Settings',ar:'الإعدادات',fr:'Réglages',es:'Ajustes',zh:'设置'}, k:['settings','الإعدادات','الاعدادات','réglages','paramètres','ajustes','设置']},
+    {u:'skillstream-notebook.html', n:{en:'Journal',ar:'اليوميات',fr:'Journal',es:'Diario',zh:'日记'}, k:['journal','يومياتي','اليوميات','مذكرتي','diario','日记']},
     {u:'skillstream-school-fees.html', n:{en:'Fees',ar:'الرسوم',fr:'Frais',es:'Cuotas',zh:'学费'}, k:['fees','الرسوم','frais','cuotas','学费']}
   ];
   const VERB = /(\bopen\b|go to|take me|افتح|اذهب|خذني|\bouvre|ouvrir|aller à|\bva à|\babre\b|abrir|ve a\b|llévame|打开|前往|去)/i;
-  const YES = /(\byes\b|\byeah\b|\bok\b|\bsure\b|نعم|أجل|ايوه|أيوه|\boui\b|\bsí\b|\bsi\b|是|好|对)/i;
-  const NO = /(\bno\b|\bnope\b|\bcancel\b|لا\b|\bnon\b|不|否)/i;
+  const YES = /(\bsave\b|احفظ|حفظ|enregistre|guarda|保存|\byes\b|\byeah\b|\bok\b|\bsure\b|نعم|أجل|ايوه|أيوه|\boui\b|\bsí\b|\bsi\b|是|好|对)/i;
+  const NO = /(إلغاء|الغ|annule|cancela|取消|\bno\b|\bnope\b|\bcancel\b|لا\b|\bnon\b|不|否)/i;
   const PK = 'lne_voice2';
   let prefs = {auto:true, rem:true, spk:true};
   try{ Object.assign(prefs, JSON.parse(localStorage.getItem(PK) || '{}')); }catch(e){}
@@ -123,7 +158,7 @@
   function stopRec(){ const r = rec; rec = null; try{ if(r) r.abort ? r.abort() : r.stop(); }catch(e){} }
   function show(t){ return String(t||'').replace(/\*\*|__|`/g,'').replace(/^#+\s*/gm,'').trim(); }
   function clean(t){ return String(t||'').replace(/[*_#`>|-]+/g,' ').replace(/\s+/g,' ').trim(); }
-  function showConfirm(on){ $('vConfirm').style.display = on ? 'flex' : 'none'; }
+  function showConfirm(on, type){ $('vConfirm').style.display = on ? 'flex' : 'none'; if(on){ $('vYes').textContent = L(type === 'save' ? 'save' : 'yes'); $('vNo').textContent = L(type === 'save' ? 'cancelB' : 'no'); } }
   function afterTalk(){
     if(prefs.auto && $('voiceMode').style.display === 'flex' && !pending){ listen(); }
     else if(pending){ listen('confirm'); }
@@ -143,6 +178,85 @@
       speechSynthesis.speak(u);
     })();
   }
+
+  /* ---- journal + notifications by voice (same lne_journal table as the Journal page) ---- */
+  const LN = {en:'English',ar:'Arabic',fr:'French',es:'Spanish',zh:'Simplified Chinese'};
+  const W_TRIG = /(\b(write|add|put|note|log|save|record)\b.{0,25}\b(journal|diary)\b|^\s*journal\s*[:,\-–]|(اكتب|سجل|أضف|اضف|دوّن|دون).{0,20}(يومياتي|يوميات|مذكرتي|دفتري)|(écris|ecris|ajoute|note|inscris).{0,25}\bjournal\b|(escribe|añade|anade|anota|apunta).{0,25}\bdiario\b|(写|记|寫|記|加).{0,8}日记)/i;
+  const SPEND_START = /^\s*(i\s+)?(spent|paid)\s+[\d٠-٩]|^\s*(صرفت|دفعت)\s*[\d٠-٩]|^\s*j['’]ai\s+(dépensé|depense|payé|paye)\s+\d|^\s*(gasté|gaste|pagué|pague)\s+\d|^\s*(我)?花了\s*\d/i;
+  const J_READ = /(how\s+(was|is|did)\s+my\s+(week|month|day|journal)|summari[sz]e\s+my\s+(week|journal|month)|read\s+my\s+journal|what\s+(did|have)\s+i\s+miss|what\s+i\s+missed|كيف كان أسبوعي|لخص.{0,10}(يومياتي|أسبوعي|مذكرتي)|اقرأ.{0,6}(يومياتي|مذكرتي)|ماذا فاتني|comment était ma semaine|résume.{0,12}(journal|semaine)|lis mon journal|qu['’]ai-je manqué|cómo fue mi semana|resume.{0,12}(diario|semana)|lee mi diario|qué me perdí|que me perdi|我这周|我这一周|总结.{0,6}(日记|本周|这周)|读.{0,4}日记|我错过了什么)/i;
+  const J_MISS = /(miss|فاتني|manqué|perdí|perdi|错过)/i;
+  const N_READ = /((read|check|show|any new|do i have).{0,15}notifications?|my notifications|(اقرأ|افتح|هل لدي).{0,12}(إشعاراتي|الإشعارات|اشعاراتي)|(lis|lire|vérifie|verifie).{0,15}notifications|(lee|leer|revisa).{0,15}notificaciones|(读|查看|看看).{0,6}通知)/i;
+  let awaitEntry = false;
+  const todayYmd = () => { const d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
+  const daysAgo = n => { const d = new Date(); d.setDate(d.getDate() - n); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
+  const uuid = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); });
+  function loadOff(){ return new Promise(res => { if(window.LNE_OFF) return res(); const sc = document.createElement('script'); sc.src = 'js/lne-offline.js'; sc.onload = res; sc.onerror = res; document.head.appendChild(sc); }); }
+  async function myId(){ try{ const r = await cfg.sb.auth.getSession(); return r.data && r.data.session ? r.data.session.user.id : ''; }catch(e){ return ''; } }
+  function catOf(t){
+    if(/(lunch|dinner|breakfast|food|snack|meal|غداء|عشاء|فطور|طعام|أكل|repas|déjeuner|dîner|comida|almuerzo|cena|饭|吃)/i.test(t)) return 'Food';
+    if(/(bus|taxi|fuel|petrol|transport|ride|مواصلات|بنزين|وقود|مترو|bus|essence|gasolina|车|交通)/i.test(t)) return 'Transport';
+    if(/(book|course|pen|notebook|school|study|كتاب|دورة|قلم|دفتر|livre|cours|libro|curso|书|课)/i.test(t)) return 'Study';
+    if(/(bill|rent|electric|water|internet|فاتورة|إيجار|كهرباء|facture|loyer|factura|alquiler|账单|房租)/i.test(t)) return 'Bills';
+    if(/(medicine|doctor|pharmacy|clinic|دواء|طبيب|صيدلية|médicament|médecin|medicina|médico|药|医)/i.test(t)) return 'Health';
+    if(/(game|movie|cinema|fun|toy|لعبة|فيلم|سينما|jeu|film|juego|película|游戏|电影)/i.test(t)) return 'Fun';
+    return 'Other';
+  }
+  function draftRow(text){
+    const t = String(text).trim().slice(0, 600);
+    const num = t.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).match(/\d+(?:[.,]\d+)?/);
+    const spend = /(spent|paid|spend|صرفت|دفعت|أنفقت|dépensé|depense|payé|paye|gasté|gaste|pagué|pague|花了|花费)/i.test(t) && num;
+    const row = { id: uuid(), kind: 'win', day: todayYmd(), body: t };
+    if(spend){ row.kind = 'spend'; row.amount = parseFloat(num[0].replace(',', '.')); row.category = catOf(t); }
+    else if(/(learn|learnt|learned|studied|تعلمت|درست|appris|j'ai étudié|aprendí|aprendi|estudié|学到|学了)/i.test(t)) row.kind = 'learnt';
+    else if(/(missed|did not|didn't|forgot|failed to|لم أ|نسيت|فاتني|raté|oublié|n'ai pas|no hice|olvidé|olvide|没有|忘了)/i.test(t)) row.kind = 'missed';
+    return row;
+  }
+  function journalDraft(text){
+    const row = draftRow(text);
+    pending = { type: 'save', row };
+    const label = L('k' + row.kind) + (row.kind === 'spend' ? ' · ' + row.amount + (localStorage.getItem('lne_journal_cur') ? ' ' + localStorage.getItem('lne_journal_cur') : '') : '');
+    const q = L('jq') + '\n' + label + '\n' + row.body;
+    set('idle', q); showConfirm(true, 'save');
+    speak(L('jq') + ' ' + row.body);
+  }
+  async function saveRow(row){
+    await loadOff(); const uid = await myId();
+    if(window.LNE_OFF && uid){ const r = await LNE_OFF.run(cfg.sb, uid, { t: 'insert', table: 'lne_journal', id: row.id, row: row }); return r; }
+    const r = await cfg.sb.from('lne_journal').insert(row); return { error: r.error, queued: false };
+  }
+  async function journalRead(said){
+    set('thinking', said);
+    let rows = [];
+    try{
+      const r = await cfg.sb.from('lne_journal').select('*').gte('day', daysAgo(29)).order('day', { ascending: false }).order('created_at', { ascending: false }).limit(300);
+      if(r.error) throw r.error; rows = r.data || [];
+    }catch(e){ if(state === 'thinking'){ set('idle', L('wrong')); } return; }
+    if(state !== 'thinking') return;
+    if(!rows.length){ set('idle', L('jempty')); speak(L('jempty')); return; }
+    const cur = localStorage.getItem('lne_journal_cur') || '';
+    let d = 'Currency: ' + (cur || '(not set)') + '\nENTRIES (newest first):\n', used = d.length;
+    rows.forEach(r => { const l = r.day + ' ' + r.kind + (r.kind === 'spend' ? ' ' + r.amount + ' ' + (r.category || '') : '') + ': ' + (r.body || '').slice(0, 200) + '\n'; if(used + l.length < 9000){ d += l; used += l.length; } });
+    const prompt = 'You are a warm, practical coach reading a personal journal. Entry kinds: win = something achieved, learnt = something learned, spend = money spent, missed = something the user meant to do but did not (be kind), note = free note. Use ONLY the journal data below. Do not invent facts. No investment, tax or legal advice. Reply in ' + (LN[L0()] || 'English') + '. This will be spoken aloud: plain sentences, no markdown, no lists, under 90 words. ' + (J_MISS.test(said) ? 'Focus on what the user missed or did not do in the last 7 days, and one gentle fix.' : 'Say how the week went (wins, things learnt, spending, anything missed) and give one concrete next step.') + '\n\nJOURNAL:\n' + d;
+    let ans = null;
+    try{
+      const resp = await fetch('/api/ask-ai', { method: 'POST', headers: await aiHeaders(cfg.sb), body: JSON.stringify({ prompt: prompt, maxTokens: 300, feature: 'journal-ask' }) });
+      const data = await resp.json(); if(!data.error && data.text) ans = String(data.text);
+    }catch(e){ ans = null; }
+    if(state !== 'thinking') return;
+    if(ans){ $('vText').textContent = show(ans); speak(ans); } else { set('idle', L('wrong')); }
+  }
+  async function readNotifs(){
+    set('thinking', L('thinking'));
+    let list = [];
+    try{
+      const uid = await myId();
+      const r = await cfg.sb.from('notifications').select('title,body,created_at').eq('user_id', uid).order('created_at', { ascending: false }).limit(5);
+      if(r.error) throw r.error; list = r.data || [];
+    }catch(e){ if(state === 'thinking'){ set('idle', L('wrong')); } return; }
+    if(state !== 'thinking') return;
+    const txt = list.length ? L('notifN').replace('{n}', list.length) + '\n' + list.map(n => '• ' + (n.title || '') + (n.body ? ': ' + n.body : '')).join('\n') : L('nonotif');
+    $('vText').textContent = txt; speak(txt);
+  }
   function findNav(said){
     if(!VERB.test(said)) return null;
     const s = said.toLowerCase();
@@ -154,9 +268,17 @@
     set('idle', q); $('vText').textContent = q; showConfirm(true);
     speak(q);
   }
-  function resolveConfirm(yes){
+  async function resolveConfirm(yes){
     const p = pending; pending = null; showConfirm(false);
     if(!p) return;
+    if(p.type === 'save'){
+      if(!yes){ set('idle', L('cancel')); return; }
+      set('thinking', L('thinking'));
+      let r = { error: true };
+      try{ r = await saveRow(p.row); }catch(e){ r = { error: e }; }
+      const msg = r.error ? L('jfail') : L(r.queued ? 'savedOff' : 'saved');
+      set('idle', msg); speak(msg); return;
+    }
     if(yes){ set('idle', L('opening')); setTimeout(() => { location.href = p.u; }, 300); }
     else { set('idle', L('cancel')); }
   }
@@ -165,6 +287,18 @@
       if(YES.test(said) && !NO.test(said)) return resolveConfirm(true);
       if(NO.test(said)) return resolveConfirm(false);
       set('idle', L('pickYN')); speak(L('pickYN')); return;
+    }
+    if(awaitEntry){ awaitEntry = false; return journalDraft(said); }
+    if(cfg.sb){
+      const wm = said.match(W_TRIG);
+      if(wm){
+        const rest = said.slice(wm.index + wm[0].length).replace(/^[\s:,\-–—]*(that|ان|أن|que|الذي)?[\s:,]*/i, '').trim();
+        if(!rest){ awaitEntry = true; set('idle', L('jwhat')); speak(L('jwhat')); return; }
+        return journalDraft(rest);
+      }
+      if(SPEND_START.test(said)) return journalDraft(said);
+      if(J_READ.test(said)) return journalRead(said);
+      if(N_READ.test(said)) return readNotifs();
     }
     const nav = findNav(said);
     if(nav){ $('vText').textContent = said; return askConfirm(nav); }
@@ -202,11 +336,11 @@
     try{ r.start(); set('listening'); }catch(e){ set('idle', L('wrong')); }
   }
   function open(){
-    build(); paint(); startLen = cfg.histLen(); pending = null; silence = 0; showConfirm(false);
+    build(); paint(); startLen = cfg.histLen(); pending = null; awaitEntry = false; silence = 0; showConfirm(false);
     $('voiceMode').style.display = 'flex'; document.body.classList.add('lne-voice'); set('idle', L('hello'));
   }
   function close(){
-    stopSpeech(); stopRec(); pending = null; showConfirm(false); $('vSheet').style.display = 'none';
+    stopSpeech(); stopRec(); pending = null; awaitEntry = false; showConfirm(false); $('vSheet').style.display = 'none';
     if(!prefs.rem && cfg.histLen() > startLen) cfg.trim(startLen);
     state = 'idle'; $('voiceMode').style.display = 'none'; document.body.classList.remove('lne-voice'); try{ cfg.refresh && cfg.refresh(); }catch(e){}
   }
@@ -231,10 +365,12 @@
 
   function build(){
     if(built) return; built = true;
-    var st = document.createElement('style'); st.id = 'lneVoice2Css'; st.textContent = CSS; document.head.appendChild(st);
+    if(!document.getElementById('lneVoice2Css')){ var st = document.createElement('style'); st.id = 'lneVoice2Css'; st.textContent = CSS; document.head.appendChild(st); }
     var w = document.createElement('div'); w.innerHTML = HTML; document.body.appendChild(w.firstElementChild);
+    $('vBot').innerHTML = botSVG('vb');
     bind(); late();
   }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', dressFab); else dressFab();
   window.LNE_VOICE2.init = function(c){ cfg = c; };
   window.LNE_VOICE2.open = function(){ if(!cfg) return false; open(); return true; };
 })();
