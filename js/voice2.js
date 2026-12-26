@@ -335,14 +335,20 @@
     };
     try{ r.start(); set('listening'); }catch(e){ set('idle', L('wrong')); }
   }
+  /* keep the screen on while the voice screen is open (Screen Wake Lock; no service worker, nothing stored) */
+  let wake = null;
+  async function keepAwake(){
+    try{ if('wakeLock' in navigator && !wake){ wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } }catch(e){ wake = null; }
+  }
+  function letSleep(){ try{ if(wake) wake.release(); }catch(e){} wake = null; }
   function open(){
     build(); paint(); startLen = cfg.histLen(); pending = null; awaitEntry = false; silence = 0; showConfirm(false);
-    $('voiceMode').style.display = 'flex'; document.body.classList.add('lne-voice'); set('idle', L('hello'));
+    $('voiceMode').style.display = 'flex'; document.body.classList.add('lne-voice'); keepAwake(); set('idle', L('hello'));
   }
   function close(){
     stopSpeech(); stopRec(); pending = null; awaitEntry = false; showConfirm(false); $('vSheet').style.display = 'none';
     if(!prefs.rem && cfg.histLen() > startLen) cfg.trim(startLen);
-    state = 'idle'; $('voiceMode').style.display = 'none'; document.body.classList.remove('lne-voice'); try{ cfg.refresh && cfg.refresh(); }catch(e){}
+    state = 'idle'; letSleep(); $('voiceMode').style.display = 'none'; document.body.classList.remove('lne-voice'); try{ cfg.refresh && cfg.refresh(); }catch(e){}
   }
   function bind(){
   $('vEnd').onclick = close;
@@ -359,7 +365,7 @@
   $('vClr').onclick = () => { cfg.clear(); startLen = 0; try{ cfg.refresh && cfg.refresh(); }catch(e){} $('vSheet').style.display = 'none'; set('idle', L('cleared')); };
   }
   function late(){
-  document.addEventListener('visibilitychange', () => { if(document.hidden && $('voiceMode').style.display === 'flex'){ stopSpeech(); stopRec(); set('idle'); } });
+  document.addEventListener('visibilitychange', () => { const on = $('voiceMode').style.display === 'flex'; if(document.hidden && on){ stopSpeech(); stopRec(); set('idle'); } else if(!document.hidden && on){ keepAwake(); } });
   document.addEventListener('keydown', e => { if(e.key === 'Escape' && $('voiceMode').style.display === 'flex') close(); });
   }
 
