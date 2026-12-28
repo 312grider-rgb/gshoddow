@@ -28,6 +28,7 @@
             L('book', 'My Journal', 'Write your day, spending and wins', 'skillstream-notebook.html'),
             L('quiz', 'Revise', 'Your flashcards due today', 'skillstream-revise.html'),
             L('ai', 'My Learning', 'Your goals and a path of steps to tick off', 'skillstream-engine.html'),
+            L('plan', 'LifeOS — Today', 'Your tasks and plan for today', 'skillstream-lifeos.html'),
             L('book', 'My courses', 'The courses you are taking', 'skillstream-courses.html'),
             L('library', 'Academic studies', 'School and university subjects', 'skillstream-academic.html')
           ] },
