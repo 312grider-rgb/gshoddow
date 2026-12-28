@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/i18n.js?v=1"></script>
+<link href="css/rtl.css?v=2" rel="stylesheet">
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('theme')||'light');}catch(e){}</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LifeOS — Learning Never Ends</title>
+<meta name="theme-color" content="#6B3A14">
+<script src="js/supabase.js"></script><script>window.supabase||document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.5/dist/umd/supabase.js"><\/script>')</script>
+<script src="js/lne-helpers.js"></script>
+<style>
+  :root{--bg:#ECEAE5;--pane:#F7F6F3;--line:#D6D2C8;--gold:#C9A55C;--gold2:#E2C98D;--goldd:#8f6f26;--ink:#2F2C27;--mut:#6d685e;--chip:#E8E5DC;--red:#A33A2B}
+  html[data-theme=dark]{--bg:#1d1c19;--pane:#272521;--line:#3a3732;--ink:#ECEAE5;--mut:#a8a399;--chip:#34312c;--goldd:#E2C98D}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:104px;min-height:100vh}
+  .wrap{max-width:640px;margin:0 auto;padding:18px 14px}
+  h1{margin:6px 0 2px;font-size:24px;font-weight:800}
+  .sub{color:var(--mut);font-size:14px;margin:0 0 6px}
+  .lc{background:var(--pane);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0;overflow-wrap:anywhere}
+  .lbl{font-size:11px;font-weight:800;letter-spacing:1.3px;color:var(--goldd);margin:0 0 8px;text-transform:uppercase}
+  .tk{display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid var(--line);min-width:0}
+  .tk:last-of-type{border-bottom:0}
+  .cb{appearance:none;-webkit-appearance:none;width:26px;height:26px;border-radius:8px;border:2px solid #B9B4A8;flex:none;cursor:pointer;position:relative;background:transparent}
+  .cb:checked{background:var(--gold);border-color:var(--gold)}
+  .cb:checked::after{content:"✓";position:absolute;left:4px;top:-2px;color:#fff;font-size:17px;font-weight:700}
+  .tt{flex:1 1 55%;min-width:0;font-weight:600;font-size:15px;line-height:1.35;cursor:pointer;background:none;border:0;text-align:start;color:inherit;font-family:inherit;padding:2px 0}
+  .tt.d{color:var(--mut);text-decoration:line-through}
+  .tag{font-size:11px;font-weight:700;color:var(--mut);background:var(--chip);border-radius:99px;padding:3px 9px;white-space:nowrap;flex:0 1 auto;max-width:34%;overflow:hidden;text-overflow:ellipsis}
+  .tag.od{color:#fff;background:var(--red)}
+  .tag.hi{color:#3b2f10;background:var(--gold2)}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .b{border:1.5px solid var(--gold);background:transparent;color:var(--goldd);border-radius:12px;padding:11px 16px;font:700 14px Inter,sans-serif;cursor:pointer;min-height:44px}
+  .b.g{background:linear-gradient(150deg,var(--gold2),var(--gold));color:#3b2f10;border-color:transparent}
+  .b.r{border-color:var(--red);color:var(--red)}
+  .b[disabled]{opacity:.55;cursor:default}
+  .bar{height:7px;border-radius:9px;background:var(--chip);margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold)}
+  .gl{margin:10px 0}.gl b{font-size:14.5px}.gl .tag{float:inline-end}
+  .empty{color:var(--mut);font-size:14px;line-height:1.5;padding:6px 0}
+  .link{color:var(--goldd);font-weight:700;font-size:13.5px;text-decoration:none;display:inline-block;margin-top:8px}
+  /* sheet */
+  #sh{position:fixed;inset:0;background:rgba(20,18,12,.5);display:none;z-index:300;align-items:flex-end;justify-content:center}
+  #sh.on{display:flex}
+  .sheet{background:var(--pane);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 16px 22px}
+  .sheet h2{margin:0 0 10px;font-size:20px}
+  .sheet label{display:block;font-size:11px;font-weight:800;letter-spacing:1.2px;color:var(--goldd);margin:14px 0 6px;text-transform:uppercase}
+  .sheet input[type=text],.sheet input[type=date],.sheet textarea,.sheet select{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12px;font:inherit;font-size:15px;background:var(--bg);color:var(--ink)}
+  .sheet textarea{min-height:66px;resize:vertical}
+  .seg{display:flex;gap:8px;flex-wrap:wrap}
+  .seg .b{padding:9px 14px;min-height:40px}.seg .b.on{background:linear-gradient(150deg,var(--gold2),var(--gold));color:#3b2f10;border-color:transparent}
+  .ai{border-top:1px solid var(--line);margin-top:16px;padding-top:12px;font-size:13.5px;color:var(--mut);line-height:1.5}
+  .st{display:flex;gap:10px;align-items:center;padding:7px 0;font-size:14.5px;font-weight:600}
+  .st input{width:20px;height:20px;accent-color:var(--gold)}
+  body.shopen #lneSearchBtn{display:none!important}
+  #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:92px;background:#2F2C27;color:#fff;padding:11px 16px;border-radius:12px;font:600 14px Inter,sans-serif;z-index:400;display:none;max-width:90%;text-align:center}
+  #toast.on{display:block}
+  .spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-inline-end:6px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 id="hi">…</h1>
+  <p class="sub" id="sub"></p>
+
+  <section class="lc" aria-labelledby="l1">
+    <p class="lbl" id="l1" data-t="focus"></p>
+    <div id="today"></div>
+    <div class="row"><button class="b" id="addBtn" type="button" data-t="addTask"></button><button class="b g" id="planBtn" type="button" data-t="plan"></button></div>
+  </section>
+
+  <section class="lc" id="planBox" style="display:none" aria-live="polite"></section>
+
+  <section class="lc" id="nextBox" style="display:none"></section>
+
+  <section class="lc" id="laterBox" style="display:none">
+    <p class="lbl" data-t="later"></p><div id="later"></div>
+    <div class="row" id="laterMoreRow" style="display:none"><button class="b" id="laterMore" type="button"></button></div>
+  </section>
+
+  <section class="lc" aria-labelledby="l4">
+    <p class="lbl" id="l4" data-t="goals"></p>
+    <div id="goals"></div>
+    <a class="link" href="skillstream-engine.html" data-t="openLearning"></a>
+  </section>
+</div>
+
+<div id="sh" role="dialog" aria-modal="true"><div class="sheet" id="shBody"></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="js/nav.js" defer></script>
+<script>
+(function(){
+'use strict';
+var SUPABASE_URL='https://vauudtedojtcveiqajlr.supabase.co',SUPABASE_KEY='sb_publishable_mKrbrP7s7BLQgb6u0IQ8xg_wn--izVE';
+var sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+var $=function(i){return document.getElementById(i)};
+var LN={en:'English',ar:'Arabic',fr:'French',es:'Spanish',zh:'Simplified Chinese'};
+var LANG=(function(){var l='en';try{l=(window.LNE_I18N&&LNE_I18N.lang)||localStorage.getItem('language')||'en'}catch(e){}return LN[l]?l:'en'})();
+document.documentElement.dir=LANG==='ar'?'rtl':'ltr';document.documentElement.lang=LANG;
+var LOC={
+en:{hiM:'Good morning, {n}',hiA:'Good afternoon, {n}',hiE:'Good evening, {n}',sub0:'Nothing is planned for today.',sub1:'1 thing for today.',subN:'{n} things for today.',focus:"Today's focus",addTask:'＋ Add a task',plan:'✨ Plan my day',later:'Later',showAll:'Show all',showLess:'Show less',goals:'Active goals',openLearning:'Open My Learning ›',noGoals:'No active goals yet. You can create one in My Learning.',steps:'{a} of {b} steps',empty:'Nothing planned for today. Add a task or tap Plan my day.',overdue:'Overdue',high:'High',next:'Next best step',nextTxt:'The next step on “{g}” is: {s}',addToday:'Add to today',notNow:'Not now',newTask:'New task',editTask:'Edit task',task:'Task',when:'When',today:'Today',tomorrow:'Tomorrow',pick:'Pick a date',none:'No date',priority:'Priority',low:'Low',normal:'Normal',goal:'Link to a goal (optional)',noGoal:'No goal',notes:'Notes (optional)',save:'Save task',cancel:'Cancel',del:'Delete',delSure:'Tap again to delete',aiHelp:'Ask AI to split this into smaller steps. You review them before anything is added.',breakBtn:'✨ Break into steps',thinking:'Thinking…',addSteps:'Add these steps',added:'{n} tasks added.',saved:'Saved.',deleted:'Deleted.',failed:'Could not save. Please try again.',aiFail:'The AI is not available right now. Please try again.',needTitle:'Please write a task first.',planTitle:'Suggested focus for today',setFocus:"Set as today's focus",planDone:'Today’s focus updated.',noOpen:'You have no open tasks to plan. Add one first.',loadFail:'Could not load your tasks.',done:'done'},
+ar:{hiM:'صباح الخير، {n}',hiA:'مساء الخير، {n}',hiE:'مساء الخير، {n}',sub0:'لا يوجد شيء مخطط لليوم.',sub1:'مهمة واحدة لليوم.',subN:'{n} مهام لليوم.',focus:'تركيز اليوم',addTask:'＋ أضف مهمة',plan:'✨ خطط ليومي',later:'لاحقاً',showAll:'عرض الكل',showLess:'عرض أقل',goals:'الأهداف النشطة',openLearning:'افتح تعلمي ›',noGoals:'لا توجد أهداف نشطة بعد. يمكنك إنشاء هدف في «تعلمي».',steps:'{a} من {b} خطوات',empty:'لا شيء مخطط لليوم. أضف مهمة أو اضغط «خطط ليومي».',overdue:'متأخرة',high:'عالية',next:'أفضل خطوة تالية',nextTxt:'الخطوة التالية في «{g}» هي: {s}',addToday:'أضف إلى اليوم',notNow:'ليس الآن',newTask:'مهمة جديدة',editTask:'تعديل المهمة',task:'المهمة',when:'متى',today:'اليوم',tomorrow:'غداً',pick:'اختر تاريخاً',none:'بلا تاريخ',priority:'الأولوية',low:'منخفضة',normal:'عادية',goal:'اربطها بهدف (اختياري)',noGoal:'بدون هدف',notes:'ملاحظات (اختياري)',save:'حفظ المهمة',cancel:'إلغاء',del:'حذف',delSure:'اضغط مرة أخرى للحذف',aiHelp:'اطلب من الذكاء الاصطناعي تقسيمها إلى خطوات أصغر. ستراجعها قبل إضافة أي شيء.',breakBtn:'✨ قسّمها إلى خطوات',thinking:'أفكر…',addSteps:'أضف هذه الخطوات',added:'تمت إضافة {n} مهام.',saved:'تم الحفظ.',deleted:'تم الحذف.',failed:'تعذر الحفظ. حاول مرة أخرى.',aiFail:'الذكاء الاصطناعي غير متاح الآن. حاول مرة أخرى.',needTitle:'اكتب المهمة أولاً.',planTitle:'التركيز المقترح لليوم',setFocus:'اجعلها تركيز اليوم',planDone:'تم تحديث تركيز اليوم.',noOpen:'ليس لديك مهام مفتوحة للتخطيط. أضف مهمة أولاً.',loadFail:'تعذر تحميل مهامك.',done:'تم'},
+fr:{hiM:'Bonjour, {n}',hiA:'Bon après-midi, {n}',hiE:'Bonsoir, {n}',sub0:'Rien de prévu pour aujourd’hui.',sub1:'1 chose pour aujourd’hui.',subN:'{n} choses pour aujourd’hui.',focus:'Priorités du jour',addTask:'＋ Ajouter une tâche',plan:'✨ Planifier ma journée',later:'Plus tard',showAll:'Tout afficher',showLess:'Afficher moins',goals:'Objectifs actifs',openLearning:'Ouvrir Mon apprentissage ›',noGoals:'Aucun objectif actif. Vous pouvez en créer un dans Mon apprentissage.',steps:'{a} sur {b} étapes',empty:'Rien de prévu aujourd’hui. Ajoutez une tâche ou touchez Planifier ma journée.',overdue:'En retard',high:'Haute',next:'Meilleure prochaine étape',nextTxt:'La prochaine étape de « {g} » : {s}',addToday:'Ajouter à aujourd’hui',notNow:'Pas maintenant',newTask:'Nouvelle tâche',editTask:'Modifier la tâche',task:'Tâche',when:'Quand',today:'Aujourd’hui',tomorrow:'Demain',pick:'Choisir une date',none:'Sans date',priority:'Priorité',low:'Basse',normal:'Normale',goal:'Lier à un objectif (facultatif)',noGoal:'Aucun objectif',notes:'Notes (facultatif)',save:'Enregistrer',cancel:'Annuler',del:'Supprimer',delSure:'Touchez encore pour supprimer',aiHelp:'Demandez à l’IA de la découper en petites étapes. Vous les relisez avant tout ajout.',breakBtn:'✨ Découper en étapes',thinking:'Réflexion…',addSteps:'Ajouter ces étapes',added:'{n} tâches ajoutées.',saved:'Enregistré.',deleted:'Supprimé.',failed:'Échec de l’enregistrement. Réessayez.',aiFail:'L’IA n’est pas disponible pour le moment. Réessayez.',needTitle:'Écrivez d’abord une tâche.',planTitle:'Priorités suggérées pour aujourd’hui',setFocus:'Définir comme priorités du jour',planDone:'Priorités du jour mises à jour.',noOpen:'Aucune tâche ouverte à planifier. Ajoutez-en une.',loadFail:'Impossible de charger vos tâches.',done:'fait'},
+es:{hiM:'Buenos días, {n}',hiA:'Buenas tardes, {n}',hiE:'Buenas noches, {n}',sub0:'No hay nada planeado para hoy.',sub1:'1 cosa para hoy.',subN:'{n} cosas para hoy.',focus:'Enfoque de hoy',addTask:'＋ Añadir tarea',plan:'✨ Planear mi día',later:'Más tarde',showAll:'Ver todo',showLess:'Ver menos',goals:'Metas activas',openLearning:'Abrir Mi aprendizaje ›',noGoals:'Aún no hay metas activas. Puedes crear una en Mi aprendizaje.',steps:'{a} de {b} pasos',empty:'Nada planeado para hoy. Añade una tarea o toca Planear mi día.',overdue:'Atrasada',high:'Alta',next:'Mejor siguiente paso',nextTxt:'El siguiente paso de «{g}» es: {s}',addToday:'Añadir a hoy',notNow:'Ahora no',newTask:'Nueva tarea',editTask:'Editar tarea',task:'Tarea',when:'Cuándo',today:'Hoy',tomorrow:'Mañana',pick:'Elegir fecha',none:'Sin fecha',priority:'Prioridad',low:'Baja',normal:'Normal',goal:'Vincular a una meta (opcional)',noGoal:'Sin meta',notes:'Notas (opcional)',save:'Guardar tarea',cancel:'Cancelar',del:'Eliminar',delSure:'Toca otra vez para eliminar',aiHelp:'Pide a la IA que la divida en pasos pequeños. Los revisas antes de añadir nada.',breakBtn:'✨ Dividir en pasos',thinking:'Pensando…',addSteps:'Añadir estos pasos',added:'{n} tareas añadidas.',saved:'Guardado.',deleted:'Eliminado.',failed:'No se pudo guardar. Inténtalo de nuevo.',aiFail:'La IA no está disponible ahora. Inténtalo de nuevo.',needTitle:'Escribe primero una tarea.',planTitle:'Enfoque sugerido para hoy',setFocus:'Fijar como enfoque de hoy',planDone:'Enfoque de hoy actualizado.',noOpen:'No tienes tareas abiertas para planear. Añade una.',loadFail:'No se pudieron cargar tus tareas.',done:'hecho'},
+zh:{hiM:'早上好，{n}',hiA:'下午好，{n}',hiE:'晚上好，{n}',sub0:'今天没有安排。',sub1:'今天有 1 件事。',subN:'今天有 {n} 件事。',focus:'今日重点',addTask:'＋ 添加任务',plan:'✨ 规划我的一天',later:'稍后',showAll:'显示全部',showLess:'收起',goals:'进行中的目标',openLearning:'打开“我的学习” ›',noGoals:'还没有进行中的目标。你可以在“我的学习”里创建。',steps:'{a}/{b} 步',empty:'今天没有安排。添加任务，或点“规划我的一天”。',overdue:'已逾期',high:'高',next:'最佳下一步',nextTxt:'“{g}”的下一步是：{s}',addToday:'加入今天',notNow:'以后再说',newTask:'新任务',editTask:'编辑任务',task:'任务',when:'时间',today:'今天',tomorrow:'明天',pick:'选择日期',none:'无日期',priority:'优先级',low:'低',normal:'普通',goal:'关联目标（可选）',noGoal:'不关联',notes:'备注（可选）',save:'保存任务',cancel:'取消',del:'删除',delSure:'再点一次确认删除',aiHelp:'让 AI 把它拆成小步骤。添加前由你确认。',breakBtn:'✨ 拆分成步骤',thinking:'思考中…',addSteps:'添加这些步骤',added:'已添加 {n} 个任务。',saved:'已保存。',deleted:'已删除。',failed:'保存失败，请重试。',aiFail:'AI 暂时不可用，请重试。',needTitle:'请先写下任务。',planTitle:'今日建议重点',setFocus:'设为今日重点',planDone:'今日重点已更新。',noOpen:'没有可规划的未完成任务，请先添加。',loadFail:'无法加载任务。',done:'完成'}
+};
+function T(k,v){var s=(LOC[LANG]&&LOC[LANG][k])||LOC.en[k]||k;if(v)for(var x in v)s=s.split('{'+x+'}').join(v[x]);return s}
+document.querySelectorAll('[data-t]').forEach(function(e){e.textContent=T(e.getAttribute('data-t'))});
+
+var sess=null,tasks=[],doneToday=[],goals=[],steps=[],showAllLater=false,hideNext=false,pendingDel=null,editing=null;
+function pad(n){return('0'+n).slice(-2)}
+function ymd(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function addDays(n){var d=new Date();d.setDate(d.getDate()+n);return ymd(d)}
+var TODAY=ymd(new Date());
+function toast(m){var t=$('toast');t.textContent=m;t.className='on';clearTimeout(toast._t);toast._t=setTimeout(function(){t.className=''},2600)}
+function errMsg(e){var m=String((e&&e.message)||'');if(/500 tasks/.test(m))return m;return T('failed')}
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function goalName(id){for(var i=0;i<goals.length;i++)if(goals[i].id===id)return goals[i].subject;return ''}
+function prio(t){return t.priority||2}
+function sortT(a,b){return prio(b)-prio(a)||String(a.due_date||'9999').localeCompare(String(b.due_date||'9999'))||String(a.created_at||'').localeCompare(String(b.created_at||''))}
+
+async function ask(prompt,max,feature){
+  var r=await fetch('/api/ask-ai',{method:'POST',headers:await aiHeaders(sb),body:JSON.stringify({prompt:prompt,maxTokens:max,feature:feature})});
+  var d;try{d=await r.json()}catch(e){throw new Error(T('aiFail'))}
+  if(d.error||!d.text)throw new Error(d.error||T('aiFail'));return String(d.text);
+}
+function parseJ(text,o,c){var a=text.indexOf(o),b=text.lastIndexOf(c);if(a<0||b<=a)return null;try{return JSON.parse(text.slice(a,b+1))}catch(e){return null}}
+
+async function load(){
+  var start=new Date();start.setHours(0,0,0,0);
+  var res=await Promise.all([
+    sb.from('lne_tasks').select('id,title,notes,due_date,priority,status,goal_id,milestone_id,done_at,created_at').eq('status','open').order('created_at',{ascending:false}).limit(300),
+    sb.from('lne_tasks').select('id,title,notes,due_date,priority,status,goal_id,milestone_id,done_at,created_at').eq('status','done').gte('done_at',start.toISOString()).limit(50),
+    sb.from('learning_goals').select('id,subject,deadline').eq('status','active').order('created_at',{ascending:true}).limit(10),
+    sb.from('goal_milestones').select('id,goal_id,position,title,done').order('position',{ascending:true}).limit(200)
+  ]);
+  if(res[0].error){toast(T('loadFail'));tasks=[]}else tasks=res[0].data||[];
+  doneToday=(res[1].data)||[];goals=(res[2].data)||[];
+  var ids={};goals.forEach(function(g){ids[g.id]=1});
+  steps=((res[3].data)||[]).filter(function(s){return ids[s.goal_id]});
+  render();
+}
+
+function taskRow(t,isDone){
+  var row=el('div','tk');
+  var cb=el('input','cb');cb.type='checkbox';cb.checked=!!isDone;cb.setAttribute('aria-label',T('done'));
+  cb.onchange=function(){toggle(t,cb)};
+  var title=el('button','tt'+(isDone?' d':''),t.title);title.type='button';title.onclick=function(){openSheet(t)};
+  row.appendChild(cb);row.appendChild(title);
+  if(!isDone){
+    if(t.due_date&&t.due_date<TODAY)row.appendChild(el('span','tag od',T('overdue')));
+    else if(prio(t)===3)row.appendChild(el('span','tag hi',T('high')));
+    else if(t.goal_id&&goalName(t.goal_id))row.appendChild(el('span','tag',goalName(t.goal_id).slice(0,18)));
+    else if(t.due_date&&t.due_date>TODAY)row.appendChild(el('span','tag',t.due_date.slice(5)));
+  }
+  return row;
+}
+function render(){
+  var name='';try{var u=sess.user;name=(u.user_metadata&&(u.user_metadata.full_name||u.user_metadata.name))||''}catch(e){}
+  name=String(name).split(' ')[0]||'';
+  var h=new Date().getHours(),k=h<12?'hiM':(h<18?'hiA':'hiE');
+  var hi=T(k,{n:name}).replace(/[,،]\s*$/,'').replace(/\s+,/,',');if(!name)hi=hi.replace(/[,،]\s*$/,'');
+  $('hi').textContent=hi;
+  var todayList=tasks.filter(function(t){return t.due_date&&t.due_date<=TODAY}).sort(sortT);
+  var later=tasks.filter(function(t){return !t.due_date||t.due_date>TODAY}).sort(sortT);
+  $('sub').textContent=todayList.length===0?T('sub0'):(todayList.length===1?T('sub1'):T('subN',{n:todayList.length}));
+  var box=$('today');box.textContent='';
+  if(!todayList.length&&!doneToday.length)box.appendChild(el('div','empty',T('empty')));
+  todayList.forEach(function(t){box.appendChild(taskRow(t,false))});
+  doneToday.forEach(function(t){box.appendChild(taskRow(t,true))});
+  // later
+  $('laterBox').style.display=later.length?'block':'none';
+  var lb=$('later');lb.textContent='';var shown=showAllLater?later:later.slice(0,6);
+  shown.forEach(function(t){lb.appendChild(taskRow(t,false))});
+  $('laterMoreRow').style.display=later.length>6?'flex':'none';$('laterMore').textContent=showAllLater?T('showLess'):T('showAll');
+  renderNext();renderGoals();
+}
+function renderNext(){
+  var box=$('nextBox'),cand=null;
+  if(!hideNext){
+    var gs=goals.slice().sort(function(a,b){return String(a.deadline||'9999').localeCompare(String(b.deadline||'9999'))});
+    outer:for(var i=0;i<gs.length;i++){
+      var ss=steps.filter(function(s){return s.goal_id===gs[i].id&&!s.done}).sort(function(a,b){return a.position-b.position});
+      if(ss.length){
+        var taken=tasks.some(function(t){return t.milestone_id===ss[0].id});
+        if(!taken){cand={g:gs[i],s:ss[0]};break outer}
+      }
+    }
+  }
+  if(!cand){box.style.display='none';return}
+  box.style.display='block';box.textContent='';
+  box.appendChild(el('p','lbl',T('next')));
+  box.appendChild(el('div','',T('nextTxt',{g:cand.g.subject,s:cand.s.title})));
+  var row=el('div','row');
+  var a=el('button','b g',T('addToday'));a.type='button';
+  a.onclick=async function(){a.disabled=true;var r=await sb.from('lne_tasks').insert({title:cand.s.title.slice(0,200),due_date:TODAY,priority:2,goal_id:cand.g.id,milestone_id:cand.s.id,source:'manual'});if(r.error){toast(errMsg(r.error));a.disabled=false;return}toast(T('saved'));load()};
+  var n=el('button','b',T('notNow'));n.type='button';n.onclick=function(){hideNext=true;renderNext()};
+  row.appendChild(a);row.appendChild(n);box.appendChild(row);
+}
+function renderGoals(){
+  var g=$('goals');g.textContent='';
+  if(!goals.length){g.appendChild(el('div','empty',T('noGoals')));return}
+  goals.forEach(function(x){
+    var ss=steps.filter(function(s){return s.goal_id===x.id}),d=ss.filter(function(s){return s.done}).length;
+    var w=el('div','gl');var b=el('b','',x.subject);w.appendChild(b);
+    if(ss.length)w.appendChild(el('span','tag',T('steps',{a:d,b:ss.length})));
+    var bar=el('div','bar');var i=el('i');i.style.width=(ss.length?Math.round(d*100/ss.length):0)+'%';bar.appendChild(i);w.appendChild(bar);g.appendChild(w);
+  });
+}
+async function toggle(t,cb){
+  cb.disabled=true;
+  var r=await sb.from('lne_tasks').update({status:cb.checked?'done':'open'}).eq('id',t.id);
+  if(r.error){cb.checked=!cb.checked;cb.disabled=false;toast(errMsg(r.error));return}
+  load();
+}
+
+/* ---------- editor sheet ---------- */
+function seg(items,cur,onpick){
+  var w=el('div','seg');
+  items.forEach(function(it){var b=el('button','b'+(it.v===cur?' on':''),it.l);b.type='button';b.onclick=function(){onpick(it.v)};w.appendChild(b)});
+  return w;
+}
+function openSheet(t){
+  editing=t||null;pendingDel=null;
+  var st={title:t?t.title:'',notes:t?(t.notes||''):'',due:t?(t.due_date||''):TODAY,pr:t?prio(t):2,goal:t?(t.goal_id||''):''};
+  var sheet=$('shBody');
+  function paint(){
+    sheet.textContent='';
+    sheet.appendChild(el('h2','',T(editing?'editTask':'newTask')));
+    sheet.appendChild(el('label','',T('task')));
+    var ti=el('input');ti.type='text';ti.maxLength=200;ti.value=st.title;ti.oninput=function(){st.title=ti.value};sheet.appendChild(ti);
+    sheet.appendChild(el('label','',T('when')));
+    var mode=st.due===''?'none':(st.due===TODAY?'today':(st.due===addDays(1)?'tom':'pick'));
+    sheet.appendChild(seg([{v:'today',l:T('today')},{v:'tom',l:T('tomorrow')},{v:'pick',l:T('pick')},{v:'none',l:T('none')}],mode,function(v){
+      if(v==='today')st.due=TODAY;else if(v==='tom')st.due=addDays(1);else if(v==='none')st.due='';else if(!st.due||st.due===TODAY||st.due===addDays(1))st.due=addDays(2);
+      paint();
+    }));
+    if(mode==='pick'){var di=el('input');di.type='date';di.value=st.due;di.style.marginTop='8px';di.onchange=function(){st.due=di.value;paint()};sheet.appendChild(di)}
+    sheet.appendChild(el('label','',T('priority')));
+    sheet.appendChild(seg([{v:1,l:T('low')},{v:2,l:T('normal')},{v:3,l:T('high')}],st.pr,function(v){st.pr=v;paint()}));
+    sheet.appendChild(el('label','',T('goal')));
+    var sel=el('select');var o0=el('option','',T('noGoal'));o0.value='';sel.appendChild(o0);
+    goals.forEach(function(g){var o=el('option','',g.subject);o.value=g.id;sel.appendChild(o)});
+    sel.value=st.goal;sel.onchange=function(){st.goal=sel.value};sheet.appendChild(sel);
+    sheet.appendChild(el('label','',T('notes')));
+    var no=el('textarea');no.maxLength=1000;no.value=st.notes;no.oninput=function(){st.notes=no.value};sheet.appendChild(no);
+    // AI help
+    var ai=el('div','ai');ai.appendChild(el('div','',T('aiHelp')));
+    var br=el('button','b g',T('breakBtn'));br.type='button';br.style.marginTop='10px';ai.appendChild(br);
+    var out=el('div','');ai.appendChild(out);
+    br.onclick=async function(){
+      if(!st.title.trim()){toast(T('needTitle'));return}
+      br.disabled=true;br.textContent='';var sp=el('span','spin');br.appendChild(sp);br.appendChild(document.createTextNode(T('thinking')));
+      try{
+        var txt=await ask('Split this task into 2 to 6 small, concrete steps a learner can do. Reply with ONE JSON array only, no other text: [{"t":"step text, max 80 characters"}]. Reply in '+LN[LANG]+'. Task: '+JSON.stringify(st.title.trim().slice(0,200)),400,'lifeos-steps');
+        var arr=parseJ(txt,'[',']');
+        arr=(arr||[]).map(function(x){return String((x&&x.t)||'').trim().slice(0,120)}).filter(Boolean).slice(0,6);
+        if(!arr.length)throw new Error(T('aiFail'));
+        out.textContent='';var boxes=[];
+        arr.forEach(function(s){var l=el('label','st');l.style.cssText='display:flex;margin:0;text-transform:none;letter-spacing:0;color:inherit;font-size:14.5px';var c=el('input');c.type='checkbox';c.checked=true;l.appendChild(c);l.appendChild(el('span','',s));out.appendChild(l);boxes.push([c,s])});
+        var add=el('button','b',T('addSteps'));add.type='button';add.style.marginTop='8px';out.appendChild(add);
+        add.onclick=async function(){
+          var rows=boxes.filter(function(x){return x[0].checked}).map(function(x){return{title:x[1],due_date:st.due||null,priority:st.pr,goal_id:st.goal||null,source:'ai'}});
+          if(!rows.length)return;add.disabled=true;
+          var r=await sb.from('lne_tasks').insert(rows);
+          if(r.error){toast(errMsg(r.error));add.disabled=false;return}
+          toast(T('added',{n:rows.length}));closeSheet();load();
+        };
+      }catch(e){toast(String(e&&e.message||T('aiFail')).slice(0,140))}
+      br.disabled=false;br.textContent=T('breakBtn');
+    };
+    sheet.appendChild(ai);
+    var row=el('div','row');
+    var c=el('button','b',T('cancel'));c.type='button';c.onclick=closeSheet;row.appendChild(c);
+    if(editing){var d=el('button','b r',T('del'));d.type='button';d.onclick=async function(){
+      if(!pendingDel){pendingDel=1;d.textContent=T('delSure');return}
+      var r=await sb.from('lne_tasks').delete().eq('id',editing.id);if(r.error){toast(errMsg(r.error));return}
+      toast(T('deleted'));closeSheet();load();};row.appendChild(d)}
+    var s=el('button','b g',T('save'));s.type='button';s.style.flex='1';
+    s.onclick=async function(){
+      var title=st.title.trim();if(!title){toast(T('needTitle'));return}
+      s.disabled=true;
+      var row={title:title.slice(0,200),notes:st.notes.trim()?st.notes.trim().slice(0,1000):null,due_date:st.due||null,priority:st.pr,goal_id:st.goal||null};
+      var r=editing?await sb.from('lne_tasks').update(row).eq('id',editing.id):await sb.from('lne_tasks').insert(row);
+      if(r.error){toast(errMsg(r.error));s.disabled=false;return}
+      toast(T('saved'));closeSheet();load();
+    };
+    row.appendChild(s);sheet.appendChild(row);
+  }
+  paint();$('sh').className='on';document.body.classList.add('shopen');
+}
+function closeSheet(){$('sh').className='';editing=null;document.body.classList.remove('shopen')}
+$('sh').onclick=function(e){if(e.target===$('sh'))closeSheet()};
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeSheet()});
+$('addBtn').onclick=function(){openSheet(null)};
+$('laterMore').onclick=function(){showAllLater=!showAllLater;render()};
+
+/* ---------- Plan my day (AI suggests; nothing changes until the user taps Set) ---------- */
+$('planBtn').onclick=async function(){
+  var b=$('planBtn'),box=$('planBox');
+  var list=tasks.slice().sort(sortT).slice(0,60);
+  if(!list.length){toast(T('noOpen'));return}
+  b.disabled=true;b.textContent='';b.appendChild(el('span','spin'));b.appendChild(document.createTextNode(T('thinking')));
+  var lines=list.map(function(t,i){return(i+1)+'. '+t.title.slice(0,120)+' | due '+(t.due_date||'none')+' | priority '+['','low','normal','high'][prio(t)]+(t.goal_id&&goalName(t.goal_id)?' | goal: '+goalName(t.goal_id).slice(0,60):'')}).join('\n');
+  try{
+    var txt=await ask('You help a learner plan their day. Below are their open tasks, numbered. Pick the 3 to 5 that matter most today, considering deadlines (overdue first), priority and effort. Do not invent tasks. Reply with ONE JSON object only, no other text: {"focus":[task numbers],"tip":"one kind sentence, max 25 words"}. Reply in '+LN[LANG]+'. Be encouraging, never guilt-based. Today is '+TODAY+'.\nTASKS:\n'+lines,300,'lifeos-plan');
+    var o=parseJ(txt,'{','}');var pick=[],seen={};
+    ((o&&o.focus)||[]).forEach(function(n){n=parseInt(n,10);if(n>=1&&n<=list.length&&!seen[n]){seen[n]=1;pick.push(list[n-1])}});
+    if(!pick.length)throw new Error(T('aiFail'));
+    box.style.display='block';box.textContent='';
+    box.appendChild(el('p','lbl',T('planTitle')));
+    pick.slice(0,5).forEach(function(t,i){box.appendChild(el('div','st',(i+1)+'. '+t.title))});
+    if(o&&o.tip)box.appendChild(el('div','empty',String(o.tip).slice(0,200)));
+    var row=el('div','row');
+    var set=el('button','b g',T('setFocus'));set.type='button';
+    set.onclick=async function(){
+      set.disabled=true;var ids=pick.slice(0,5).filter(function(t){return !t.due_date||t.due_date>TODAY}).map(function(t){return t.id});
+      if(ids.length){var r=await sb.from('lne_tasks').update({due_date:TODAY}).in('id',ids);if(r.error){toast(errMsg(r.error));set.disabled=false;return}}
+      box.style.display='none';toast(T('planDone'));load();
+    };
+    var c=el('button','b',T('cancel'));c.type='button';c.onclick=function(){box.style.display='none'};
+    row.appendChild(set);row.appendChild(c);box.appendChild(row);
+  }catch(e){toast(String(e&&e.message||T('aiFail')).slice(0,140))}
+  b.disabled=false;b.textContent=T('plan');
+};
+
+(async function init(){
+  var r=await sb.auth.getSession();sess=r.data&&r.data.session;
+  if(!sess){location.href='skillstream-login.html';return}
+  load();
+})();
+})();
+</script>
+</body>
+</html>
