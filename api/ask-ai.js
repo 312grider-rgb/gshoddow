@@ -26,6 +26,11 @@ const ENFORCE = String(process.env.AI_ENFORCE_LIMITS || '').toLowerCase() === 't
 const HARD_CAP = Math.max(1, parseInt(process.env.AI_HARD_DAILY_CAP || '300', 10) || 300);
 
 const MODEL = 'openai/gpt-oss-120b';
+// Used only when a request carries photos (AI Scan). Can be changed in Vercel without code edits.
+const VISION_MODEL = process.env.VISION_MODEL || 'qwen/qwen3.8-27b';
+const MAX_IMAGES = 2;
+const MAX_IMAGE_CHARS = 1600000; // ~1.2 MB of picture after base64; the page shrinks photos first
+const IMAGE_RE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/;
 const MAX_PROMPT_CHARS = 40000;
 const MAX_OUTPUT_TOKENS = 8000;
 
@@ -141,6 +146,17 @@ module.exports = async (req, res) => {
     return;
   }
   const maxTokens = Math.min(Math.max(parseInt(body.maxTokens, 10) || 4000, 1), MAX_OUTPUT_TOKENS);
+  // Optional photos (AI Scan). Only small, well-formed picture data is accepted; nothing is stored.
+  let images = [];
+  if (body.images !== undefined) {
+    if (!Array.isArray(body.images) || body.images.length > MAX_IMAGES ||
+        body.images.some((im) => typeof im !== 'string' || im.length > MAX_IMAGE_CHARS || !IMAGE_RE.test(im))) {
+      send(res, 400, { error: 'The picture could not be used. Try a smaller one.', code: 'bad_image' });
+      return;
+    }
+    images = body.images;
+  }
+  const model = images.length ? VISION_MODEL : MODEL;
   const feature = String(body.feature || 'general').replace(/[^a-z0-9_-]/gi, '').slice(0, 40) || 'general';
 
   // 3) Meter + apply limits (database decides; the browser cannot influence it)
@@ -151,7 +167,7 @@ module.exports = async (req, res) => {
     const m = await rpc('ai_consume', {
       p_user: userId,
       p_feature: feature,
-      p_prompt_chars: prompt.length,
+      p_prompt_chars: prompt.length + images.length * 3000,
       p_max_tokens: maxTokens,
       p_enforce: ENFORCE,
       p_hard_cap: HARD_CAP
@@ -217,7 +233,7 @@ module.exports = async (req, res) => {
         p_status: status,
         p_tokens_in: (usage && usage.prompt_tokens) || null,
         p_tokens_out: (usage && usage.completion_tokens) || null,
-        p_model: MODEL
+        p_model: model
       });
     } catch (e) {
       console.error('ai_finish failed', e);
@@ -232,14 +248,21 @@ module.exports = async (req, res) => {
         'Content-Type': 'application/json',
         Authorization: 'Bearer ' + apiKey
       },
-      body: JSON.stringify({
-        model: MODEL,
-        messages: [{ role: 'user', content: prompt }],
+      body: JSON.stringify(Object.assign({
+        model: model,
+        messages: [{
+          role: 'user',
+          content: images.length
+            ? [{ type: 'text', text: prompt }].concat(images.map((u) => ({ type: 'image_url', image_url: { url: u } })))
+            : prompt
+        }],
         // GPT-OSS reasoning models work better with max_completion_tokens.
-        max_completion_tokens: maxTokens,
+        max_completion_tokens: maxTokens
+      }, images.length
+        // Photo model: quick answer mode (no long thinking).
+        ? { reasoning_effort: 'none' }
         // We want the final answer, not the reasoning trace.
-        include_reasoning: false
-      })
+        : { include_reasoning: false }))
     });
 
     const data = await response.json();
@@ -248,11 +271,12 @@ module.exports = async (req, res) => {
       console.error('Groq API error:', response.status, data.error || data);
       await finish('failed', null);
       // Do not forward provider details to the browser.
+      const photoDown = images.length && [400, 403, 404].indexOf(response.status) >= 0;
       send(res, response.status === 429 ? 429 : 502, {
         error: response.status === 429
           ? 'The AI service is busy. Please try again in a moment.'
-          : 'The AI service could not answer right now.',
-        code: 'upstream_error'
+          : (photoDown ? 'Reading photos is not available right now.' : 'The AI service could not answer right now.'),
+        code: photoDown ? 'vision_unavailable' : 'upstream_error'
       });
       return;
     }
