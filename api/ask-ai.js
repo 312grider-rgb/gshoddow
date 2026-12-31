@@ -5,10 +5,12 @@
 //   1. Requires a logged-in Supabase user (Authorization: Bearer <access token>).
 //   2. Meters the request and applies plan limits / credits through database
 //      functions (migration 031_ai_usage_credits.sql). Browsers cannot call those.
-//   3. Calls Groq server-side. GROQ_API_KEY never reaches the browser.
+//   3. Calls the AI provider server-side through api/_gateway.js (Groq by default).
+//      Provider keys never reach the browser.
 //
 // Environment variables (Vercel -> Project Settings -> Environment Variables):
-//   GROQ_API_KEY               required
+//   GROQ_API_KEY               required (for the default provider, Groq)
+//   AI_PROVIDER / AI_FALLBACK_PROVIDER / AI_TIMEOUT_MS / AI_COMPAT_*   optional, see api/_gateway.js
 //   SUPABASE_SERVICE_KEY       required for metering (server only, never in the browser)
 //   SUPABASE_URL               optional (defaults to this project)
 //   SUPABASE_ANON_KEY          optional (defaults to this project's public key)
@@ -16,6 +18,8 @@
 //                              recorded but nobody is blocked by their plan limit).
 //   AI_HARD_DAILY_CAP          absolute per-user daily ceiling, always enforced (default 300)
 //   ALLOWED_ORIGIN             optional. Only needed if another website calls this API.
+
+const gateway = require('./_gateway');
 
 const SUPABASE_URL = process.env.SUPABASE_URL || 'https://vauudtedojtcveiqajlr.supabase.co';
 const SUPABASE_ANON_KEY =
@@ -25,12 +29,7 @@ const SERVICE_KEY =
 const ENFORCE = String(process.env.AI_ENFORCE_LIMITS || '').toLowerCase() === 'true';
 const HARD_CAP = Math.max(1, parseInt(process.env.AI_HARD_DAILY_CAP || '300', 10) || 300);
 
-const MODEL = 'openai/gpt-oss-120b';
-// Used only when a request carries photos (AI Scan). Can be changed in Vercel without code edits.
-const VISION_MODEL = process.env.VISION_MODEL || 'qwen/qwen3.8-27b';
 const MAX_IMAGES = 2;
-// A stuck AI reply must fail cleanly instead of hanging. Can be changed in Vercel (AI_TIMEOUT_MS, 5000-55000).
-const TIMEOUT_MS = Math.min(55000, Math.max(5000, parseInt(process.env.AI_TIMEOUT_MS, 10) || 20000));
 const MAX_IMAGE_CHARS = 1600000; // ~1.2 MB of picture after base64; the page shrinks photos first
 const IMAGE_RE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/;
 const MAX_PROMPT_CHARS = 40000;
@@ -112,8 +111,7 @@ module.exports = async (req, res) => {
   if (req.method === 'OPTIONS') { res.status(200).end(); return; }
   if (req.method !== 'POST') { send(res, 405, { error: 'Method not allowed' }); return; }
 
-  const apiKey = process.env.GROQ_API_KEY;
-  if (!apiKey) {
+  if (!gateway.describe(false).configured) {
     send(res, 500, { error: 'The AI service is not configured yet.', code: 'not_configured' });
     return;
   }
@@ -158,7 +156,7 @@ module.exports = async (req, res) => {
     }
     images = body.images;
   }
-  const model = images.length ? VISION_MODEL : MODEL;
+  const model = gateway.describe(images.length > 0).model;
   const feature = String(body.feature || 'general').replace(/[^a-z0-9_-]/gi, '').slice(0, 40) || 'general';
 
   // 3) Meter + apply limits (database decides; the browser cannot influence it)
@@ -227,7 +225,7 @@ module.exports = async (req, res) => {
     }
   }
 
-  const finish = async (status, usage) => {
+  const finish = async (status, usage, usedModel) => {
     if (!eventId) return;
     try {
       await rpc('ai_finish', {
@@ -235,82 +233,35 @@ module.exports = async (req, res) => {
         p_status: status,
         p_tokens_in: (usage && usage.prompt_tokens) || null,
         p_tokens_out: (usage && usage.completion_tokens) || null,
-        p_model: model
+        p_model: usedModel || model
       });
     } catch (e) {
       console.error('ai_finish failed', e);
     }
   };
 
-  // 4) Call the AI provider
+  // 4) Call the AI provider through the gateway (Groq by default; see api/_gateway.js)
   try {
-    const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), TIMEOUT_MS);
-    let response, data;
-    try {
-    response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-      method: 'POST',
-      signal: ctl.signal,
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: 'Bearer ' + apiKey
-      },
-      body: JSON.stringify(Object.assign({
-        model: model,
-        messages: [{
-          role: 'user',
-          content: images.length
-            ? [{ type: 'text', text: prompt }].concat(images.map((u) => ({ type: 'image_url', image_url: { url: u } })))
-            : prompt
-        }],
-        // GPT-OSS reasoning models work better with max_completion_tokens.
-        max_completion_tokens: maxTokens
-      }, images.length
-        // Photo model: quick answer mode (no long thinking).
-        ? { reasoning_effort: 'none' }
-        // We want the final answer, not the reasoning trace.
-        : { include_reasoning: false }))
-    });
-
-    data = await response.json();
-    } finally {
-      clearTimeout(timer);
-    }
-
-    if (!response.ok || data.error) {
-      console.error('Groq API error:', response.status, data.error || data);
-      await finish('failed', null);
+    const r = await gateway.complete({ prompt, images, maxTokens });
+    if (!r.ok) {
+      await finish('failed', null, r.model);
       // Do not forward provider details to the browser.
-      const photoDown = images.length && [400, 403, 404].indexOf(response.status) >= 0;
-      send(res, response.status === 429 ? 429 : 502, {
-        error: response.status === 429
-          ? 'The AI service is busy. Please try again in a moment.'
-          : (photoDown ? 'Reading photos is not available right now.' : 'The AI service could not answer right now.'),
-        code: photoDown ? 'vision_unavailable' : 'upstream_error'
-      });
+      if (r.kind === 'timeout') {
+        send(res, 504, { error: 'The AI took too long to answer. Please try again.', code: 'timeout' });
+      } else if (r.kind === 'rate_limit') {
+        send(res, 429, { error: 'The AI service is busy. Please try again in a moment.', code: 'upstream_error' });
+      } else if (r.kind === 'vision_unavailable') {
+        send(res, 502, { error: 'Reading photos is not available right now.', code: 'vision_unavailable' });
+      } else if (r.kind === 'empty') {
+        send(res, 502, { error: 'The AI returned an empty answer. Please try again.', code: 'empty_response' });
+      } else {
+        send(res, 502, { error: 'The AI service could not answer right now.', code: 'upstream_error' });
+      }
       return;
     }
-
-    const message = data.choices && data.choices[0] && data.choices[0].message;
-    const text = typeof (message && message.content) === 'string' ? message.content.trim() : '';
-
-    if (!text) {
-      console.error('Groq returned no content, finish_reason:',
-        data.choices && data.choices[0] && data.choices[0].finish_reason);
-      await finish('failed', data.usage);
-      send(res, 502, { error: 'The AI returned an empty answer. Please try again.', code: 'empty_response' });
-      return;
-    }
-
-    await finish('ok', data.usage);
-    send(res, 200, { text, meta });
+    await finish('ok', r.usage, r.model);
+    send(res, 200, { text: r.text, meta });
   } catch (err) {
-    if (err && err.name === 'AbortError') {
-      console.error('AI request timed out after', TIMEOUT_MS, 'ms');
-      await finish('failed', null);
-      send(res, 504, { error: 'The AI took too long to answer. Please try again.', code: 'timeout' });
-      return;
-    }
     console.error('Unexpected AI error:', err);
     await finish('failed', null);
     send(res, 500, { error: 'Unexpected server error. Please try again.', code: 'server_error' });
