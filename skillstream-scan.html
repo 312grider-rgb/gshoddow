@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="js/i18n.js?v=1"></script>
+<link href="css/rtl.css?v=2" rel="stylesheet">
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('theme')||'light');}catch(e){}</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Scan — Learning Never Ends</title>
+<meta name="theme-color" content="#6B3A14">
+<script src="js/supabase.js"></script><script>window.supabase||document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.5/dist/umd/supabase.js"><\/script>')</script>
+<script src="js/lne-helpers.js"></script>
+<style>
+  :root{--bg:#ECEAE5;--pane:#F7F6F3;--line:#D6D2C8;--gold:#C9A55C;--gold2:#E2C98D;--goldd:#8f6f26;--ink:#2F2C27;--mut:#6d685e;--chip:#E8E5DC;--red:#A33A2B}
+  html[data-theme=dark]{--bg:#1d1c19;--pane:#272521;--line:#3a3732;--ink:#ECEAE5;--mut:#a8a399;--chip:#34312c;--goldd:#E2C98D}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:104px;min-height:100vh}
+  .wrap{max-width:640px;margin:0 auto;padding:18px 14px}
+  h1{margin:6px 0 2px;font-size:24px;font-weight:800}
+  .sub{color:var(--mut);font-size:14px;margin:0 0 6px}
+  .lc{background:var(--pane);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0;overflow-wrap:anywhere}
+  .lbl{font-size:11px;font-weight:800;letter-spacing:1.3px;color:var(--goldd);margin:0 0 8px;text-transform:uppercase}
+  .tk{display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid var(--line);min-width:0}
+  .tk:last-of-type{border-bottom:0}
+  .cb{appearance:none;-webkit-appearance:none;width:26px;height:26px;border-radius:8px;border:2px solid #B9B4A8;flex:none;cursor:pointer;position:relative;background:transparent}
+  .cb:checked{background:var(--gold);border-color:var(--gold)}
+  .cb:checked::after{content:"✓";position:absolute;left:4px;top:-2px;color:#fff;font-size:17px;font-weight:700}
+  .tt{flex:1 1 55%;min-width:0;font-weight:600;font-size:15px;line-height:1.35;cursor:pointer;background:none;border:0;text-align:start;color:inherit;font-family:inherit;padding:2px 0}
+  .tt.d{color:var(--mut);text-decoration:line-through}
+  .tag{font-size:11px;font-weight:700;color:var(--mut);background:var(--chip);border-radius:99px;padding:3px 9px;white-space:nowrap;flex:0 1 auto;max-width:34%;overflow:hidden;text-overflow:ellipsis}
+  .tag.od{color:#fff;background:var(--red)}
+  .tag.hi{color:#3b2f10;background:var(--gold2)}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .b{border:1.5px solid var(--gold);background:transparent;color:var(--goldd);border-radius:12px;padding:11px 16px;font:700 14px Inter,sans-serif;cursor:pointer;min-height:44px}
+  .b.g{background:linear-gradient(150deg,var(--gold2),var(--gold));color:#3b2f10;border-color:transparent}
+  .b.r{border-color:var(--red);color:var(--red)}
+  .b[disabled]{opacity:.55;cursor:default}
+  .bar{height:7px;border-radius:9px;background:var(--chip);margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold)}
+  .gl{margin:10px 0}.gl b{font-size:14.5px}.gl .tag{float:inline-end}
+  .empty{color:var(--mut);font-size:14px;line-height:1.5;padding:6px 0}
+  .link{color:var(--goldd);font-weight:700;font-size:13.5px;text-decoration:none;display:inline-block;margin-top:8px}
+  /* sheet */
+  #sh{position:fixed;inset:0;background:rgba(20,18,12,.5);display:none;z-index:300;align-items:flex-end;justify-content:center}
+  #sh.on{display:flex}
+  .sheet{background:var(--pane);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 16px 22px}
+  .sheet h2{margin:0 0 10px;font-size:20px}
+  .sheet label{display:block;font-size:11px;font-weight:800;letter-spacing:1.2px;color:var(--goldd);margin:14px 0 6px;text-transform:uppercase}
+  .sheet input[type=text],.sheet input[type=date],.sheet textarea,.sheet select{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12px;font:inherit;font-size:15px;background:var(--bg);color:var(--ink)}
+  .sheet textarea{min-height:66px;resize:vertical}
+  .seg{display:flex;gap:8px;flex-wrap:wrap}
+  .seg .b{padding:9px 14px;min-height:40px}.seg .b.on{background:linear-gradient(150deg,var(--gold2),var(--gold));color:#3b2f10;border-color:transparent}
+  .ai{border-top:1px solid var(--line);margin-top:16px;padding-top:12px;font-size:13.5px;color:var(--mut);line-height:1.5}
+  .st{display:flex;gap:10px;align-items:center;padding:7px 0;font-size:14.5px;font-weight:600}
+  .st input{width:20px;height:20px;accent-color:var(--gold)}
+  body.shopen #lneSearchBtn{display:none!important}
+  #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:92px;background:#2F2C27;color:#fff;padding:11px 16px;border-radius:12px;font:600 14px Inter,sans-serif;z-index:400;display:none;max-width:90%;text-align:center}
+  #toast.on{display:block}
+  .spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-inline-end:6px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+
+  .big{display:flex;gap:10px;flex-wrap:wrap}.big .b{flex:1 1 140px;font-size:15px;padding:14px 12px}
+  .note{font-size:12.5px;color:var(--mut);line-height:1.5;margin:8px 0 0}
+  #cam{display:none;position:relative;margin-top:12px;border-radius:14px;overflow:hidden;background:#000}
+  #cam video{width:100%;max-height:48vh;object-fit:cover;display:block}
+  #cam .fr{position:absolute;inset:18% 18%;border:3px solid var(--gold2);border-radius:18px;box-shadow:0 0 0 999px rgba(0,0,0,.28);pointer-events:none}
+  #cam .hint{position:absolute;left:0;right:0;bottom:8px;text-align:center;color:#fff;font:600 13px Inter,sans-serif;text-shadow:0 1px 3px #000}
+  .host{font-size:19px;font-weight:800;word-break:break-all;margin:4px 0}
+  .val{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px;font-size:14px;white-space:pre-wrap;word-break:break-word;max-height:30vh;overflow:auto}
+  .warn{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.warn .tag{max-width:none;white-space:normal;background:var(--red);color:#fff}
+  .okb{background:#e4efe0;color:#2e5a24}
+  #pv{display:none;width:100%;max-height:36vh;object-fit:contain;border-radius:12px;background:#000;margin-top:12px}
+  .res{white-space:pre-wrap;line-height:1.6;font-size:15px}
+  .askrow{display:flex;gap:8px;margin-top:10px}.askrow input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:12px;padding:11px;font:inherit;font-size:14.5px;background:var(--bg);color:var(--ink)}
+  input[type=file]{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 data-t="title"></h1>
+  <p class="sub" data-t="sub"></p>
+
+  <section class="lc">
+    <div class="big">
+      <button class="b g" id="bScan" type="button" data-t="scanCode"></button>
+      <button class="b" id="bShot" type="button" data-t="takePhoto"></button>
+      <button class="b" id="bPick" type="button" data-t="pickPhoto"></button>
+    </div>
+    <input type="file" id="fShot" accept="image/*" capture="environment">
+    <input type="file" id="fPick" accept="image/*">
+    <p class="note" data-t="warn"></p>
+    <div id="cam"><video id="vid" playsinline muted></video><div class="fr"></div><div class="hint" data-t="pointCam"></div></div>
+    <div class="row" id="stopRow" style="display:none"><button class="b r" id="bStop" type="button" data-t="stopScan"></button></div>
+    <p class="note" id="msg" aria-live="polite"></p>
+  </section>
+
+  <section class="lc" id="codeBox" style="display:none"></section>
+
+  <section class="lc" id="photoBox" style="display:none">
+    <p class="lbl" data-t="photo"></p>
+    <img id="pv" alt="">
+    <div class="row" id="acts"></div>
+    <div class="askrow"><input type="text" id="q" maxlength="200" data-ph="ask"><button class="b g" id="qGo" type="button" data-t="askGo"></button></div>
+    <div id="outBox" style="display:none">
+      <p class="lbl" style="margin-top:16px" data-t="result"></p>
+      <div class="res" id="out" aria-live="polite"></div>
+      <div class="row"><button class="b" id="oCopy" type="button" data-t="copy"></button><button class="b" id="oTask" type="button" data-t="mkTask"></button><button class="b" id="oJ" type="button" data-t="saveJ"></button><button class="b r" id="oClr" type="button" data-t="clear"></button></div>
+    </div>
+  </section>
+  <a class="link" href="skillstream-lifeos.html" data-t="lifeos"></a>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="js/nav.js" defer></script>
+
+<script>
+(function(){
+'use strict';
+var sb=window.supabase.createClient('https://vauudtedojtcveiqajlr.supabase.co','sb_publishable_mKrbrP7s7BLQgb6u0IQ8xg_wn--izVE');
+var $=function(i){return document.getElementById(i)};
+var LN={en:'English',ar:'Arabic',fr:'French',es:'Spanish',zh:'Simplified Chinese'};
+var LANG=(function(){var l='en';try{l=(window.LNE_I18N&&LNE_I18N.lang)||localStorage.getItem('language')||'en'}catch(e){}return LN[l]?l:'en'})();
+document.documentElement.dir=LANG==='ar'?'rtl':'ltr';document.documentElement.lang=LANG;
+var LOC={"en": {"title": "AI Scan", "sub": "Scan a code or a photo. Nothing is saved unless you tap Save.", "warn": "Please do not scan IDs, bank cards or passwords. A photo is sent to an AI service to be read and is not stored.", "scanCode": "📷 Scan QR / barcode", "takePhoto": "📸 Take a photo", "pickPhoto": "🖼 Choose a picture", "stopScan": "Stop", "pointCam": "Point the camera at a code", "noDet": "This browser can't read codes. Try Chrome on Android, or use a photo.", "camBlocked": "The camera is blocked or not available. Allow it in your browser settings.", "found": "Code found", "tUrl": "Web link", "tWifi": "Wi-Fi", "tText": "Text", "tCode": "Barcode", "open": "Open link", "openAny": "Open anyway", "copy": "Copy", "copied": "Copied", "check": "Check the address before you open it. Links are never opened for you.", "wHttp": "Not secure (http)", "wIp": "Uses a number address", "wPuny": "Look-alike letters in the address", "wShort": "Shortened link: hides the real address", "wAt": "Hidden \"@\" in the address", "wLong": "Very long address", "wPort": "Unusual port", "notWeb": "This is not a web link, so it cannot be opened from here.", "wName": "Network", "wPass": "Password", "show": "Show", "hide": "Hide", "search": "Search this number", "again": "Scan again", "photo": "Photo", "explain": "Explain", "summarize": "Summarize", "translate": "Translate", "solve": "Solve", "readText": "Read text", "ask": "Ask about this photo…", "askGo": "Ask", "working": "Reading…", "aiFail": "Could not read this picture. Please try again.", "visionDown": "Reading photos is not available right now.", "busy": "The AI service is busy. Try again in a moment.", "result": "Result", "mkTask": "Make a task", "saveJ": "Save to journal", "taskOk": "Task added. Find it in LifeOS.", "jOk": "Saved to your journal.", "failed": "Could not save. Please try again.", "clear": "Clear", "tooBig": "Could not use this picture. Try another one.", "lifeos": "Open LifeOS", "noText": "Nothing to ask yet."}, "ar": {"title": "المسح بالذكاء الاصطناعي", "sub": "امسح رمزاً أو صورة. لا يُحفظ شيء إلا إذا ضغطت حفظ.", "warn": "من فضلك لا تمسح الهويات أو البطاقات البنكية أو كلمات المرور. تُرسل الصورة إلى خدمة ذكاء اصطناعي لقراءتها ولا تُخزَّن.", "scanCode": "📷 مسح QR / باركود", "takePhoto": "📸 التقاط صورة", "pickPhoto": "🖼 اختيار صورة", "stopScan": "إيقاف", "pointCam": "وجّه الكاميرا نحو الرمز", "noDet": "هذا المتصفح لا يقرأ الرموز. جرّب Chrome على أندرويد، أو استخدم صورة.", "camBlocked": "الكاميرا محظورة أو غير متاحة. اسمح بها من إعدادات المتصفح.", "found": "تم العثور على رمز", "tUrl": "رابط ويب", "tWifi": "واي فاي", "tText": "نص", "tCode": "باركود", "open": "فتح الرابط", "openAny": "فتح على أي حال", "copy": "نسخ", "copied": "تم النسخ", "check": "تحقق من العنوان قبل الفتح. لا نفتح الروابط نيابةً عنك.", "wHttp": "غير آمن (http)", "wIp": "يستخدم عنواناً رقمياً", "wPuny": "أحرف مشابهة في العنوان", "wShort": "رابط مختصر: يخفي العنوان الحقيقي", "wAt": "رمز \"@\" مخفي في العنوان", "wLong": "عنوان طويل جداً", "wPort": "منفذ غير معتاد", "notWeb": "هذا ليس رابط ويب، لذلك لا يمكن فتحه من هنا.", "wName": "الشبكة", "wPass": "كلمة المرور", "show": "إظهار", "hide": "إخفاء", "search": "ابحث عن هذا الرقم", "again": "مسح مرة أخرى", "photo": "صورة", "explain": "اشرح", "summarize": "لخّص", "translate": "ترجم", "solve": "حل", "readText": "اقرأ النص", "ask": "اسأل عن هذه الصورة…", "askGo": "اسأل", "working": "جارٍ القراءة…", "aiFail": "تعذرت قراءة هذه الصورة. حاول مرة أخرى.", "visionDown": "قراءة الصور غير متاحة الآن.", "busy": "خدمة الذكاء الاصطناعي مشغولة. حاول بعد قليل.", "result": "النتيجة", "mkTask": "اجعلها مهمة", "saveJ": "حفظ في اليوميات", "taskOk": "تمت إضافة المهمة. تجدها في LifeOS.", "jOk": "تم الحفظ في يومياتك.", "failed": "تعذر الحفظ. حاول مرة أخرى.", "clear": "مسح", "tooBig": "تعذر استخدام هذه الصورة. جرّب أخرى.", "lifeos": "فتح LifeOS", "noText": "لا يوجد ما يُسأل عنه بعد."}, "fr": {"title": "Scan IA", "sub": "Scannez un code ou une photo. Rien n’est enregistré sans votre appui sur Enregistrer.", "warn": "Ne scannez pas de pièces d’identité, cartes bancaires ou mots de passe. La photo est envoyée à un service d’IA pour être lue, sans être conservée.", "scanCode": "📷 Scanner QR / code-barres", "takePhoto": "📸 Prendre une photo", "pickPhoto": "🖼 Choisir une image", "stopScan": "Arrêter", "pointCam": "Pointez la caméra vers un code", "noDet": "Ce navigateur ne lit pas les codes. Essayez Chrome sur Android, ou utilisez une photo.", "camBlocked": "La caméra est bloquée ou indisponible. Autorisez-la dans les réglages du navigateur.", "found": "Code trouvé", "tUrl": "Lien web", "tWifi": "Wi-Fi", "tText": "Texte", "tCode": "Code-barres", "open": "Ouvrir le lien", "openAny": "Ouvrir quand même", "copy": "Copier", "copied": "Copié", "check": "Vérifiez l’adresse avant d’ouvrir. Aucun lien n’est ouvert automatiquement.", "wHttp": "Non sécurisé (http)", "wIp": "Adresse numérique", "wPuny": "Lettres trompeuses dans l’adresse", "wShort": "Lien raccourci : cache l’adresse réelle", "wAt": "« @ » caché dans l’adresse", "wLong": "Adresse très longue", "wPort": "Port inhabituel", "notWeb": "Ce n’est pas un lien web, il ne peut pas être ouvert d’ici.", "wName": "Réseau", "wPass": "Mot de passe", "show": "Afficher", "hide": "Masquer", "search": "Rechercher ce numéro", "again": "Scanner à nouveau", "photo": "Photo", "explain": "Expliquer", "summarize": "Résumer", "translate": "Traduire", "solve": "Résoudre", "readText": "Lire le texte", "ask": "Poser une question sur cette photo…", "askGo": "Demander", "working": "Lecture…", "aiFail": "Impossible de lire cette image. Réessayez.", "visionDown": "La lecture de photos n’est pas disponible pour le moment.", "busy": "Le service d’IA est occupé. Réessayez dans un instant.", "result": "Résultat", "mkTask": "Créer une tâche", "saveJ": "Enregistrer au journal", "taskOk": "Tâche ajoutée. Retrouvez-la dans LifeOS.", "jOk": "Enregistré dans votre journal.", "failed": "Échec de l’enregistrement. Réessayez.", "clear": "Effacer", "tooBig": "Impossible d’utiliser cette image. Essayez-en une autre.", "lifeos": "Ouvrir LifeOS", "noText": "Rien à demander pour l’instant."}, "es": {"title": "Escaneo IA", "sub": "Escanea un código o una foto. No se guarda nada hasta que toques Guardar.", "warn": "No escanees documentos de identidad, tarjetas bancarias ni contraseñas. La foto se envía a un servicio de IA para leerla y no se almacena.", "scanCode": "📷 Escanear QR / código de barras", "takePhoto": "📸 Tomar una foto", "pickPhoto": "🖼 Elegir una imagen", "stopScan": "Detener", "pointCam": "Apunta la cámara a un código", "noDet": "Este navegador no lee códigos. Prueba Chrome en Android o usa una foto.", "camBlocked": "La cámara está bloqueada o no disponible. Permítela en los ajustes del navegador.", "found": "Código encontrado", "tUrl": "Enlace web", "tWifi": "Wi-Fi", "tText": "Texto", "tCode": "Código de barras", "open": "Abrir enlace", "openAny": "Abrir de todos modos", "copy": "Copiar", "copied": "Copiado", "check": "Revisa la dirección antes de abrir. Nunca abrimos enlaces por ti.", "wHttp": "No seguro (http)", "wIp": "Usa una dirección numérica", "wPuny": "Letras parecidas en la dirección", "wShort": "Enlace acortado: oculta la dirección real", "wAt": "«@» oculta en la dirección", "wLong": "Dirección muy larga", "wPort": "Puerto inusual", "notWeb": "No es un enlace web, así que no se puede abrir desde aquí.", "wName": "Red", "wPass": "Contraseña", "show": "Mostrar", "hide": "Ocultar", "search": "Buscar este número", "again": "Escanear de nuevo", "photo": "Foto", "explain": "Explicar", "summarize": "Resumir", "translate": "Traducir", "solve": "Resolver", "readText": "Leer texto", "ask": "Pregunta sobre esta foto…", "askGo": "Preguntar", "working": "Leyendo…", "aiFail": "No se pudo leer esta imagen. Inténtalo de nuevo.", "visionDown": "La lectura de fotos no está disponible ahora.", "busy": "El servicio de IA está ocupado. Inténtalo en un momento.", "result": "Resultado", "mkTask": "Crear tarea", "saveJ": "Guardar en el diario", "taskOk": "Tarea añadida. Búscala en LifeOS.", "jOk": "Guardado en tu diario.", "failed": "No se pudo guardar. Inténtalo de nuevo.", "clear": "Borrar", "tooBig": "No se pudo usar esta imagen. Prueba con otra.", "lifeos": "Abrir LifeOS", "noText": "Aún no hay nada que preguntar."}, "zh": {"title": "AI 扫描", "sub": "扫描二维码或照片。只有点击保存才会存储。", "warn": "请勿扫描身份证件、银行卡或密码。照片会发送到 AI 服务进行识别，不会被存储。", "scanCode": "📷 扫描二维码/条形码", "takePhoto": "📸 拍照", "pickPhoto": "🖼 选择图片", "stopScan": "停止", "pointCam": "请将相机对准二维码", "noDet": "此浏览器无法读取二维码。请在安卓上使用 Chrome，或改用照片。", "camBlocked": "相机被禁用或不可用。请在浏览器设置中允许。", "found": "已识别", "tUrl": "网页链接", "tWifi": "Wi-Fi", "tText": "文本", "tCode": "条形码", "open": "打开链接", "openAny": "仍然打开", "copy": "复制", "copied": "已复制", "check": "打开前请检查网址。我们不会自动打开任何链接。", "wHttp": "不安全 (http)", "wIp": "使用数字地址", "wPuny": "网址中含相似字符", "wShort": "短链接：隐藏了真实网址", "wAt": "网址中含隐藏的“@”", "wLong": "网址过长", "wPort": "不常见的端口", "notWeb": "这不是网页链接，无法在此打开。", "wName": "网络", "wPass": "密码", "show": "显示", "hide": "隐藏", "search": "搜索此号码", "again": "重新扫描", "photo": "照片", "explain": "解释", "summarize": "总结", "translate": "翻译", "solve": "解答", "readText": "识别文字", "ask": "询问这张照片…", "askGo": "提问", "working": "识别中…", "aiFail": "无法识别这张图片，请重试。", "visionDown": "目前无法识别照片。", "busy": "AI 服务繁忙，请稍后再试。", "result": "结果", "mkTask": "创建任务", "saveJ": "保存到日记", "taskOk": "任务已添加，可在 LifeOS 查看。", "jOk": "已保存到你的日记。", "failed": "保存失败，请重试。", "clear": "清除", "tooBig": "无法使用这张图片，请换一张。", "lifeos": "打开 LifeOS", "noText": "还没有可询问的内容。"}};
+function T(k){return(LOC[LANG]&&LOC[LANG][k])||LOC.en[k]||k}
+document.querySelectorAll('[data-t]').forEach(function(e){e.textContent=T(e.getAttribute('data-t'))});
+document.querySelectorAll('[data-ph]').forEach(function(e){e.placeholder=T(e.getAttribute('data-ph'))});
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function toast(m){var t=$('toast');t.textContent=m;t.className='on';clearTimeout(toast._t);toast._t=setTimeout(function(){t.className=''},2600)}
+function pad(n){return('0'+n).slice(-2)}
+function today(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function uuid(){return(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,function(c){var r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)})}
+function copyText(t){
+  var done=function(){toast(T('copied'))};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){fb()})}else fb();
+  function fb(){var a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy');done()}catch(e){}a.remove()}
+}
+var sess=null;
+
+/* ---------- save helpers (only when the user taps) ---------- */
+async function makeTask(title,notes){
+  title=String(title).replace(/\s+/g,' ').trim().slice(0,200);if(!title)return;
+  var r=await sb.from('lne_tasks').insert({title:title,notes:String(notes||'').slice(0,1000)||null,priority:2,source:'scan'});
+  toast(r.error?T('failed'):T('taskOk'));
+}
+async function saveJournal(text){
+  var body=String(text).trim().slice(0,600);if(!body)return;
+  var r=await sb.from('lne_journal').insert({id:uuid(),kind:'learnt',day:today(),body:body});
+  toast(r.error?T('failed'):T('jOk'));
+}
+
+/* ---------- QR / barcode ---------- */
+var stream=null,scanTimer=0,detector=null;
+var SHORT=['bit.ly','t.co','tinyurl.com','goo.gl','ow.ly','is.gd','cutt.ly','rb.gy','shorturl.at','buff.ly','rebrand.ly','tiny.cc','lnkd.in','t.ly'];
+function stopCam(){clearInterval(scanTimer);scanTimer=0;if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}$('cam').style.display='none';$('stopRow').style.display='none';var v=$('vid');try{v.pause();v.srcObject=null}catch(e){}}
+function msg(t){$('msg').textContent=t||''}
+async function getDetector(){
+  if(detector)return detector;
+  if(!('BarcodeDetector' in window))return null;
+  try{var f=await BarcodeDetector.getSupportedFormats();detector=new BarcodeDetector(f&&f.length?{formats:f}:undefined)}catch(e){try{detector=new BarcodeDetector()}catch(e2){detector=null}}
+  return detector;
+}
+function urlFlags(u){
+  var f=[],h=u.hostname.toLowerCase();
+  if(u.protocol==='http:')f.push('wHttp');
+  if(/^\d{1,3}(\.\d{1,3}){3}$/.test(h)||h.indexOf(':')>=0||/^\[/.test(h))f.push('wIp');
+  if(h.indexOf('xn--')>=0)f.push('wPuny');
+  if(SHORT.indexOf(h)>=0)f.push('wShort');
+  if(u.username||u.password)f.push('wAt');
+  if(u.href.length>200)f.push('wLong');
+  if(u.port&&u.port!=='80'&&u.port!=='443')f.push('wPort');
+  return f;
+}
+function showCode(raw,fmt){
+  var box=$('codeBox');box.textContent='';box.style.display='block';
+  raw=String(raw||'');
+  var kind='text',u=null;
+  if(/^https?:\/\//i.test(raw)){try{u=new URL(raw.trim());kind='url'}catch(e){u=null}}
+  else if(/^WIFI:/i.test(raw))kind='wifi';
+  else if(/^\d{8,14}$/.test(raw.trim())||(fmt&&/^(ean|upc|code|itf|codabar)/i.test(fmt)))kind='code';
+  box.appendChild(el('p','lbl',T('found')+' · '+T(kind==='url'?'tUrl':kind==='wifi'?'tWifi':kind==='code'?'tCode':'tText')));
+  var row=el('div','row');
+  if(kind==='url'){
+    box.appendChild(el('div','host',u.hostname));
+    var fl=urlFlags(u);
+    if(fl.length){var w=el('div','warn');fl.forEach(function(k){w.appendChild(el('span','tag',T(k)))});box.appendChild(w)}
+    box.appendChild(el('div','val',u.href));
+    box.appendChild(el('p','note',T('check')));
+    var o=el('button','b '+(fl.length?'r':'g'),T(fl.length?'openAny':'open'));o.type='button';
+    o.onclick=function(){window.open(u.href,'_blank','noopener,noreferrer')};row.appendChild(o);
+  }else if(kind==='wifi'){
+    var m=function(k){var r=new RegExp('(?:^|;)'+k+':((?:\\\\.|[^;])*)','i').exec(raw.replace(/^WIFI:/i,''));return r?r[1].replace(/\\(.)/g,'$1'):''};
+    box.appendChild(el('div','val',T('wName')+': '+(m('S')||'—')));
+    var pw=m('P');
+    if(pw){var pv=el('div','val','••••••••');pv.style.marginTop='8px';var tg=el('button','b',T('show'));tg.type='button';var vis=false;tg.onclick=function(){vis=!vis;pv.textContent=vis?pw:'••••••••';tg.textContent=T(vis?'hide':'show')};box.appendChild(pv);row.appendChild(tg)}
+  }else{
+    box.appendChild(el('div','val',raw));
+    if(kind==='code'){var s=el('a','b',T('search'));s.href='https://www.google.com/search?q='+encodeURIComponent(raw.trim());s.target='_blank';s.rel='noopener noreferrer';s.style.textDecoration='none';s.style.display='inline-flex';s.style.alignItems='center';row.appendChild(s)}
+  }
+  var c=el('button','b',T('copy'));c.type='button';c.onclick=function(){copyText(kind==='wifi'?raw:(u?u.href:raw))};row.appendChild(c);
+  var t=el('button','b',T('mkTask'));t.type='button';t.onclick=function(){makeTask(kind==='url'?u.hostname:raw,kind==='wifi'?'':raw)};row.appendChild(t);
+  var a=el('button','b',T('again'));a.type='button';a.onclick=function(){box.style.display='none';startScan()};row.appendChild(a);
+  box.appendChild(row);
+  try{box.scrollIntoView({behavior:'smooth',block:'nearest'})}catch(e){}
+}
+async function startScan(){
+  msg('');$('codeBox').style.display='none';
+  var d=await getDetector();
+  if(!d){msg(T('noDet'));return}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msg(T('camBlocked'));return}
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false})}catch(e){msg(T('camBlocked'));return}
+  var v=$('vid');v.srcObject=stream;try{await v.play()}catch(e){}
+  $('cam').style.display='block';$('stopRow').style.display='flex';
+  var busy=false;
+  scanTimer=setInterval(async function(){
+    if(busy||!stream||v.readyState<2)return;busy=true;
+    try{var r=await d.detect(v);if(r&&r.length&&r[0].rawValue){var raw=r[0].rawValue,fmt=r[0].format;stopCam();try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}showCode(raw,fmt)}}catch(e){}
+    busy=false;
+  },280);
+}
+$('bScan').onclick=startScan;$('bStop').onclick=function(){stopCam();msg('')};
+document.addEventListener('visibilitychange',function(){if(document.hidden)stopCam()});
+window.addEventListener('pagehide',stopCam);
+
+/* ---------- photo -> AI ---------- */
+var photo=null,busyAI=false,lastOut='';
+function shrink(file){
+  return new Promise(function(res,rej){
+    var url=URL.createObjectURL(file),im=new Image();
+    im.onload=function(){
+      URL.revokeObjectURL(url);
+      var tries=[[1280,.72],[1024,.6],[800,.55]];
+      for(var i=0;i<tries.length;i++){
+        var m=tries[i][0],sc=Math.min(1,m/Math.max(im.width,im.height)),w=Math.max(1,Math.round(im.width*sc)),h=Math.max(1,Math.round(im.height*sc));
+        var c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);
+        var d=c.toDataURL('image/jpeg',tries[i][1]);
+        if(d.length<1500000||i===tries.length-1){if(d.length>=1600000)return rej(new Error('big'));return res(d)}
+      }
+    };
+    im.onerror=function(){URL.revokeObjectURL(url);rej(new Error('bad'))};
+    im.src=url;
+  });
+}
+async function onFile(f){
+  if(!f)return;
+  stopCam();msg('');$('codeBox').style.display='none';
+  try{photo=await shrink(f)}catch(e){toast(T('tooBig'));return}
+  $('pv').src=photo;$('pv').style.display='block';$('photoBox').style.display='block';
+  $('outBox').style.display='none';$('out').textContent='';lastOut='';
+  try{$('photoBox').scrollIntoView({behavior:'smooth',block:'nearest'})}catch(e){}
+  // If the picture also holds a QR / barcode, offer it too (done on the phone, nothing is sent).
+  try{var d=await getDetector();if(d){var im=new Image();im.onload=async function(){try{var r=await d.detect(im);if(r&&r.length&&r[0].rawValue)showCode(r[0].rawValue,r[0].format)}catch(e){}};im.src=photo}}catch(e){}
+}
+$('bShot').onclick=function(){$('fShot').value='';$('fShot').click()};
+$('bPick').onclick=function(){$('fPick').value='';$('fPick').click()};
+$('fShot').onchange=function(){onFile(this.files&&this.files[0])};
+$('fPick').onchange=function(){onFile(this.files&&this.files[0])};
+
+var ACTS=[['explain','Explain what is in this picture in simple, clear steps.'],['summarize','Summarize the text and key points in this picture in a few short bullet-free sentences.'],['translate','Read the text in this picture and translate it into __LANG__. Give only the translation.'],['solve','Solve the problem shown in this picture. Show the steps briefly, then the final answer. If you are not sure, say so.'],['readText','Copy out all the readable text in this picture exactly as written.']];
+var acts=$('acts');
+ACTS.forEach(function(a){var b=el('button','b',T(a[0]));b.type='button';b.onclick=function(){runAI(a[1].replace('__LANG__',LN[LANG]))};acts.appendChild(b)});
+$('qGo').onclick=function(){var q=$('q').value.trim();if(!q){toast(T('noText'));return}runAI('Answer this question about the picture: '+JSON.stringify(q))};
+$('q').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();$('qGo').click()}};
+
+async function aiHdr(){return await aiHeaders(sb)}
+async function runAI(instruction){
+  if(!photo||busyAI)return;
+  busyAI=true;var bs=document.querySelectorAll('#acts .b,#qGo');bs.forEach(function(b){b.disabled=true});
+  $('outBox').style.display='block';$('out').textContent='';var sp=el('span','spin');$('out').appendChild(sp);$('out').appendChild(document.createTextNode(T('working')));
+  $('oCopy').style.display=$('oTask').style.display=$('oJ').style.display='none';
+  var prompt='You are the AI Scan helper in a learning app. '+instruction+' Reply in '+LN[LANG]+' unless told otherwise. Use plain sentences; no markdown symbols. Never repeat card numbers, ID numbers or passwords that appear in the picture; if the picture is an ID, bank card or password, say you cannot help with it. If the picture is unclear, say so instead of guessing.';
+  try{
+    var r=await fetch('/api/ask-ai',{method:'POST',headers:await aiHdr(),body:JSON.stringify({prompt:prompt,images:[photo],maxTokens:900,feature:'scan-photo'})});
+    var d;try{d=await r.json()}catch(e){d={}}
+    if(!r.ok||d.error||!d.text){
+      $('out').textContent=d&&d.code==='vision_unavailable'?T('visionDown'):(r.status===429?T('busy'):T('aiFail'));
+    }else{
+      lastOut=String(d.text).replace(/\*\*/g,'').replace(/^#+\s*/gm,'').replace(/^\s*[-*]\s+/gm,'• ').trim();
+      $('out').textContent=lastOut;$('oCopy').style.display=$('oTask').style.display=$('oJ').style.display='';
+    }
+  }catch(e){$('out').textContent=T('aiFail')}
+  busyAI=false;bs.forEach(function(b){b.disabled=false});
+}
+$('oCopy').onclick=function(){if(lastOut)copyText(lastOut)};
+$('oTask').onclick=function(){if(lastOut)makeTask(lastOut.split(/\n/)[0].slice(0,80),lastOut)};
+$('oJ').onclick=function(){if(lastOut)saveJournal(lastOut)};
+$('oClr').onclick=function(){photo=null;lastOut='';$('pv').src='';$('pv').style.display='none';$('photoBox').style.display='none';$('outBox').style.display='none';$('q').value=''};
+
+(async function init(){
+  var r=await sb.auth.getSession();sess=r.data&&r.data.session;
+  if(!sess){location.href='skillstream-login.html';return}
+})();
+})();
+</script>
+</body>
+</html>
