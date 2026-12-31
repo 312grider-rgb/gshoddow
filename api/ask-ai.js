@@ -29,6 +29,8 @@ const MODEL = 'openai/gpt-oss-120b';
 // Used only when a request carries photos (AI Scan). Can be changed in Vercel without code edits.
 const VISION_MODEL = process.env.VISION_MODEL || 'qwen/qwen3.8-27b';
 const MAX_IMAGES = 2;
+// A stuck AI reply must fail cleanly instead of hanging. Can be changed in Vercel (AI_TIMEOUT_MS, 5000-55000).
+const TIMEOUT_MS = Math.min(55000, Math.max(5000, parseInt(process.env.AI_TIMEOUT_MS, 10) || 20000));
 const MAX_IMAGE_CHARS = 1600000; // ~1.2 MB of picture after base64; the page shrinks photos first
 const IMAGE_RE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/;
 const MAX_PROMPT_CHARS = 40000;
@@ -242,8 +244,13 @@ module.exports = async (req, res) => {
 
   // 4) Call the AI provider
   try {
-    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), TIMEOUT_MS);
+    let response, data;
+    try {
+    response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST',
+      signal: ctl.signal,
       headers: {
         'Content-Type': 'application/json',
         Authorization: 'Bearer ' + apiKey
@@ -265,7 +272,10 @@ module.exports = async (req, res) => {
         : { include_reasoning: false }))
     });
 
-    const data = await response.json();
+    data = await response.json();
+    } finally {
+      clearTimeout(timer);
+    }
 
     if (!response.ok || data.error) {
       console.error('Groq API error:', response.status, data.error || data);
@@ -295,6 +305,12 @@ module.exports = async (req, res) => {
     await finish('ok', data.usage);
     send(res, 200, { text, meta });
   } catch (err) {
+    if (err && err.name === 'AbortError') {
+      console.error('AI request timed out after', TIMEOUT_MS, 'ms');
+      await finish('failed', null);
+      send(res, 504, { error: 'The AI took too long to answer. Please try again.', code: 'timeout' });
+      return;
+    }
     console.error('Unexpected AI error:', err);
     await finish('failed', null);
     send(res, 500, { error: 'Unexpected server error. Please try again.', code: 'server_error' });
