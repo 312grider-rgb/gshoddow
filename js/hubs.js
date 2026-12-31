@@ -29,6 +29,7 @@
             L('quiz', 'Revise', 'Your flashcards due today', 'skillstream-revise.html'),
             L('ai', 'My Learning', 'Your goals and a path of steps to tick off', 'skillstream-engine.html'),
             L('plan', 'LifeOS — Today', 'Your tasks and plan for today', 'skillstream-lifeos.html'),
+            L('image', 'AI Scan', 'Scan a QR code or a photo', 'skillstream-scan.html'),
             L('book', 'My courses', 'The courses you are taking', 'skillstream-courses.html'),
             L('library', 'Academic studies', 'School and university subjects', 'skillstream-academic.html')
           ] },
