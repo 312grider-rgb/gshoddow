@@ -136,6 +136,7 @@
     {u:'skillstream-settings.html', n:{en:'Settings',ar:'الإعدادات',fr:'Réglages',es:'Ajustes',zh:'设置'}, k:['settings','الإعدادات','الاعدادات','réglages','paramètres','ajustes','设置']},
     {u:'skillstream-notebook.html', n:{en:'Journal',ar:'اليوميات',fr:'Journal',es:'Diario',zh:'日记'}, k:['journal','يومياتي','اليوميات','مذكرتي','diario','日记']},
     {u:'skillstream-lifeos.html', n:{en:'LifeOS',ar:'LifeOS',fr:'LifeOS',es:'LifeOS',zh:'LifeOS'}, k:['lifeos','life os','my tasks','المهام','مهامي','mes tâches','mis tareas','我的任务']},
+    {u:'skillstream-scan.html', n:{en:'AI Scan',ar:'المسح بالذكاء الاصطناعي',fr:'Scan IA',es:'Escaneo IA',zh:'AI 扫描'}, k:['scan','scanner','المسح','الماسح','escáner','escaner','escaneo','扫描']},
     {u:'skillstream-school-fees.html', n:{en:'Fees',ar:'الرسوم',fr:'Frais',es:'Cuotas',zh:'学费'}, k:['fees','الرسوم','frais','cuotas','学费']}
   ];
   const VERB = /(\bopen\b|go to|take me|افتح|اذهب|خذني|\bouvre|ouvrir|aller à|\bva à|\babre\b|abrir|ve a\b|llévame|打开|前往|去)/i;
