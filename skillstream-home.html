@@ -137,6 +137,31 @@
     margin-top:10px; font-variant-numeric:tabular-nums; letter-spacing:0.3px;
   }
 </style>
+<style id="lneRainbow">
+/* Rainbow cards (light mode, Home pages only): each kind of card gets its own soft colour.
+   Uses the same three colour variables the app already uses (border, label text, fill). */
+html:not([data-theme="dark"]) .ex-row .hub-card:nth-child(1){--wa:#4E8A4F;--wt:#3B6E3C;--wf:#DFF0DD}
+html:not([data-theme="dark"]) .ex-row .hub-card:nth-child(2){--wa:#2A8C9A;--wt:#1F6F6B;--wf:#D6F0F2}
+html:not([data-theme="dark"]) .ex-row .hub-card:nth-child(3){--wa:#7A5FB5;--wt:#5A3F96;--wf:#E8E0F7}
+html:not([data-theme="dark"]) .ex-row .hub-card:nth-child(4){--wa:#D9772B;--wt:#A5561A;--wf:#FDE3CF}
+html:not([data-theme="dark"]) .ex-row .hub-card:nth-child(5){--wa:#B5523B;--wt:#8F3C29;--wf:#F8DED7}
+html:not([data-theme="dark"]) .streak-row{--wa:#C98A1B;--wt:#8A5A0C;--wf:#FBEBC2}
+html:not([data-theme="dark"]) .join-code-card{--wa:#3A8FC7;--wt:#276A9A;--wf:#D8EEFC}
+html:not([data-theme="dark"]) .ai-rec-card{--wa:#7A5FB5;--wt:#5A3F96;--wf:#E8E0F7}
+html:not([data-theme="dark"]) .inspiration-card{--wa:#C98A1B;--wt:#8A5A0C;--wf:#FBEBC2}
+html:not([data-theme="dark"]) .live-class-card{--wa:#B5523B;--wt:#8F3C29;--wf:#F8DED7}
+html:not([data-theme="dark"]) .spotlight-card{--wa:#2F9E73;--wt:#1F7552;--wf:#D9F5E8}
+html:not([data-theme="dark"]) #viewCards .view-card:nth-of-type(6n+1){--wa:#2A8C9A;--wt:#1F6F6B;--wf:#D6F0F2}
+html:not([data-theme="dark"]) #viewCards .view-card:nth-of-type(6n+2){--wa:#7A5FB5;--wt:#5A3F96;--wf:#E8E0F7}
+html:not([data-theme="dark"]) #viewCards .view-card:nth-of-type(6n+3){--wa:#B5523B;--wt:#8F3C29;--wf:#F8DED7}
+html:not([data-theme="dark"]) #viewCards .view-card:nth-of-type(6n+4){--wa:#D9772B;--wt:#A5561A;--wf:#FDE3CF}
+html:not([data-theme="dark"]) #viewCards .view-card:nth-of-type(6n+5){--wa:#3A8FC7;--wt:#276A9A;--wf:#D8EEFC}
+html:not([data-theme="dark"]) #viewCards .view-card:nth-of-type(6n+6){--wa:#4E8A4F;--wt:#3B6E3C;--wf:#DFF0DD}
+html:not([data-theme="dark"]) .lne-guide{--wa:#3A8FC7;--wt:#276A9A;--wf:#D8EEFC}
+html:not([data-theme="dark"]) .lne-mission{--wa:#D9772B;--wt:#A5561A;--wf:#FDE3CF}
+html:not([data-theme="dark"]) .lt-card{--wa:#C98A1B;--wt:#8A5A0C;--wf:#FBEBC2}
+html:not([data-theme="dark"]) .journey-card{--wa:#2A8C9A;--wt:#1F6F6B;--wf:#D6F0F2}
+</style>
 </head>
 <body>
 
