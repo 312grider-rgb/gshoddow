@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><title>Phone check</title>
+<style>
+body{margin:0;padding:16px;font-family:Arial,sans-serif;background:#f4f6fa;color:#12203a;font-size:15px;line-height:1.45}
+h1{font-size:20px;margin:0 0 4px}p{margin:4px 0 12px;color:#4a5876}
+.row{display:block;background:#fff;border-radius:10px;padding:9px 12px;margin:6px 0;border-left:5px solid #9aa6bd;word-break:break-word}
+.ok{border-left-color:#1f9d55}.bad{border-left-color:#d6322f;background:#fff3f2}.warn{border-left-color:#d98b00}
+b{display:block;font-size:13px;color:#4a5876;font-weight:700}
+button{margin-top:10px;padding:11px 18px;border:0;border-radius:10px;background:#12203a;color:#fff;font-size:15px}
+</style></head><body>
+<h1>Phone check</h1>
+<p>Please wait until it says <b style="display:inline">Finished</b>, then send a screenshot of this whole page.</p>
+<div id="out"></div>
+<button id="again" type="button">Run again</button>
+<script>
+(function(){
+  var out = document.getElementById('out');
+  function row(cls, label, text){ var d = document.createElement('div'); d.className = 'row ' + cls; d.innerHTML = '<b></b><span></span>'; d.firstChild.textContent = label; d.lastChild.textContent = text; out.appendChild(d); }
+  function can(src){ try{ new Function(src); return true; }catch(e){ return false; } }
+  function run(){
+    out.innerHTML = '';
+    var ua = navigator.userAgent || '';
+    var m = /Chrome\/(\d+)/.exec(ua);
+    row(m && +m[1] < 80 ? 'warn' : 'ok', 'Browser', ua.slice(0, 160));
+    row('ok', 'Screen', window.innerWidth + ' x ' + window.innerHeight + ', zoom ratio ' + (window.devicePixelRatio || 1));
+    var f = [
+      ['Newer code (optional chaining ?.)', can('var a={};return a?.b')],
+      ['Newer code (?? operator)', can('return null ?? 1')],
+      ['Newer code (regex look-behind)', can('return /(?<=a)b/.test("ab")')],
+      ['Async functions', can('return async function(){}')],
+      ['Object spread', can('var a={};return {...a}')],
+      ['Speech recognition (phone service)', !!(window.SpeechRecognition || window.webkitSpeechRecognition)],
+      ['Microphone recording (backup)', !!(window.MediaRecorder && navigator.mediaDevices && navigator.mediaDevices.getUserMedia)],
+      ['Speaking (text to speech)', !!(window.speechSynthesis && window.SpeechSynthesisUtterance)],
+      ['Keep screen on', 'wakeLock' in navigator],
+      ['Secure page (https)', location.protocol === 'https:']
+    ];
+    f.forEach(function(x){ var bad = /code/.test(x[0]) ? !x[1] : false; row(x[1] ? 'ok' : (/code|Async|Secure/.test(x[0]) ? 'bad' : 'warn'), x[0], x[1] ? 'Yes' : 'No'); });
+    var pages = ['skillstream-dashboard.html', 'skillstream-ai-hub.html', 'skillstream-home.html'];
+    var files = ['js/i18n.js', 'js/nav.js', 'js/hubs.js', 'js/voice2.js', 'js/incentives.js', 'js/lne-helpers.js', 'js/supabase.js'];
+    var jobs = [];
+    files.forEach(function(u){ jobs.push({ name: u, url: u, html: false }); });
+    pages.forEach(function(u){ jobs.push({ name: u, url: u, html: true }); });
+    var i = 0, bads = 0;
+    function next(){
+      if(i >= jobs.length){ row(bads ? 'bad' : 'ok', 'Finished', bads ? bads + ' file(s) cannot run on this phone (red rows above).' : 'Every file can run on this phone.'); return; }
+      var j = jobs[i++];
+      var x = new XMLHttpRequest();
+      x.open('GET', j.url + '?c=' + Date.now(), true);
+      x.onreadystatechange = function(){
+        if(x.readyState !== 4) return;
+        if(x.status !== 200){ row('warn', j.name, 'Could not load (status ' + x.status + ')'); return next(); }
+        var blocks = [];
+        if(j.html){ var re = /<script(?![^>]*\bsrc=)([^>]*)>([\s\S]*?)<\/script>/gi, mm; while((mm = re.exec(x.responseText))){ if(!/module|json/i.test(mm[1])) blocks.push(mm[2]); } }
+        else blocks.push(x.responseText);
+        var fail = [];
+        blocks.forEach(function(b, n){ try{ new Function(b); }catch(e){ fail.push('part ' + (n + 1) + ': ' + String(e && e.message).slice(0, 90)); } });
+        if(fail.length){ bads++; row('bad', j.name, fail.join(' | ')); } else row('ok', j.name, 'Can run');
+        next();
+      };
+      try{ x.send(); }catch(e){ row('warn', j.name, 'Could not load'); next(); }
+    }
+    next();
+  }
+  document.getElementById('again').onclick = run;
+  run();
+})();
+</script></body></html>
