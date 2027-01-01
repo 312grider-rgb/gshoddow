@@ -40,7 +40,7 @@
   .empty{color:var(--mut);font-size:14px;line-height:1.5;padding:6px 0}
   .link{color:var(--goldd);font-weight:700;font-size:13.5px;text-decoration:none;display:inline-block;margin-top:8px}
   /* sheet */
-  #sh{position:fixed;inset:0;background:rgba(20,18,12,.5);display:none;z-index:300;align-items:flex-end;justify-content:center}
+  #sh{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(20,18,12,.5);display:none;z-index:300;align-items:flex-end;justify-content:center}
   #sh.on{display:flex}
   .sheet{background:var(--pane);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 16px 22px}
   .sheet h2{margin:0 0 10px;font-size:20px}
@@ -62,7 +62,7 @@
   .note{font-size:12.5px;color:var(--mut);line-height:1.5;margin:8px 0 0}
   #cam{display:none;position:relative;margin-top:12px;border-radius:14px;overflow:hidden;background:#000}
   #cam video{width:100%;max-height:48vh;object-fit:cover;display:block}
-  #cam .fr{position:absolute;inset:18% 18%;border:3px solid var(--gold2);border-radius:18px;box-shadow:0 0 0 999px rgba(0,0,0,.28);pointer-events:none}
+  #cam .fr{position:absolute;top:18%;right:18%;bottom:18%;left:18%;border:3px solid var(--gold2);border-radius:18px;box-shadow:0 0 0 999px rgba(0,0,0,.28);pointer-events:none}
   #cam .hint{position:absolute;left:0;right:0;bottom:8px;text-align:center;color:#fff;font:600 13px Inter,sans-serif;text-shadow:0 1px 3px #000}
   .host{font-size:19px;font-weight:800;word-break:break-all;margin:4px 0}
   .val{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px;font-size:14px;white-space:pre-wrap;word-break:break-word;max-height:30vh;overflow:auto}

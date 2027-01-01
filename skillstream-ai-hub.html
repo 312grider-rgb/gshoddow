@@ -235,7 +235,7 @@ body.classroom-comfort-mode .speak-toggle-btn.muted{ background:#343747; color:#
 }
 
 .classroom-break-overlay{
-  position:fixed; inset:0; background:rgba(15,15,20,0.72); z-index:998;
+  position:fixed; top:0;right:0;bottom:0;left:0; background:rgba(15,15,20,0.72); z-index:998;
   display:flex; align-items:center; justify-content:center; padding:24px;
 }
 .classroom-break-card{
@@ -246,7 +246,7 @@ body.classroom-comfort-mode .speak-toggle-btn.muted{ background:#343747; color:#
   font-family:'Syne',sans-serif; font-size:40px; font-weight:800; color:var(--gold);
 }
 
-.classroom-confetti{ position:fixed; inset:0; pointer-events:none; z-index:999; overflow:hidden; }
+.classroom-confetti{ position:fixed; top:0;right:0;bottom:0;left:0; pointer-events:none; z-index:999; overflow:hidden; }
 .classroom-confetti span{
   position:absolute; top:-10%; font-size:26px; animation:confetti-fall 1.6s ease-in forwards;
 }
@@ -262,8 +262,8 @@ body.classroom-comfort-mode .speak-toggle-btn.muted{ background:#343747; color:#
   .ai-hd h1{color:#fff}.ai-hd p{color:#CFE8F5;opacity:.9}
   .ai-hd .live-clock-badge{background:rgba(255,255,255,.12);color:#F7C65A}
   .ai-orb{width:68px;height:68px;border-radius:50%;margin:12px auto 4px;position:relative;background:radial-gradient(circle at 35% 30%,#FFF1C2 0%,#F7C65A 22%,#2A8C9A 55%,#12395F 80%);box-shadow:0 0 34px rgba(42,140,154,.55),inset 0 0 16px rgba(255,255,255,.35)}
-  .ai-orb:before{content:"";position:absolute;inset:-12px;border-radius:50%;border:1.5px solid rgba(247,198,90,.55);transform:rotate(-18deg) scaleY(.38)}
-  .ai-orb:after{content:"\2726";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:26px;color:#fffbe8;text-shadow:0 0 12px #fff}
+  .ai-orb:before{content:"";position:absolute;top:-12px;right:-12px;bottom:-12px;left:-12px;border-radius:50%;border:1.5px solid rgba(247,198,90,.55);transform:rotate(-18deg) scaleY(.38)}
+  .ai-orb:after{content:"\2726";position:absolute;top:0;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:center;font-size:26px;color:#fffbe8;text-shadow:0 0 12px #fff}
   .ai-ask{display:flex;gap:8px;margin-top:12px;background:rgba(255,255,255,.12);border:1.5px solid rgba(127,208,224,.45);border-radius:16px;padding:6px 6px 6px 12px;align-items:center}
   .ai-ask input{flex:1;min-width:0;background:transparent!important;border:none!important;color:#fff;font-size:14px;padding:8px 4px;text-overflow:ellipsis}
   .ai-ask input::placeholder{color:#B9D9E8;opacity:1}
