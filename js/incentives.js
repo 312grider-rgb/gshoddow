@@ -226,7 +226,7 @@ window.Incentives = (function () {
       .next-action{background:var(--paper,#F3ECDA); border-radius:10px; padding:12px 14px; margin-bottom:14px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;}
       .next-action .na-label{font-size:13.5px; text-transform:uppercase; letter-spacing:1px; color:var(--gold); font-weight:700; margin-bottom:3px;}
       .next-action .na-text{font-size:17px; color:var(--ink); font-weight:600; line-height:1.4;}
-      .next-action .na-cta{flex-shrink:0; background:var(--ink); color:#fff; padding:8px 14px; border-radius:8px; font-size:16px; font-weight:700; text-decoration:none;}
+      .next-action .na-cta{flex:0 1 auto; max-width:100%; box-sizing:border-box; text-align:center; background:var(--ink); color:#fff; padding:8px 14px; border-radius:8px; font-size:16px; font-weight:700; text-decoration:none;}
       .journey-top{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:10px;}
       .journey-level{font-family:'Syne',sans-serif; font-weight:700; color:var(--ink); font-size:17.5px;}
       .journey-milestone{font-size:15.5px; color:#777;}
