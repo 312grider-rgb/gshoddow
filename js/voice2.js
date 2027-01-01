@@ -211,7 +211,7 @@
     who = w === 't' ? 't' : 'a';
     const my = ++token;
     if(!canSpeak || !prefs.spk){ afterTalk(); return; }
-    const parts = clean(text).slice(0, 2500).split(/(?<=[.!?؟。！？])\s+/);
+    const parts = clean(text).slice(0, 2500).replace(/([.!?؟。！？])\s+/g, '$1\u0001').split('\u0001');
     let i = 0;
     set('speaking');
     (function next(){

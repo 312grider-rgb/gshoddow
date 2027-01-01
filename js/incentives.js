@@ -100,8 +100,8 @@ window.Incentives = (function () {
 
     const courseMap = {};
     rows.forEach(r => {
-      const c = r.lessons?.courses;
-      const courseId = r.lessons?.course_id;
+      const c = (r.lessons||{}).courses;
+      const courseId = (r.lessons||{}).course_id;
       if (!c || !courseId) return;
       if (!courseMap[courseId]) courseMap[courseId] = { title: c.title, done: 0, total: 0 };
       courseMap[courseId].total += 1;
