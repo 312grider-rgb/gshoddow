@@ -1,9 +1,11 @@
 /* LNE Voice Mode 2 - shared full-screen voice assistant (pearl-grey / champagne-gold).
    Usage: LNE_VOICE2.init({ ask: async(said)=>answerText, histLen:()=>n, trim:(n)=>{}, clear:()=>{}, refresh:()=>{} }); LNE_VOICE2.open();
-   Speech-to-text is done by the phone's own speech service; nothing is recorded by us. No keys live here. */
+   Speech-to-text is done by the phone's own speech service. Only if that fails, a short clip is sent for transcription and is not stored. No keys live here. */
 (function(){
   'use strict';
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  /* backup for phones whose own speech recognition does not work: record a short clip and send it to /api/transcribe */
+  var CAN_REC = !!(window.MediaRecorder && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
   var CSS = `  #voiceMode{position:fixed;inset:0;z-index:200;display:none;flex-direction:column;align-items:center;justify-content:space-between;padding:18px 16px 26px;background:radial-gradient(120% 80% at 50% 0%,#17406B,#0A1228 70%);color:#EAF4FF;text-align:center;--gold:#E3C57A;--gold2:#B8923A;--cy:#6FE3FF}
   #voiceMode .vtop{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px}
   #voiceMode .vbtn{white-space:nowrap;border:1.5px solid rgba(111,227,255,.45);background:rgba(255,255,255,.08);color:#EAF4FF;border-radius:999px;padding:9px 14px;font:700 14px Inter,sans-serif;cursor:pointer;min-height:44px}
@@ -88,8 +90,8 @@
   </div>
 </div>
 `;
-  window.LNE_VOICE2 = { supported: !!SR, init: function(){}, open: function(){ return false; } };
-  if(!SR) return;
+  window.LNE_VOICE2 = { supported: !!(SR || CAN_REC), init: function(){}, open: function(){ return false; } };
+  if(!SR && !CAN_REC) return;
 
   function botSVG(p){
     return '<svg class="lneBot" viewBox="0 0 200 220" aria-hidden="true"><defs>'+
@@ -620,18 +622,87 @@
     if(ans && !/^Error:/.test(ans)){ $('vText').textContent = show(ans); speak(ans, 't'); }
     else { set('idle', L('wrong')); }
   }
+
+  /* ---- backup listening: record a short clip (stops by itself when you stop talking) and transcribe it on the server ---- */
+  let cloudStt = false;
+  try{ cloudStt = sessionStorage.getItem('lne_stt_cloud') === '1' && CAN_REC; }catch(e){}
+  async function transcribe(blob){
+    try{
+      const b64 = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1] || ''); fr.onerror = rej; fr.readAsDataURL(blob); });
+      if(!b64 || b64.length > 1400000) return null;
+      const resp = await fetch('/api/transcribe', { method: 'POST', headers: await aiHeaders(cfg.sb), body: JSON.stringify({ audio: b64, mime: blob.type || 'audio/webm', lang: recLang().slice(0, 2) }) });
+      const d = await resp.json();
+      return d && !d.error && typeof d.text === 'string' ? d.text.trim() : null;
+    }catch(e){ return null; }
+  }
+  async function listenCloud(){
+    const c = { dead: false, abort(){ c.dead = true; c.clean(); }, clean(){} };
+    rec = c; set('listening');
+    let stream = null;
+    try{ stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+    catch(e){ if(rec === c){ rec = null; set('idle', L('blocked')); } return; }
+    if(c.dead){ stream.getTracks().forEach(t => t.stop()); return; }
+    let mime = '';
+    ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'].some(m => { try{ if(MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)){ mime = m; return true; } }catch(e){} return false; });
+    let mr = null; const chunks = [];
+    try{ mr = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream); }
+    catch(e){ stream.getTracks().forEach(t => t.stop()); if(rec === c){ rec = null; set('idle', L('wrong')); } return; }
+    let heard = false, voiced = 0, lastVoice = 0, floor = 0, ticks = 0, iv = null, ac = null, an = null, buf = null;
+    const t0 = Date.now(); let stopped = false;
+    try{ const AC = window.AudioContext || window.webkitAudioContext; ac = new AC(); if(ac.resume) ac.resume(); an = ac.createAnalyser(); an.fftSize = 1024; ac.createMediaStreamSource(stream).connect(an); buf = new Uint8Array(an.fftSize); }catch(e){ an = null; }
+    c.clean = () => {
+      if(stopped) return; stopped = true; clearInterval(iv);
+      try{ if(mr.state !== 'inactive') mr.stop(); }catch(e){}
+      stream.getTracks().forEach(t => t.stop()); try{ if(ac) ac.close(); }catch(e){}
+    };
+    mr.ondataavailable = e => { if(e.data && e.data.size) chunks.push(e.data); };
+    mr.onstop = async () => {
+      if(c.dead || state !== 'listening') return;
+      if(rec === c) rec = null;
+      const blob = new Blob(chunks, { type: (mr.mimeType || mime || 'audio/webm').split(';')[0] });
+      if(!heard || blob.size < 1500){
+        silence++;
+        if(prefs.auto && silence < 2 && $('voiceMode').style.display === 'flex'){ listen(mode); }
+        else { silence = 0; set('idle', L(prefs.auto ? 'sleep' : 'nohear')); }
+        return;
+      }
+      set('thinking', '…');
+      const text = await transcribe(blob);
+      if(state !== 'thinking') return;
+      if(text === null){ set('idle', L('netErr')); return; }
+      if(!text){ silence = 0; set('idle', L('nohear')); return; }
+      silence = 0; handle(text);
+    };
+    try{ mr.start(1000); }catch(e){ c.clean(); if(rec === c){ rec = null; set('idle', L('wrong')); } return; }
+    iv = setInterval(() => {
+      const now = Date.now();
+      if(an){
+        an.getByteTimeDomainData(buf); let sum = 0;
+        for(let i = 0; i < buf.length; i++){ const v = (buf[i] - 128) / 128; sum += v * v; }
+        const rms = Math.sqrt(sum / buf.length);
+        if(ticks < 3){ floor = Math.max(floor, rms); ticks++; }
+        else if(rms > Math.max(0.025, floor * 3)){ voiced++; lastVoice = now; if(voiced >= 3) heard = true; }
+      } else { heard = true; lastVoice = now - 0; if(now - t0 > 6000){ c.clean(); return; } }
+      if(heard && now - lastVoice > 1300) c.clean();
+      else if(!heard && now - t0 > 7000) c.clean();
+      else if(now - t0 > 15000) c.clean();
+    }, 100);
+  }
   function listen(m){
     hideChips();
     mode = m || 'ask';
     stopSpeech(); stopRec();
     if(!navigator.onLine){ set('idle', L('offline')); return; }
+    if(!SR || cloudStt){ return listenCloud(); }
     const r = new SR(); r.lang = recLang(); r.interimResults = false; r.maxAlternatives = 1; r.continuous = false;
     rec = r; let got = '';
     r.onresult = e => { got = ''; for(let k = 0; k < e.results.length; k++) got += e.results[k][0].transcript; got = got.trim(); };
     r.onerror = e => {
       if(rec !== r) return; rec = null;
       const er = e && e.error;
-      if(er === 'not-allowed' || er === 'service-not-allowed'){ set('idle', L('blocked')); }
+      if(er === 'not-allowed'){ set('idle', L('blocked')); }
+      else if((er === 'network' || er === 'service-not-allowed') && CAN_REC){ cloudStt = true; try{ sessionStorage.setItem('lne_stt_cloud', '1'); }catch(x){} listenCloud(); }
+      else if(er === 'service-not-allowed'){ set('idle', L('blocked')); }
       else if(er === 'network'){ set('idle', L('netErr')); }
       else if(er === 'language-not-supported' && prefs.arLang !== 'ar-SA'){ prefs.arLang = 'ar-SA'; savePrefs(); try{ $('pArL').value = 'ar-SA'; }catch(x){} set('idle', L('accFall')); }
       else if(er === 'no-speech' || er === 'aborted'){ r._silent = true; }
