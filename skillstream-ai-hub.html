@@ -1171,7 +1171,7 @@ async function askCareerCoach(){
   output.className = 'ai-output loading-text';
   output.textContent = 'Thinking…';
 
-  const context = currentProfile?.bio ? `The learner's profile bio: "${currentProfile.bio}".` : '';
+  const context = (currentProfile||{}).bio ? `The learner's profile bio: "${currentProfile.bio}".` : '';
   const prompt = `You are an encouraging, realistic career coach helping a learner on an online learning platform. ${context} Their goal or question: "${goal}". Give practical, honest guidance: 2-3 concrete next steps, and mention what kind of skills or course topics (general subject areas, not specific product names) would help them get there. Keep it under 180 words and end on an encouraging note.`;
 
   try{

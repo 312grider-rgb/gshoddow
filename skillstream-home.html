@@ -204,8 +204,8 @@ async function init(){
   if(!session){ window.location.href = 'skillstream-login.html'; return; }
 
   const { data: profile } = await sb.from('profiles').select('full_name, role').eq('id', session.user.id).maybeSingle();
-  window._homeName = profile?.full_name ? profile.full_name.split(' ')[0] : '';
-  window._homeRole = profile?.role || 'student';
+  window._homeName = (profile||{}).full_name ? profile.full_name.split(' ')[0] : '';
+  window._homeRole = (profile||{}).role || 'student';
   try {
     const md = session.user.user_metadata || {};
     if(md.account_type === 'parent' && window._homeRole !== 'teacher' && window._homeRole !== 'admin'){ localStorage.setItem('lne_view', 'parent'); window.location.replace('skillstream-parent-home.html'); return; }
@@ -395,7 +395,7 @@ async function loadLiveClasses(){
   const el = document.getElementById('liveClassesSection');
 
   const { data: myProfile } = await sb.from('profiles').select('grade_level').eq('id', inspUserId).maybeSingle();
-  const myGrade = myProfile?.grade_level || null;
+  const myGrade = (myProfile||{}).grade_level || null;
 
   const { data, error } = await sb
     .from('live_sessions')
@@ -417,7 +417,7 @@ async function loadLiveClasses(){
           <span class="live-class-dot"></span>
           <div style="flex:1;">
             <h3>${escapeHtml(s.title)}</h3>
-            <p>with ${escapeHtml(s.profiles?.full_name || 'a teacher')}${s.target_grade_level ? ' · ' + escapeHtml(s.target_grade_level.replace('_',' ')) : ''}</p>
+            <p>with ${escapeHtml((s.profiles||{}).full_name || 'a teacher')}${s.target_grade_level ? ' · ' + escapeHtml(s.target_grade_level.replace('_',' ')) : ''}</p>
           </div>
           <a class="live-join-btn" href="skillstream-live-video.html?room=${encodeURIComponent(s.room_name)}&session=${s.id}&title=${encodeURIComponent(s.title)}">Join</a>
         </div>

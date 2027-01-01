@@ -515,7 +515,7 @@ async function loadDashboard(){
 }
 
 function renderStats(progress, certs){
-  const courseIds = new Set(progress.map(p => p.lessons?.course_id).filter(Boolean));
+  const courseIds = new Set(progress.map(p => (p.lessons||{}).course_id).filter(Boolean));
   const lessonsDone = progress.filter(p => p.completed).length;
   try { LNE_UNIVERSE.render(document.getElementById('universeCard'), { courses: courseIds.size, lessons: lessonsDone, certs: certs.length }); } catch(e){}
 
@@ -533,7 +533,7 @@ async function renderInProgress(progress){
   // Group progress by course
   const byCourse = {};
   progress.forEach(p => {
-    const course = p.lessons?.courses;
+    const course = (p.lessons||{}).courses;
     if(!course) return;
     if(!byCourse[course.id]) byCourse[course.id] = { course, done:0, total:0 };
     byCourse[course.id].total += 1;
@@ -661,7 +661,7 @@ async function loadLiveNow(){
   const el = document.getElementById('liveNowList');
 
   const { data: myProfile } = await sb.from('profiles').select('grade_level').eq('id', currentUser.id).maybeSingle();
-  const myGrade = myProfile?.grade_level || null;
+  const myGrade = (myProfile||{}).grade_level || null;
 
   const { data, error } = await sb
     .from('live_sessions')
@@ -681,7 +681,7 @@ async function loadLiveNow(){
           <span class="live-dot"></span>
           <div>
             <h3>${escapeHtml(s.title)}</h3>
-            <p>with ${escapeHtml(s.profiles?.full_name || 'a teacher')}</p>
+            <p>with ${escapeHtml((s.profiles||{}).full_name || 'a teacher')}</p>
           </div>
           <a class="live-join-btn" href="skillstream-live-video.html?room=${encodeURIComponent(s.room_name)}&session=${s.id}&title=${encodeURIComponent(s.title)}">Join</a>
         </div>
@@ -731,7 +731,7 @@ function renderCertificates(certs){
   el.innerHTML = `<div class="cert-grid">` + certs.map(c => `
     <div class="cert-card">
       <div>
-        <div class="title">${escapeHtml(c.courses?.title || 'Course')}</div>
+        <div class="title">${escapeHtml((c.courses||{}).title || 'Course')}</div>
         <div class="date">Issued ${new Date(c.issued_at).toLocaleDateString()}</div>
       </div>
       <span class="cert-icon">🏆</span>
@@ -754,14 +754,14 @@ async function getRecommendation(){
   // Build context: completed vs in-progress course titles, plus what's available
   const courseMap = {};
   dashProgress.forEach(p => {
-    const c = p.lessons?.courses;
+    const c = (p.lessons||{}).courses;
     if(!c) return;
     if(!courseMap[c.id]) courseMap[c.id] = { title: c.title, done:0, total:0 };
     courseMap[c.id].total += 1;
     if(p.completed) courseMap[c.id].done += 1;
   });
   const inProgress = Object.values(courseMap).filter(c => c.done < c.total).map(c => c.title);
-  const completed = dashCerts.map(c => c.courses?.title).filter(Boolean);
+  const completed = dashCerts.map(c => (c.courses||{}).title).filter(Boolean);
 
   const { data: available } = await sb.from('courses').select('title, category, description').eq('is_published', true).limit(30);
   const catalog = (available || []).map(c => `${c.title} (${c.category || 'General'})`).join('; ');
