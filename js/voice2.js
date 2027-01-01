@@ -6,10 +6,10 @@
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   /* backup for phones whose own speech recognition does not work: record a short clip and send it to /api/transcribe */
   var CAN_REC = !!(window.MediaRecorder && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
-  var CSS = `  #voiceMode{position:fixed;inset:0;z-index:200;display:none;flex-direction:column;align-items:center;justify-content:space-between;padding:18px 16px 26px;background:radial-gradient(120% 80% at 50% 0%,#17406B,#0A1228 70%);color:#EAF4FF;text-align:center;--gold:#E3C57A;--gold2:#B8923A;--cy:#6FE3FF}
+  var CSS = `  #voiceMode{position:fixed;top:0;right:0;bottom:0;left:0;z-index:200;display:none;flex-direction:column;align-items:center;justify-content:space-between;padding:18px 16px 26px;background:radial-gradient(120% 80% at 50% 0%,#17406B,#0A1228 70%);color:#EAF4FF;text-align:center;--gold:#E3C57A;--gold2:#B8923A;--cy:#6FE3FF}
   #voiceMode .vtop{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px}
   #voiceMode .vbtn{white-space:nowrap;border:1.5px solid rgba(111,227,255,.45);background:rgba(255,255,255,.08);color:#EAF4FF;border-radius:999px;padding:9px 14px;font:700 14px Inter,sans-serif;cursor:pointer;min-height:44px}
-  #voiceMode .vmid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:safe center;min-height:0;padding:6px 0;width:100%;overflow-y:auto}
+  #voiceMode .vmid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;justify-content:safe center;min-height:0;padding:6px 0;width:100%;overflow-y:auto}
   #vPill{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:6px 13px;font:700 13px Inter,sans-serif;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.2);color:#B9CCE6}
   #vPill i{width:9px;height:9px;border-radius:50%;background:#7D8DA8;display:inline-block}
   #voiceMode.listening #vPill{border-color:#59E0A8;color:#8CF0C6}#voiceMode.listening #vPill i{background:#59E0A8;animation:vblink 1s infinite}

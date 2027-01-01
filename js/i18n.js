@@ -147,7 +147,7 @@
     function show() {
       if (document.getElementById('lneLangGate')) return;
       var d = document.createElement('div'); d.id = 'lneLangGate'; d.setAttribute('data-no-i18n', ''); d.setAttribute('translate', 'no'); d.setAttribute('dir', 'ltr');
-      d.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:linear-gradient(160deg,#6B3A14,#A25A1C);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;overflow:auto;font-family:Inter,system-ui,sans-serif;color:#FBF7EF;text-align:center';
+      d.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483000;background:linear-gradient(160deg,#6B3A14,#A25A1C);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;overflow:auto;font-family:Inter,system-ui,sans-serif;color:#FBF7EF;text-align:center';
       var h = document.createElement('div'); h.style.cssText = 'font-size:13px;letter-spacing:2px;color:#F7C65A;font-weight:700'; h.textContent = 'LEARNING NEVER ENDS'; d.appendChild(h);
       var q = document.createElement('div'); q.style.cssText = 'font-size:18px;line-height:1.7;margin:4px 0 10px;max-width:320px'; q.textContent = 'Choose your language · اختر لغتك · Choisissez votre langue · Elige tu idioma · 选择语言'; d.appendChild(q);
       var order = [guess].concat(Object.keys(LANGS).filter(function (k) { return k !== guess; }));
@@ -164,7 +164,7 @@
   })();
 
   if (lang !== 'en') {
-    document.write('<script src="js/i18n-' + lang + '.js?v=20261233"><\/script>');
+    document.write('<script src="js/i18n-' + lang + '.js?v=20261234"><\/script>');
     // The data script has run by the time this next one executes (document.write scripts load in order).
     document.write('<script>window.LNE_I18N_START&&window.LNE_I18N_START()<\/script>');
   }
