@@ -17,7 +17,18 @@ button{margin-top:10px;padding:11px 18px;border:0;border-radius:10px;background:
 (function(){
   var out = document.getElementById('out');
   function row(cls, label, text){ var d = document.createElement('div'); d.className = 'row ' + cls; d.innerHTML = '<b></b><span></span>'; d.firstChild.textContent = label; d.lastChild.textContent = text; out.appendChild(d); }
-  function can(src){ try{ new Function(src); return true; }catch(e){ return false; } }
+  /* syntax test without eval: put the code in a script element inside a function that never runs; a syntax error fires the window error event */
+  var lastErr = null;
+  window.addEventListener('error', function(e){ if(!e.target || e.target === window) lastErr = String(e.message || 'error'); }, true);
+  function probe(src){
+    lastErr = null;
+    var sc = document.createElement('script');
+    sc.text = '(function(){ if(false){\n' + src + '\n} })();';
+    try{ document.head.appendChild(sc); }catch(e){ lastErr = String(e && e.message); }
+    document.head.removeChild(sc);
+    return lastErr;
+  }
+  function can(src){ return probe(src) === null; }
   function run(){
     out.innerHTML = '';
     var ua = navigator.userAgent || '';
@@ -25,11 +36,11 @@ button{margin-top:10px;padding:11px 18px;border:0;border-radius:10px;background:
     row(m && +m[1] < 80 ? 'warn' : 'ok', 'Browser', ua.slice(0, 160));
     row('ok', 'Screen', window.innerWidth + ' x ' + window.innerHeight + ', zoom ratio ' + (window.devicePixelRatio || 1));
     var f = [
-      ['Newer code (optional chaining ?.)', can('var a={};return a?.b')],
-      ['Newer code (?? operator)', can('return null ?? 1')],
-      ['Newer code (regex look-behind)', can('return /(?<=a)b/.test("ab")')],
-      ['Async functions', can('return async function(){}')],
-      ['Object spread', can('var a={};return {...a}')],
+      ['Newer code (optional chaining ?.)', can('var a={}; var z = a?.b;')],
+      ['Newer code (?? operator)', can('var z = null ?? 1;')],
+      ['Newer code (regex look-behind)', can('var z = /(?<=a)b/;')],
+      ['Async functions', can('var z = async function(){};')],
+      ['Object spread', can('var a={}; var z = {...a};')],
       ['Speech recognition (phone service)', !!(window.SpeechRecognition || window.webkitSpeechRecognition)],
       ['Microphone recording (backup)', !!(window.MediaRecorder && navigator.mediaDevices && navigator.mediaDevices.getUserMedia)],
       ['Speaking (text to speech)', !!(window.speechSynthesis && window.SpeechSynthesisUtterance)],
@@ -55,7 +66,7 @@ button{margin-top:10px;padding:11px 18px;border:0;border-radius:10px;background:
         if(j.html){ var re = /<script(?![^>]*\bsrc=)([^>]*)>([\s\S]*?)<\/script>/gi, mm; while((mm = re.exec(x.responseText))){ if(!/module|json/i.test(mm[1])) blocks.push(mm[2]); } }
         else blocks.push(x.responseText);
         var fail = [];
-        blocks.forEach(function(b, n){ try{ new Function(b); }catch(e){ fail.push('part ' + (n + 1) + ': ' + String(e && e.message).slice(0, 90)); } });
+        blocks.forEach(function(b, n){ var er = probe(b); if(er) fail.push('part ' + (n + 1) + ': ' + er.slice(0, 90)); });
         if(fail.length){ bads++; row('bad', j.name, fail.join(' | ')); } else row('ok', j.name, 'Can run');
         next();
       };
