@@ -18,9 +18,9 @@
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:10px 6px}
   .it{text-align:center;font-size:11px;color:#6B6558;min-width:0}
   .dot{display:block;width:42px;height:42px;margin:0 auto 3px;border-radius:50%;border:2.5px solid var(--o);background:var(--b);position:relative;cursor:pointer;padding:0}
-  .dot.on::after{content:"\2713";position:absolute;inset:0;display:grid;place-items:center;font:700 16px sans-serif;color:var(--o)}
+  .dot.on::after{content:"\2713";position:absolute;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;font:700 16px sans-serif;color:var(--o)}
   .dot.custom{border-style:dashed;overflow:hidden}
-  .dot input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+  .dot input{position:absolute;top:0;right:0;bottom:0;left:0;opacity:0;width:100%;height:100%;cursor:pointer}
   .w{border:1.5px solid var(--o);background:var(--b);border-radius:12px;padding:8px 10px;margin-bottom:8px}
   .w b{display:block;font-size:13px;margin-bottom:6px;color:#2B2112}
   .strip{display:flex;gap:7px;overflow-x:auto;padding:2px 2px 4px;scrollbar-width:none}

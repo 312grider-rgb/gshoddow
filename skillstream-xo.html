@@ -173,5 +173,9 @@
 })();
 </script>
 <script src="js/nav.js" defer></script>
+<script>/* old-browser fallback: keep square/16:9 boxes when CSS aspect-ratio is not supported (Chrome before 88) */
+(function(){try{if(window.CSS&&CSS.supports&&CSS.supports('aspect-ratio','1'))return;}catch(e){}
+var R=[['.cell',1]];function fit(){R.forEach(function(r){[].forEach.call(document.querySelectorAll(r[0]),function(e){e.style.height=Math.round(e.offsetWidth*r[1])+'px';});});}
+addEventListener('load',fit);addEventListener('resize',fit);setTimeout(fit,600);setInterval(fit,1200);try{new ResizeObserver(fit).observe(document.body);}catch(e){}})();</script>
 </body>
 </html>

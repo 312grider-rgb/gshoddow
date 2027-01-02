@@ -68,7 +68,7 @@
   }
   .cell.alt{ background:var(--path-dark); }
   .cell.safe{ background:radial-gradient(circle, var(--gold-light) 0%, var(--board-gold) 70%); box-shadow:inset 0 0 0 1px rgba(43,27,16,0.25); }
-  .cell.safe::after{ content:'★'; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:7px; color:rgba(43,27,16,0.55); }
+  .cell.safe::after{ content:'★'; position:absolute; top:0;right:0;bottom:0;left:0; display:flex; align-items:center; justify-content:center; font-size:7px; color:rgba(43,27,16,0.55); }
   .yard{ position:absolute; width:40%; height:40%; border-radius:14px; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 10px rgba(0,0,0,0.25), inset 0 2px 0 rgba(255,255,255,0.25), inset 0 -6px 12px rgba(0,0,0,0.2); }
   .yard-inner{ width:70%; height:70%; background:rgba(255,255,255,0.35); border-radius:10px; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:6%; padding:8%; box-shadow:inset 0 2px 6px rgba(0,0,0,0.2); }
   .yard-slot{ border-radius:50%; background:rgba(0,0,0,0.12); box-shadow:inset 0 1px 3px rgba(0,0,0,0.25); }
@@ -107,7 +107,7 @@
   .hidden{display:none !important;}
 
   #winOverlay{
-    position:fixed; inset:0; background:rgba(20,15,10,0.65); display:flex; align-items:center; justify-content:center; z-index:100; padding:24px;
+    position:fixed; top:0;right:0;bottom:0;left:0; background:rgba(20,15,10,0.65); display:flex; align-items:center; justify-content:center; z-index:100; padding:24px;
   }
   .win-card{
     background:linear-gradient(160deg, #fff, var(--cream)); border-radius:18px; padding:32px 28px; text-align:center;
@@ -619,5 +619,9 @@ function finishAiTurn(color, dice){
 }
 </script>
 <script src="js/nav.js" defer></script>
+<script>/* old-browser fallback: keep square/16:9 boxes when CSS aspect-ratio is not supported (Chrome before 88) */
+(function(){try{if(window.CSS&&CSS.supports&&CSS.supports('aspect-ratio','1'))return;}catch(e){}
+var R=[['#ludoBoard',1]];function fit(){R.forEach(function(r){[].forEach.call(document.querySelectorAll(r[0]),function(e){e.style.height=Math.round(e.offsetWidth*r[1])+'px';});});}
+addEventListener('load',fit);addEventListener('resize',fit);setTimeout(fit,600);setInterval(fit,1200);try{new ResizeObserver(fit).observe(document.body);}catch(e){}})();</script>
 </body>
 </html>

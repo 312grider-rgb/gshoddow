@@ -29,7 +29,7 @@
 
   header.top{background:linear-gradient(160deg, var(--ink) 0%, var(--ink-2) 100%); color:var(--cream); padding:20px; text-align:center; position:relative; overflow:hidden;}
   header.top::before{
-    content:''; position:absolute; inset:0;
+    content:''; position:absolute; top:0;right:0;bottom:0;left:0;
     background:radial-gradient(circle at 20% 20%, rgba(201,162,78,0.15), transparent 50%);
   }
   header.top h1{margin:0; font-size:22px; position:relative;}
@@ -90,7 +90,7 @@
     transform-origin:50% 100%;
   }
   .board-frame::before{
-    content:''; position:absolute; inset:6px; border-radius:13px; pointer-events:none;
+    content:''; position:absolute; top:6px;right:6px;bottom:6px;left:6px; border-radius:13px; pointer-events:none;
     border:1px solid rgba(212,175,106,0.25);
   }
   #board{
@@ -170,7 +170,7 @@
   .hidden{display:none !important;}
 
   #victoryModal{
-    position:fixed; inset:0; background:rgba(20,31,56,0.75); z-index:100;
+    position:fixed; top:0;right:0;bottom:0;left:0; background:rgba(20,31,56,0.75); z-index:100;
     display:none; align-items:center; justify-content:center; padding:24px;
   }
   #victoryModal.show{display:flex;}
@@ -675,5 +675,9 @@ async function syncOnlineGame(){
 }
 </script>
 <script src="js/nav.js" defer></script>
+<script>/* old-browser fallback: keep square/16:9 boxes when CSS aspect-ratio is not supported (Chrome before 88) */
+(function(){try{if(window.CSS&&CSS.supports&&CSS.supports('aspect-ratio','1'))return;}catch(e){}
+var R=[['#board',1]];function fit(){R.forEach(function(r){[].forEach.call(document.querySelectorAll(r[0]),function(e){e.style.height=Math.round(e.offsetWidth*r[1])+'px';});});}
+addEventListener('load',fit);addEventListener('resize',fit);setTimeout(fit,600);setInterval(fit,1200);try{new ResizeObserver(fit).observe(document.body);}catch(e){}})();</script>
 </body>
 </html>
