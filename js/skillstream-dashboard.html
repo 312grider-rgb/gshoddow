@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>window.__lneErr=[];window.addEventListener("error",function(e){try{window.__lneErr.push(String(e.message||"error").slice(0,90)+(e.filename?" @"+String(e.filename).split("/").pop()+":"+e.lineno:""))}catch(x){}},true);</script>
+
+<script src="js/i18n.js?v=1"></script>
+<link href="css/rtl.css?v=2" rel="stylesheet">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Dashboard — Paradise Of The Eternal Learners</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="css/theme.css" rel="stylesheet">
+<script src="js/supabase.js"></script><script>window.supabase||document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.5/dist/umd/supabase.js"><\/script>')</script>
+<script src="js/lne-today.js"></script>
+<script src="js/lne-universe.js"></script>
+<script src="js/lne-helpers.js"></script>
+<script src="js/ai-history.js"></script>
+<script src="js/incentives.js?v=3"></script>
+<style>
+  :root{
+    --ink:#141F38; --ink-2:#1F2E52; --gold:#C9A24E; --gold-light:#E4C583; --cream:#FBF7EF; --sage:#6B8F71;
+    --charcoal:#2B2B2B; --line:#E9E2D2;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:'Inter',sans-serif; background:var(--cream); color:var(--charcoal); padding-bottom:50px;}
+  h1,h2,h3,.display{font-family:'Syne',sans-serif;}
+  button, a, .btn, .course-card, .chip{ transition:transform 0.18s cubic-bezier(.22,1,.36,1), box-shadow 0.18s cubic-bezier(.22,1,.36,1); }
+  button:active, a.btn:active, .btn:active, .course-card:active{ transform:scale(0.97); }
+  a{text-decoration:none;}
+
+  header.top{background:linear-gradient(160deg, rgba(20,31,56,0.88) 0%, rgba(31,46,82,0.88) 100%), url('https://images.unsplash.com/photo-1758270705290-62b6294dd044?fm=jpg&q=60&w=1200&auto=format&fit=crop'); background-size:cover; background-position:center; color:var(--cream); padding:22px 18px 28px; position:relative;}
+  header.top{padding-top:70px; padding-bottom:22px;}
+  .hd-logo{position:absolute; top:14px; inset-inline-start:16px; width:104px; height:auto; display:block}
+  .ex-wrap{margin:0 0 22px}
+  .ex-h{font-size:12px; font-weight:800; letter-spacing:1px; text-transform:uppercase; color:var(--ink); opacity:.75; margin:0 2px 10px}
+  .ex-row{display:flex; gap:8px; overflow-x:auto; padding:2px 2px 8px; -webkit-overflow-scrolling:touch}
+  .ex-row .hub-card{flex:0 0 72px !important; width:72px !important; min-width:0 !important; min-height:0 !important; align-items:center; text-align:center; gap:2px; padding:8px 2px !important; box-sizing:border-box; border-radius:14px; background:#fff; border:1px solid var(--line); text-decoration:none; color:var(--ink)}
+  .ex-row .hub-card b{font-size:11px !important; overflow-wrap:normal; word-break:normal; line-height:1.2; font-weight:700}
+  .ex-row .hub-ic{transform:scale(.7); margin:-8px auto; align-self:center}
+  header.top .eyebrow{display:none; font-size:12px; letter-spacing:1.2px; white-space:nowrap; text-transform:uppercase; color:var(--gold); margin-bottom:4px; font-weight:700;}
+  header.top h1{margin:0; font-size:25px;}
+  header.top p{margin:6px 0 0; font-size:16.5px; opacity:0.85;}
+
+  .bell-btn{
+    position:absolute; top:20px; right:18px; background:rgba(255,255,255,0.12); border:none;
+    width:40px; height:40px; border-radius:50%; font-size:18px; color:#fff; cursor:pointer;
+  }
+  .bell-dot{
+    position:absolute; top:16px; right:14px; width:9px; height:9px; border-radius:50%;
+    background:var(--gold); border:2px solid var(--ink); display:none;
+  }
+  .notif-overlay{
+    position:fixed; top:0;right:0;bottom:0;left:0; background:rgba(27,42,74,0.4); display:none; align-items:flex-start;
+    justify-content:center; z-index:60; padding-top:70px;
+  }
+  .notif-overlay.show{display:flex;}
+  .notif-panel{
+    background:#fff; width:92%; max-width:400px; border-radius:16px; max-height:70vh;
+    overflow-y:auto; box-shadow:0 10px 30px rgba(0,0,0,0.2);
+  }
+  .notif-head{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:14px 16px; border-bottom:1px solid var(--line);
+  }
+  .notif-head h3{font-size:16.5px; margin:0;}
+  .notif-head button{background:none; border:none; font-size:18px; color:#999;}
+  .notif-item{
+    padding:13px 16px; border-bottom:1px solid var(--line); font-size:17px;
+  }
+  .notif-item:last-child{border-bottom:none;}
+  .notif-item.unread{background:#FBF6EC;}
+  .notif-item .n-title{font-weight:600; color:var(--ink); margin-bottom:2px;}
+  .notif-item .n-time{font-size:15px; color:#999; margin-top:4px;}
+  .notif-empty{padding:30px 16px; text-align:center; color:#888; font-size:17px;}
+
+  .wrap{padding:18px;}
+
+  .stats-row{
+    display:flex; gap:10px; margin-bottom:24px;
+  }
+  .stat{
+    flex:1; background:#fff; border:1px solid var(--line); border-radius:14px;
+    padding:14px 3px; text-align:center; min-width:0; overflow-wrap:break-word; word-break:normal; hyphens:none;
+  }
+  .stat .val{font-family:'Inter',sans-serif; font-size:28px; font-weight:700; color:var(--ink); line-height:1.1; letter-spacing:-0.5px;}
+  .stat .lbl{font-size:10px; color:#777; margin-top:4px;}
+
+  .streak-row{
+    display:flex; flex-wrap:wrap; align-items:center; gap:10px; background:#fff; border:1px solid var(--line);
+    border-radius:14px; padding:12px 14px; margin-bottom:16px;
+  }
+  .streak-pill{
+    display:flex; align-items:center; gap:6px; font-size:17px; font-weight:700; color:var(--ink);
+    white-space:nowrap;
+  }
+  .streak-pill .flame{font-size:18.5px;}
+  .streak-btn{
+    margin-inline-start:auto; max-width:100%; background:var(--gold); color:var(--ink); border:none; padding:8px 14px;
+    border-radius:9px; font-size:16px; font-weight:700; cursor:pointer; white-space:normal;
+  }
+  .streak-btn:disabled{background:var(--line); color:#8a8578;}
+
+  .course-row{
+    background:#fff; border:1px solid var(--line); border-radius:14px; overflow:hidden; margin-bottom:12px;
+  }
+  .course-row .thumb{
+    width:100%; aspect-ratio:16/9; background:var(--ink) center/cover no-repeat; position:relative;
+  }
+  .course-row .thumb .category-tag{
+    position:absolute; top:10px; left:10px; background:rgba(20,31,56,0.85); color:var(--gold-light);
+    font-size:13.5px; font-weight:700; padding:4px 9px; border-radius:6px; text-transform:uppercase; letter-spacing:0.4px;
+  }
+  .course-row .body{padding:14px 16px;}
+  .course-row h3{font-size:17.5px; margin:0 0 8px; color:var(--ink);}
+  .progress-track{height:7px; background:var(--line); border-radius:4px; overflow:hidden;}
+  .progress-fill{height:100%; background:var(--sage);}
+  .progress-label{font-size:15.5px; color:#777; margin-top:6px; display:flex; justify-content:space-between;}
+  .resume-btn{
+    display:inline-block; margin-top:12px; background:var(--ink); color:#fff;
+    padding:10px 16px; border-radius:9px; font-size:17px; font-weight:600;
+  }
+
+  .live-now-card{
+    background:#fff; border:1px solid var(--line); border-radius:14px; padding:14px 16px;
+    display:flex; align-items:center; gap:12px; margin-bottom:10px;
+  }
+  .live-dot{width:9px; height:9px; border-radius:50%; background:#d0473f; flex-shrink:0;}
+  .live-now-card h3{font-size:16.5px; margin:0; color:var(--ink);}
+  .live-now-card p{font-size:15.5px; color:#777; margin:2px 0 0;}
+  .live-join-btn{
+    margin-left:auto; background:#d0473f; color:#fff; padding:8px 14px; border-radius:9px;
+    font-size:16px; font-weight:700; white-space:nowrap;
+  }
+  .join-code-card{
+    background:#fff; border:1px dashed var(--line); border-radius:14px; padding:14px 16px;
+  }
+  .join-code-card .label{font-size:16px; font-weight:700; color:var(--ink); margin-bottom:8px;}
+  .join-code-row{display:flex; gap:8px;}
+  .join-code-row input{
+    flex:1; min-width:0; padding:10px 12px; border:1.5px solid var(--line); border-radius:9px; font-size:16.5px;
+    text-transform:uppercase;
+  }
+  .join-code-row button{
+    background:var(--ink); color:#fff; border:none; padding:10px 16px; border-radius:9px;
+    font-weight:700; font-size:16.5px; flex:0 0 auto;
+  }
+
+  /* Continue with your teacher */
+  .ts-list{display:flex; flex-direction:column; gap:10px;}
+  .ts-card{display:flex; align-items:center; gap:14px; background:#fff; border:1px solid var(--line); border-radius:14px; padding:14px 16px; text-decoration:none; color:inherit; box-shadow:var(--shadow-soft);}
+  .ts-avatar{flex:none; width:44px; height:44px; border-radius:50%; background:var(--ink); color:var(--cream); display:grid; place-items:center; font-family:'Syne',sans-serif; font-weight:700; font-size:18px;}
+  .ts-body{min-width:0; flex:1;}
+  .ts-name{font-weight:700; font-size:17px; color:var(--ink); overflow-wrap:anywhere;}
+  .ts-sub{font-size:14.5px; color:#8a8474; overflow-wrap:anywhere;}
+  .ts-new{display:inline-block; margin-left:8px; padding:2px 9px; border-radius:999px; background:var(--gold); color:var(--ink); font-size:12px; font-weight:700; vertical-align:middle;}
+  .ts-more{display:inline-block; margin-top:10px; font-weight:700; color:var(--ink); font-size:15px;}
+  .section-title{
+    font-size:14.5px; letter-spacing:1.5px; text-transform:uppercase; color:var(--gold);
+    font-weight:700; margin-bottom:12px;
+  }
+  .section{margin-bottom:30px;}
+
+  .cert-grid{display:flex; flex-direction:column; gap:10px;}
+  .cert-card{
+    background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px 16px;
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .cert-card .title{font-size:17px; font-weight:600; color:var(--ink);}
+  .cert-card .date{font-size:15.5px; color:#888; margin-top:2px;}
+  .cert-icon{font-size:20px;}
+
+  .empty{
+    background:#fff; border:1px dashed var(--line); border-radius:14px; padding:26px 18px;
+    text-align:center; color:#777; font-size:16.5px;
+  }
+  .empty a{color:var(--ink); font-weight:700;}
+
+  .browse-cta{
+    display:block; text-align:center; background:var(--gold); color:var(--ink);
+    padding:14px; border-radius:12px; font-weight:700; font-size:16.5px; margin-top:8px;
+  }
+  .loading{position:relative; color:transparent !important; font-size:0 !important; height:64px; padding:0 !important; border-radius:12px; background:linear-gradient(90deg,#e9e4d6 25%,#f4f0e4 50%,#e9e4d6 75%); background-size:200% 100%; animation:lnesk 1.2s linear infinite;}
+  @keyframes lnesk{to{background-position:-200% 0}}
+  @media (prefers-reduced-motion:reduce){.loading{animation:none}}
+  footer.site-footer{
+    margin-top:30px; text-align:center;
+  }
+  footer.site-footer .foot-links{
+    display:flex; flex-wrap:wrap; justify-content:center; gap:10px 18px; margin-bottom:14px;
+  }
+  footer.site-footer a{color:var(--ink); font-weight:600; text-decoration:none; font-size:16px;}
+  footer.site-footer .foot-links-meta{margin-bottom:10px;}
+  footer.site-footer .foot-links-meta a{color:#948f80; font-weight:500; font-size:15.5px;}
+  footer.site-footer .foot-copyright{font-size:14.5px; color:#b3ab9b;}
+
+  .ai-rec-card{
+    background:#fff; border:1px solid var(--line); border-radius:14px; padding:18px; margin-bottom:20px;
+  }
+  .ai-rec-card .ai-title{
+    font-size:14.5px; letter-spacing:1.2px; text-transform:uppercase; color:var(--gold);
+    font-weight:700; margin-bottom:10px;
+  }
+  .ai-rec-btn{
+    background:var(--ink); color:#fff; border:none; padding:11px 16px; border-radius:9px;
+    font-size:16.5px; font-weight:600; cursor:pointer; width:100%;
+  }
+  .ai-rec-output{
+    margin-top:12px; background:#FBF7EF; border:1px solid var(--line); border-radius:12px;
+    padding:14px; font-size:16.5px; line-height:1.6; white-space:pre-wrap; display:none;
+  }
+  .ai-rec-output.loading-text{color:#999; font-style:italic;}
+
+  .live-clock-badge{
+    display:inline-flex; align-items:center; gap:6px; background:rgba(255,255,255,0.12);
+    color:var(--gold-light); font-size:14.5px; font-weight:700; padding:5px 12px; border-radius:20px;
+    margin-top:10px; font-variant-numeric:tabular-nums; letter-spacing:0.3px;
+  }
+</style>
+<style id="lneRainbow">
+/* Rainbow cards (light mode, Home pages only): each kind of card gets its own soft colour.
+   Uses the same three colour variables the app already uses (border, label text, fill). */
+html:not([data-theme="dark"]) .ex-row .hub-card:nth-child(1){--wa:#4E8A4F;--wt:#3B6E3C;--wf:#DFF0DD}
+html:not([data-theme="dark"]) .ex-row .hub-card:nth-child(2){--wa:#2A8C9A;--wt:#1F6F6B;--wf:#D6F0F2}
+html:not([data-theme="dark"]) .ex-row .hub-card:nth-child(3){--wa:#7A5FB5;--wt:#5A3F96;--wf:#E8E0F7}
+html:not([data-theme="dark"]) .ex-row .hub-card:nth-child(4){--wa:#D9772B;--wt:#A5561A;--wf:#FDE3CF}
+html:not([data-theme="dark"]) .ex-row .hub-card:nth-child(5){--wa:#B5523B;--wt:#8F3C29;--wf:#F8DED7}
+html:not([data-theme="dark"]) .streak-row{--wa:#C98A1B;--wt:#8A5A0C;--wf:#FBEBC2}
+html:not([data-theme="dark"]) .join-code-card{--wa:#3A8FC7;--wt:#276A9A;--wf:#D8EEFC}
+html:not([data-theme="dark"]) .ai-rec-card{--wa:#7A5FB5;--wt:#5A3F96;--wf:#E8E0F7}
+html:not([data-theme="dark"]) .inspiration-card{--wa:#C98A1B;--wt:#8A5A0C;--wf:#FBEBC2}
+html:not([data-theme="dark"]) .live-class-card{--wa:#B5523B;--wt:#8F3C29;--wf:#F8DED7}
+html:not([data-theme="dark"]) .spotlight-card{--wa:#2F9E73;--wt:#1F7552;--wf:#D9F5E8}
+html:not([data-theme="dark"]) #viewCards .view-card:nth-of-type(6n+1){--wa:#2A8C9A;--wt:#1F6F6B;--wf:#D6F0F2}
+html:not([data-theme="dark"]) #viewCards .view-card:nth-of-type(6n+2){--wa:#7A5FB5;--wt:#5A3F96;--wf:#E8E0F7}
+html:not([data-theme="dark"]) #viewCards .view-card:nth-of-type(6n+3){--wa:#B5523B;--wt:#8F3C29;--wf:#F8DED7}
+html:not([data-theme="dark"]) #viewCards .view-card:nth-of-type(6n+4){--wa:#D9772B;--wt:#A5561A;--wf:#FDE3CF}
+html:not([data-theme="dark"]) #viewCards .view-card:nth-of-type(6n+5){--wa:#3A8FC7;--wt:#276A9A;--wf:#D8EEFC}
+html:not([data-theme="dark"]) #viewCards .view-card:nth-of-type(6n+6){--wa:#4E8A4F;--wt:#3B6E3C;--wf:#DFF0DD}
+html:not([data-theme="dark"]) .lne-guide{--wa:#3A8FC7;--wt:#276A9A;--wf:#D8EEFC}
+html:not([data-theme="dark"]) .lne-mission{--wa:#D9772B;--wt:#A5561A;--wf:#FDE3CF}
+html:not([data-theme="dark"]) .lt-card{--wa:#C98A1B;--wt:#8A5A0C;--wf:#FBEBC2}
+html:not([data-theme="dark"]) .journey-card{--wa:#2A8C9A;--wt:#1F6F6B;--wf:#D6F0F2}
+</style>
+<style id="lneOld">@supports not (aspect-ratio:1){.course-row .thumb{height:0;padding-top:56.25%}}</style>
+</head>
+<body>
+
+<header class="top">
+  <img class="hd-logo" src="css/logo-hero.webp" alt="Learning Never Ends" width="108" height="48">
+  <div class="eyebrow">Learning Never Ends</div>
+  <h1 id="greeting">Welcome back</h1>
+  <p>Pick up where you left off.</p>
+  <button class="bell-btn" onclick="openNotifications()" aria-label="Notifications"><span data-ic="bell"></span></button>
+  <span class="bell-dot" id="bellDot"></span>
+  <div class="live-clock-badge" id="liveClockBadge"><span data-ic="clock"></span><span id="liveClockT" data-no-i18n>--:--:--</span></div>
+</header>
+
+<div class="notif-overlay" id="notifOverlay" onclick="if(event.target===this) closeNotifications()">
+  <div class="notif-panel">
+    <div class="notif-head">
+      <h3>Notifications</h3>
+      <button onclick="closeNotifications()">&times;</button>
+    </div>
+    <div id="notifList"><div class="loading">Loading…</div></div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div data-mission></div>
+  <div id="todayCard"></div>
+  <div class="section">
+    <div class="section-title">Continue Learning</div>
+    <div id="inProgressList"><div class="loading">Loading…</div></div>
+  </div>
+
+  <div id="universeCard"></div>
+  <div class="ex-wrap"><div class="ex-h">Explore</div><div class="ex-row" id="exRow"></div></div>
+  <div class="stats-row" id="statsRow">
+    <div class="stat"><div class="val">–</div><div class="lbl">Courses Started</div></div>
+    <div class="stat"><div class="val">–</div><div class="lbl">Lessons Done</div></div>
+    <div class="stat"><div class="val">–</div><div class="lbl">Certificates</div></div>
+  </div>
+
+  <div class="streak-row" id="streakRow" style="display:none;">
+    <div class="streak-pill"><span class="flame">🔥</span> <span id="streakText">0 days streak</span></div>
+    <button class="streak-btn" id="streakBtn" onclick="markTodayDone()">Mark Today Done</button>
+  </div>
+
+  <div class="section">
+    <div class="section-title">My Learning Journey</div>
+    <div id="journeyCard"><div class="loading">Loading…</div></div>
+  </div>
+
+  <div class="section" id="teacherSpaceSection">
+    <div class="section-title">Continue With Your Teacher</div>
+    <div id="teacherSpaceList"><div class="loading">Loading…</div></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Live Now</div>
+    <div id="liveNowList"><div class="loading">Loading…</div></div>
+  </div>
+
+  <div class="ai-rec-card">
+    <div class="ai-title">AI Study Recommendation</div>
+    <button class="ai-rec-btn" onclick="getRecommendation()">What Should I Study Next?</button>
+    <div class="ai-rec-output" id="recOutput"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">My Certificates</div>
+    <div id="certList"></div>
+  </div>
+
+  <a class="browse-cta" href="skillstream-self-paced.html">Browse All Courses</a>
+
+  <a href="skillstream-games.html" style="display:block; margin-top:12px; text-align:center; background:#fff; border:1.5px solid var(--line); padding:12px; border-radius:12px; font-weight:700; font-size:16px; color:var(--ink); text-decoration:none;">🎮 Games</a>
+
+  <footer class="site-footer">
+    <div class="foot-links">
+      <a href="skillstream-games.html">Games &amp; Challenges</a>
+      <a href="skillstream-academic.html">Academic Studies</a>
+      <a href="skillstream-leaderboard.html">Leaderboard</a>
+      <a href="skillstream-teachers-directory.html">Our Teachers</a>
+      <a href="skillstream-home.html">Switch View</a>
+    </div>
+    <div class="foot-links foot-links-meta">
+      <a href="skillstream-about.html">About</a>
+      <a href="skillstream-faq.html">FAQ</a>
+      <a href="skillstream-contact.html">Contact</a>
+      <a href="skillstream-privacy.html">Privacy</a>
+      <a href="skillstream-terms.html">Terms</a>
+    </div>
+    <div class="foot-copyright">© 2026 Paradise Of The Eternal Learners</div>
+  </footer>
+</div>
+
+<script>
+/* ====================================================================
+   CONFIG — REQUIRED — same project as your other SkillStream pages
+   ==================================================================== */
+const SUPABASE_URL = 'https://vauudtedojtcveiqajlr.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_mKrbrP7s7BLQgb6u0IQ8xg_wn--izVE';
+
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+let currentUser = null;
+let dashProgress = [];
+let dashCerts = [];
+
+function escapeHtml(s){ return (s||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+/* ---------- CONTINUE WITH YOUR TEACHER ----------
+   Shows the teachers this student shares a classroom with, newest activity
+   first. Each card opens the private shared space (skillstream-shared.html). */
+async function loadTeacherSpaces(){
+  const box = document.getElementById('teacherSpaceList');
+  const section = document.getElementById('teacherSpaceSection');
+  try{
+    // classroom_members columns are: classroom_id, student_id, joined_at (see migration 026).
+    const memQ = sb.from('classroom_members').select('classroom_id').eq('student_id', currentUser.id);
+    const { data: mem, error: e1 } = await memQ;
+    if(e1) throw e1;
+    const cids = (mem || []).map(m => m.classroom_id);
+    if(!cids.length){
+      box.innerHTML = `<div class="empty">Join your teacher's classroom to share documents, songs, videos and PDFs.<br><a href="skillstream-classrooms.html">Join with a class code</a></div>`;
+      return;
+    }
+    const { data: cls, error: e2 } = await sb.from('classrooms').select('id,name,teacher_id').in('id', cids);
+    if(e2) throw e2;
+    const byTeacher = {};
+    (cls || []).forEach(c => { if(c.teacher_id){ (byTeacher[c.teacher_id] = byTeacher[c.teacher_id] || []).push(c.name || 'Class'); } });
+    const tids = Object.keys(byTeacher);
+    if(!tids.length){ section.style.display = 'none'; return; }
+
+    const { data: profs } = await sb.from('public_profiles').select('id,name,full_name').in('id', tids);
+    const names = {};
+    (profs || []).forEach(p => { names[p.id] = p.name || p.full_name || 'Your teacher'; });
+
+    // If the sharing tables are not installed yet, hide the section quietly.
+    const { data: items, error: e3 } = await sb.from('shared_items')
+      .select('teacher_id,uploader_id,title,created_at')
+      .eq('student_id', currentUser.id).eq('status', 'active')
+      .order('created_at', { ascending: false }).limit(100);
+    if(e3){ section.style.display = 'none'; return; }
+
+    const cards = tids.map(id => {
+      const mine = (items || []).filter(i => i.teacher_id === id);
+      let seen = '1970-01-01T00:00:00Z';
+      try{ seen = localStorage.getItem('lne-shared-seen:' + currentUser.id + ':' + id) || seen; }catch(e){}
+      return {
+        id, name: names[id] || 'Your teacher', classes: byTeacher[id],
+        last: mine[0] || null,
+        fresh: mine.filter(i => i.uploader_id !== currentUser.id && i.created_at > seen).length
+      };
+    }).sort((a, b) => {
+      const ta = a.last ? a.last.created_at : '', tb = b.last ? b.last.created_at : '';
+      return ta < tb ? 1 : ta > tb ? -1 : a.name.localeCompare(b.name);
+    });
+
+    const card = c => `
+      <a class="ts-card" href="skillstream-shared.html?with=${encodeURIComponent(c.id)}">
+        <span class="ts-avatar" aria-hidden="true">${escapeHtml((c.name.trim().charAt(0) || '?').toUpperCase())}</span>
+        <span class="ts-body">
+          <div class="ts-name">${escapeHtml(c.name)}${c.fresh ? `<span class="ts-new">${c.fresh} new</span>` : ''}</div>
+          <div class="ts-sub">${escapeHtml(c.classes.join(', '))}${c.last ? ' · Latest: ' + escapeHtml(c.last.title) : ' · Nothing shared yet'}</div>
+        </span>
+        <span aria-hidden="true">›</span>
+      </a>`;
+    box.innerHTML = `<div class="ts-list">${cards.slice(0, 3).map(card).join('')}</div>` +
+      (cards.length > 3 ? `<a class="ts-more" href="skillstream-shared.html">See all ${cards.length} teachers →</a>` : '');
+  }catch(err){
+    console.warn('Could not load teacher spaces:', err && err.message);
+    box.innerHTML = `<div class="empty">Could not load your teachers right now. <a href="skillstream-shared.html">Open shared files</a><br><small style="opacity:.7">${String((err && err.message) || err || 'Unknown error').replace(/</g,'&lt;')}</small></div>`;
+  }
+}
+
+function greetName(full){
+  var TITLE = /^(mr|mrs|ms|miss|mx|dr|prof|eng|engr|sir|madam|mme|mlle|m|sr|sra|أستاذ|الأستاذ|الأستاذة|أ|د|م|دكتور|الدكتور|دكتورة|مهندس|المهندس|السيد|السيدة)\.?$/i;
+  var parts = String(full || '').trim().split(/\s+/).filter(Boolean);
+  while(parts.length > 0 && TITLE.test(parts[0])) parts.shift();
+  return parts[0] || '';
+}
+async function initAuth(){
+  const { data: { session } } = await sb.auth.getSession();
+  if(!session){ window.location.href = 'skillstream-login.html'; return; }
+  currentUser = session.user;
+
+  // Ask for the name in the background: do not make everything else wait for it.
+  sb.from('profiles').select('full_name').eq('id', currentUser.id).maybeSingle().then(function(r){
+    var gn = greetName(r && r.data && r.data.full_name); document.getElementById('greeting').textContent = 'Welcome back' + (gn ? ', ' + gn : '');
+  }, function(){});
+
+  loadDashboard();
+  try{ LNE_TODAY.mount({el:document.getElementById('todayCard'), sb:sb, user:currentUser, role:'student'}); }catch(e){}
+  loadStreak();
+  loadLiveNow();
+  loadTeacherSpaces();
+  checkUnreadNotifications();
+  loadJourney();
+  checkAchievementsAndToast();
+
+  sb.auth.onAuthStateChange((event, session)=>{
+    if(!session){ window.location.href = 'skillstream-login.html'; }
+  });
+}
+
+/* ---------- NOTIFICATIONS ---------- */
+async function checkUnreadNotifications(){
+  const { count } = await sb.from('notifications')
+    .select('id', { count: 'exact', head: true })
+    .eq('user_id', currentUser.id)
+    .eq('is_read', false);
+  document.getElementById('bellDot').style.display = (count && count > 0) ? 'block' : 'none';
+}
+
+function openNotifications(){
+  document.getElementById('notifOverlay').classList.add('show');
+  loadNotifications();
+}
+function closeNotifications(){
+  document.getElementById('notifOverlay').classList.remove('show');
+}
+
+async function loadNotifications(){
+  const el = document.getElementById('notifList');
+  const { data, error } = await sb.from('notifications')
+    .select('*')
+    .eq('user_id', currentUser.id)
+    .order('created_at', { ascending:false })
+    .limit(30);
+
+  if(error){ el.innerHTML = `<div class="notif-empty">Couldn't load notifications.</div>`; return; }
+
+  if(!data || data.length === 0){
+    el.innerHTML = `<div class="notif-empty">You're all caught up — nothing here yet.</div>`;
+    return;
+  }
+
+  el.innerHTML = data.map(n => `
+    <div class="notif-item ${n.is_read ? '' : 'unread'}">
+      <div class="n-title">${escapeHtml(n.title)}</div>
+      <div>${escapeHtml(n.body || '')}</div>
+      <div class="n-time">${new Date(n.created_at).toLocaleString()}</div>
+    </div>
+  `).join('');
+
+  const unreadIds = data.filter(n => !n.is_read).map(n => n.id);
+  if(unreadIds.length > 0){
+    await sb.from('notifications').update({ is_read: true }).in('id', unreadIds);
+    document.getElementById('bellDot').style.display = 'none';
+  }
+}
+
+async function loadDashboard(){
+  // Pull all lesson_progress rows for this user, plus lesson->course mapping, plus certificates
+  const [{ data: progress, error: pErr }, { data: certs, error: cErr }] = await Promise.all([
+    sb.from('lesson_progress')
+      .select('lesson_id, completed, lessons(course_id, courses(id, title, description, category, thumbnail_url))')
+      .eq('user_id', currentUser.id),
+    sb.from('certificates')
+      .select('*, courses(title)')
+      .eq('user_id', currentUser.id)
+      .order('issued_at', { ascending:false })
+  ]);
+
+  if(pErr || cErr){
+    document.getElementById('inProgressList').innerHTML = `<div class="empty">Couldn't load your progress.<br><small>${(pErr||cErr).message}</small></div>`;
+    return;
+  }
+
+  renderStats(progress || [], certs || []);
+  renderInProgress(progress || []);
+  renderCertificates(certs || []);
+  dashProgress = progress || [];
+  dashCerts = certs || [];
+}
+
+function renderStats(progress, certs){
+  const courseIds = new Set(progress.map(p => (p.lessons||{}).course_id).filter(Boolean));
+  const lessonsDone = progress.filter(p => p.completed).length;
+  try { LNE_UNIVERSE.render(document.getElementById('universeCard'), { courses: courseIds.size, lessons: lessonsDone, certs: certs.length }); } catch(e){}
+
+  const stats = document.getElementById('statsRow');
+  stats.innerHTML = `
+    <div class="stat"><div class="val">${courseIds.size}</div><div class="lbl">Courses Started</div></div>
+    <div class="stat"><div class="val">${lessonsDone}</div><div class="lbl">Lessons Done</div></div>
+    <div class="stat"><div class="val">${certs.length}</div><div class="lbl">Certificates</div></div>
+  `;
+}
+
+async function renderInProgress(progress){
+  const el = document.getElementById('inProgressList');
+
+  // Group progress by course
+  const byCourse = {};
+  progress.forEach(p => {
+    const course = (p.lessons||{}).courses;
+    if(!course) return;
+    if(!byCourse[course.id]) byCourse[course.id] = { course, done:0, total:0 };
+    byCourse[course.id].total += 1;
+    if(p.completed) byCourse[course.id].done += 1;
+  });
+
+  const courseIds = Object.keys(byCourse);
+  if(courseIds.length === 0){
+    el.innerHTML = `<div class="empty">You haven't started a course yet.<br><a href="skillstream-self-paced.html">Browse courses to get started &rarr;</a></div>`;
+    return;
+  }
+
+  // total lesson counts might be higher than "attempted" total above, so fetch real lesson counts per course
+  const { data: allLessons } = await sb.from('lessons').select('id, course_id').in('course_id', courseIds);
+  const totalByCourse = {};
+  (allLessons || []).forEach(l => { totalByCourse[l.course_id] = (totalByCourse[l.course_id] || 0) + 1; });
+
+  el.innerHTML = courseIds.map(cid => {
+    const entry = byCourse[cid];
+    const total = totalByCourse[cid] || entry.total;
+    const pct = total > 0 ? Math.round((entry.done / total) * 100) : 0;
+    const finished = total > 0 && entry.done >= total;
+    const thumb = entry.course.thumbnail_url
+      ? `background-image:url('${entry.course.thumbnail_url.replace(/'/g, "\\'")}');`
+      : '';
+    return `
+    <div class="course-row">
+      <div class="thumb" style="${thumb}">
+        ${entry.course.category ? `<span class="category-tag">${escapeHtml(entry.course.category)}</span>` : ''}
+      </div>
+      <div class="body">
+        <h3>${escapeHtml(entry.course.title)}</h3>
+        <div class="progress-track"><div class="progress-fill" style="width:${pct}%;"></div></div>
+        <div class="progress-label"><span>${entry.done} of ${total} lessons</span><span>${pct}%</span></div>
+        <a class="resume-btn" href="skillstream-self-paced.html">${finished ? 'Review Course' : 'Resume Course'}</a>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ---------- STREAK (same logic as skillstream-home.html's Daily Inspiration) ---------- */
+function todayDateString(){
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+
+async function loadStreak(){
+  const { data, error } = await sb
+    .from('challenge_completions')
+    .select('completed_date')
+    .eq('user_id', currentUser.id)
+    .order('completed_date', { ascending:false })
+    .limit(60);
+
+  let streak = 0;
+  let doneToday = false;
+
+  if(!error && data){
+    const dates = new Set(data.map(r => r.completed_date));
+    const today = todayDateString();
+    doneToday = dates.has(today);
+
+    let cursor = new Date();
+    if(!doneToday) cursor.setDate(cursor.getDate() - 1);
+
+    while(true){
+      const key = cursor.getFullYear() + '-' + String(cursor.getMonth()+1).padStart(2,'0') + '-' + String(cursor.getDate()).padStart(2,'0');
+      if(dates.has(key)){
+        streak++;
+        cursor.setDate(cursor.getDate() - 1);
+      } else break;
+    }
+  }
+
+  document.getElementById('streakRow').style.display = 'flex';
+  document.getElementById('streakText').textContent = `${streak} day${streak===1?'':'s'} streak`;
+  const btn = document.getElementById('streakBtn');
+  btn.disabled = doneToday;
+  btn.textContent = doneToday ? '✓ Done Today' : 'Mark Today Done';
+}
+
+async function markTodayDone(){
+  const { error } = await sb.from('challenge_completions').upsert({
+    user_id: currentUser.id,
+    completed_date: todayDateString()
+  }, { onConflict: 'user_id,completed_date' });
+
+  if(error){ alert('Error: ' + error.message); return; }
+  loadStreak();
+  await checkAchievementsAndToast();
+  loadJourney();
+}
+
+/* ---------- MY LEARNING JOURNEY ---------- */
+async function loadJourney(){
+  const el = document.getElementById('journeyCard');
+  if(!el) return;
+  if(!window.Incentives){
+    // Most likely cause: js/incentives.js isn't deployed at this path, or
+    // 404s. Surfacing this beats leaving "Loading…" spinning forever.
+    el.innerHTML = `<div class="empty">Learning Journey couldn't load — js/incentives.js may be missing from this deployment.</div>`;
+    return;
+  }
+  try{
+    await Incentives.renderJourney(el, sb, currentUser.id, {
+      continueHref: 'skillstream-self-paced.html',
+      challengesHref: 'skillstream-challenges.html'
+    });
+  }catch(e){
+    el.innerHTML = `<div class="empty">Couldn't load your learning journey.</div>`;
+  }
+}
+
+async function checkAchievementsAndToast(){
+  if(!window.Incentives) return;
+  const newlyEarned = await Incentives.checkAchievements(sb);
+  if(newlyEarned.length){
+    Incentives.showToasts(newlyEarned);
+    loadJourney(); // refresh the badge ribbon with what was just earned
+  }
+}
+
+/* ---------- LIVE NOW (same query pattern as skillstream-home.html) ---------- */
+async function loadLiveNow(){
+  const el = document.getElementById('liveNowList');
+
+  const { data: myProfile } = await sb.from('profiles').select('grade_level').eq('id', currentUser.id).maybeSingle();
+  const myGrade = (myProfile||{}).grade_level || null;
+
+  const { data, error } = await sb
+    .from('live_sessions')
+    .select('*')
+    .eq('status', 'live')
+    .eq('is_public', true)
+    .order('started_at', { ascending:false });
+  await attachProfiles(sb, data, 'teacher_id');
+
+  let html = '';
+
+  if(!error && data){
+    const visible = data.filter(s => !s.target_grade_level || s.target_grade_level === myGrade);
+    if(visible.length > 0){
+      html += visible.map(s => `
+        <div class="live-now-card">
+          <span class="live-dot"></span>
+          <div>
+            <h3>${escapeHtml(s.title)}</h3>
+            <p>with ${escapeHtml((s.profiles||{}).full_name || 'a teacher')}</p>
+          </div>
+          <a class="live-join-btn" href="skillstream-live-video.html?room=${encodeURIComponent(s.room_name)}&session=${s.id}&title=${encodeURIComponent(s.title)}">Join</a>
+        </div>
+      `).join('');
+    }
+  }
+
+  if(!html){
+    html = `<div class="empty">No classes live right now.</div>`;
+  }
+
+  html += `
+    <div class="join-code-card" style="margin-top:10px;">
+      <div class="label">Have a private class code?</div>
+      <div class="join-code-row">
+        <input type="text" id="dashJoinCodeInput" placeholder="e.g. AB12CD">
+        <button onclick="dashJoinByCode()">Join</button>
+      </div>
+    </div>
+  `;
+
+  el.innerHTML = html;
+}
+
+async function dashJoinByCode(){
+  const code = document.getElementById('dashJoinCodeInput').value.trim().toUpperCase();
+  if(!code){ alert('Enter a join code first.'); return; }
+
+  const { data, error } = await sb
+    .from('live_sessions')
+    .select('*')
+    .eq('join_code', code)
+    .eq('status', 'live')
+    .maybeSingle();
+
+  if(error || !data){ alert('No live class found with that code.'); return; }
+
+  window.location.href = `skillstream-live-video.html?room=${encodeURIComponent(data.room_name)}&session=${data.id}&title=${encodeURIComponent(data.title)}`;
+}
+
+function renderCertificates(certs){
+  const el = document.getElementById('certList');
+  if(certs.length === 0){
+    el.innerHTML = `<div class="empty">No certificates yet — finish a course to earn your first one.</div>`;
+    return;
+  }
+  el.innerHTML = `<div class="cert-grid">` + certs.map(c => `
+    <div class="cert-card">
+      <div>
+        <div class="title">${escapeHtml((c.courses||{}).title || 'Course')}</div>
+        <div class="date">Issued ${new Date(c.issued_at).toLocaleDateString()}</div>
+      </div>
+      <span class="cert-icon">🏆</span>
+    </div>
+  `).join('') + `</div>`;
+}
+
+initAuth();
+try { if(new URLSearchParams(location.search).get('rec') === '1'){ setTimeout(function(){ const b = document.querySelector('.ai-rec-card'); if(b){ b.scrollIntoView({ block:'center' }); getRecommendation(); } }, 2500); } } catch(e){}
+
+/* ---------- AI STUDY RECOMMENDATION ----------
+   Calls our own /api/ask-ai serverless function (Vercel) instead of
+   Anthropic directly, so the API key stays server-side. */
+async function getRecommendation(){
+  const output = document.getElementById('recOutput');
+  output.style.display = 'block';
+  output.className = 'ai-rec-output loading-text';
+  output.textContent = 'Thinking…';
+
+  // Build context: completed vs in-progress course titles, plus what's available
+  const courseMap = {};
+  dashProgress.forEach(p => {
+    const c = (p.lessons||{}).courses;
+    if(!c) return;
+    if(!courseMap[c.id]) courseMap[c.id] = { title: c.title, done:0, total:0 };
+    courseMap[c.id].total += 1;
+    if(p.completed) courseMap[c.id].done += 1;
+  });
+  const inProgress = Object.values(courseMap).filter(c => c.done < c.total).map(c => c.title);
+  const completed = dashCerts.map(c => (c.courses||{}).title).filter(Boolean);
+
+  const { data: available } = await sb.from('courses').select('title, category, description').eq('is_published', true).limit(30);
+  const catalog = (available || []).map(c => `${c.title} (${c.category || 'General'})`).join('; ');
+
+  // Who is this learner? Their goal, level and language make the advice personal.
+  let goalLine = 'no goal set yet', levelLine = 'not given', aboutLine = '';
+  try {
+    const [{ data: pf }, { data: gl }] = await Promise.all([
+      sb.from('profiles').select('grade_level, bio').eq('id', currentUser.id).maybeSingle(),
+      sb.from('learning_goals').select('subject, target, deadline').eq('user_id', currentUser.id).eq('status', 'active').order('created_at', { ascending:false }).limit(1)
+    ]);
+    if(gl && gl[0]) goalLine = `"${gl[0].subject}"` + (gl[0].target ? ` (success looks like: ${gl[0].target})` : '') + (gl[0].deadline ? `, by ${gl[0].deadline}` : '');
+    if(pf && pf.grade_level) levelLine = String(pf.grade_level).replace(/_/g, ' ');
+    if(pf && pf.bio) aboutLine = ` About them: ${String(pf.bio).slice(0, 200)}.`;
+  } catch(e){}
+  const LANGS = { ar:'Arabic', fr:'French', es:'Spanish', zh:'Chinese' };
+  let ui = 'en'; try { ui = localStorage.getItem('language') || 'en'; } catch(e){}
+  const replyIn = LANGS[ui] ? `Write the whole answer in ${LANGS[ui]}.` : 'Write in simple English.';
+  const prompt = `You are the study guide of "Paradise Of The Eternal Learners". Learner's goal: ${goalLine}. Level: ${levelLine}.${aboutLine} Completed courses: ${completed.join(', ') || 'none yet'}. In progress: ${inProgress.join(', ') || 'none'}. Courses on the app: ${catalog || 'none yet'}. Give 3 short next steps that move them toward THEIR GOAL first. Use a course from the list only if it truly helps the goal; otherwise suggest a concrete activity or topic (the app also has an AI tutor, learning challenges, a whiteboard and a library). One sentence of reason for each. If they have no goal, suggest 3 steps from their level and say they can set a goal on their profile. Encouraging, under 120 words, no markdown symbols. ${replyIn}`;
+
+  try{
+    const response = await fetch('/api/ask-ai', {
+      method: 'POST',
+      headers: await aiHeaders(sb),
+      body: JSON.stringify({ prompt, maxTokens: 400 })
+    });
+    const data = await response.json();
+    if(data.error){ throw new Error(data.error); }
+    output.className = 'ai-rec-output';
+    output.textContent = String(data.text || 'No recommendation received — try again.').replace(/\*\*/g, '').replace(/^#+\s*/gm, '').replace(/^\s*[-*]\s+/gm, '• ');
+  } catch(err){
+    output.className = 'ai-rec-output';
+    output.textContent = 'AI error: ' + err.message;
+  }
+}
+</script>
+
+<script>
+  function updateLiveClock(){
+    var el = document.getElementById('liveClockT');
+    if(!el) return;
+    var now = new Date();
+    var h = String(now.getHours()).padStart(2,'0');
+    var m = String(now.getMinutes()).padStart(2,'0');
+    var s = String(now.getSeconds()).padStart(2,'0');
+    el.textContent = h + ':' + m + ':' + s;
+  }
+  updateLiveClock();
+  setInterval(updateLiveClock, 1000);
+</script>
+<button id="aiTeacherFab" onclick="try{toggleAiTeacherPanel()}catch(e){alert('Robot error: '+(e&&e.message)+'\n'+(window.__lneErr||[]).join('\n'))}" style="
+  position:fixed; bottom:84px; right:16px; z-index:60; width:60px; height:60px; border-radius:50%;
+  background:linear-gradient(135deg, var(--ink), var(--ink-2)); color:#fff; border:none; font-size:26px;
+  box-shadow:0 8px 24px rgba(20,31,56,0.35); cursor:pointer;">🤖</button>
+
+<div id="aiTeacherPanel" style="
+  position:fixed; bottom:0; left:0; right:0; background:var(--ink); border-radius:22px 22px 0 0;
+  box-shadow:0 -10px 40px rgba(0,0,0,0.35); z-index:70; padding:18px; max-height:65vh; overflow-y:auto; display:none;">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+    <h3 style="font-family:'Fraunces',serif; font-size:16.5px; margin:0; color:#fff;">🤖 Your AI Teacher</h3>
+    <div style="display:flex; align-items:center; gap:10px;">
+      <button id="handsFreeBtn" onclick="toggleHandsFree()" style="background:rgba(255,255,255,0.1); border:none; color:#fff; font-size:14px; font-weight:700; padding:6px 12px; border-radius:20px;">Hands-Free: Off</button>
+      <button onclick="toggleAiTeacherPanel()" style="background:none; border:none; color:#fff; font-size:20px; opacity:0.7;">&times;</button>
+    </div>
+  </div>
+  <div id="dashAiChatLog" style="display:flex; flex-direction:column; gap:8px; margin-bottom:14px; max-height:32vh; overflow-y:auto;"></div>
+  <div style="display:flex; align-items:center; justify-content:center; gap:16px;">
+    <button id="dashMicBtn" onclick="toggleDashListening()" style="
+      width:64px; height:64px; border-radius:50%; border:none; background:var(--gold); color:var(--ink);
+      font-size:26px; cursor:pointer;">🎤</button>
+  </div>
+  <div id="dashMicStatus" style="font-size:16px; color:rgba(255,255,255,0.6); text-align:center; margin-top:8px;">Tap the mic and ask a question</div>
+</div>
+
+<script>
+/* ====================================================================
+   VOICE-ENABLED AI TEACHER (Dashboard)
+   Same Web Speech API pattern used in the live video page, plus the
+   AI's persistent memory of the student's level per subject (saved by
+   "Test Your Level" in the AI Learning Hub, and now also by the public
+   landing-page test). Hands-Free mode auto-restarts listening after
+   the AI finishes speaking, where the browser allows it (Chrome/
+   Android) — on browsers that block that (notably Safari/iOS), it
+   falls back to tap-to-talk each time.
+   ==================================================================== */
+let dashRecognition = null;
+let dashIsListening = false;
+let dashHandsFree = false;
+let dashChatHistory = [];
+let dashLearningProfileCache = null;
+
+function toggleAiTeacherPanel(){
+  /* Voice Mode 2 (shared js/voice2.js) is the main voice screen; the old sheet below stays as a fallback. */
+  if(window.LNE_VOICE2 && LNE_VOICE2.supported && document.getElementById('aiTeacherPanel').style.display === 'none' && LNE_VOICE2.open()) return;
+  const panel = document.getElementById('aiTeacherPanel');
+  panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+}
+
+function toggleHandsFree(){
+  dashHandsFree = !dashHandsFree;
+  document.getElementById('handsFreeBtn').textContent = 'Hands-Free: ' + (dashHandsFree ? 'On' : 'Off');
+}
+
+function renderDashChat(){
+  const log = document.getElementById('dashAiChatLog');
+  if(dashChatHistory.length === 0){
+    log.innerHTML = '<div style="font-size:16.5px; color:rgba(255,255,255,0.5); text-align:center; padding:10px 0;">Say hello to start.</div>';
+    return;
+  }
+  log.innerHTML = dashChatHistory.map(m => `
+    <div style="padding:10px 13px; border-radius:12px; font-size:17px; line-height:1.5; max-width:88%; ${
+      m.role === 'user'
+        ? 'background:var(--gold); color:var(--ink); align-self:flex-end; margin-left:auto;'
+        : 'background:rgba(255,255,255,0.1); color:#fff;'
+    }">${escapeHtml(m.text)}</div>
+  `).join('');
+  log.scrollTop = log.scrollHeight;
+}
+
+function initDashSpeechRecognition(){
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SpeechRecognition){
+    document.getElementById('dashMicStatus').textContent = "Voice isn't supported in this browser — try Chrome on Android.";
+    document.getElementById('dashMicBtn').disabled = true;
+    return;
+  }
+  dashRecognition = new SpeechRecognition();
+  dashRecognition.continuous = false;
+  dashRecognition.interimResults = false;
+  dashRecognition.lang = 'en-US';
+
+  dashRecognition.onstart = () => {
+    dashIsListening = true;
+    document.getElementById('dashMicBtn').style.background = '#c0523a';
+    document.getElementById('dashMicBtn').style.color = '#fff';
+    document.getElementById('dashMicStatus').textContent = 'Listening…';
+  };
+  dashRecognition.onresult = (event) => {
+    handleDashVoiceQuestion(event.results[0][0].transcript);
+  };
+  dashRecognition.onerror = (event) => {
+    document.getElementById('dashMicStatus').textContent = 'Mic error: ' + event.error + ' — tap to try again.';
+  };
+  dashRecognition.onend = () => {
+    dashIsListening = false;
+    document.getElementById('dashMicBtn').style.background = 'var(--gold)';
+    document.getElementById('dashMicBtn').style.color = 'var(--ink)';
+  };
+}
+
+function toggleDashListening(){
+  if(!dashRecognition){ initDashSpeechRecognition(); if(!dashRecognition) return; }
+  if(dashIsListening){ dashRecognition.stop(); return; }
+  window.speechSynthesis.cancel();
+  try{ dashRecognition.start(); } catch(e){ /* already started, ignore */ }
+}
+
+async function getDashLearningProfileContext(){
+  if(dashLearningProfileCache !== null) return dashLearningProfileCache;
+  const { data } = await sb.from('ai_learning_profile').select('subject, level').eq('user_id', currentUser.id);
+  if(!data || data.length === 0){ dashLearningProfileCache = ''; return dashLearningProfileCache; }
+  dashLearningProfileCache = 'What you already know about this student: ' +
+    data.map(p => `${p.subject} — ${p.level} level`).join('; ') + '.';
+  return dashLearningProfileCache;
+}
+
+async function handleDashVoiceQuestion(transcript){
+  dashChatHistory.push({ role:'user', text: transcript });
+  renderDashChat();
+  document.getElementById('dashMicStatus').textContent = 'Thinking…';
+
+  const conversation = dashChatHistory.map(m => (m.role === 'user' ? 'Student: ' : 'AI Teacher: ') + m.text).join('\n');
+  const memoryContext = await getDashLearningProfileContext();
+  const prompt = `You are a friendly AI teacher talking with a student on their dashboard. ${memoryContext} Pitch your explanation at the right level for them when relevant. Keep responses conversational and under 100 words since this will be spoken aloud.\n\nConversation so far:\n${conversation}\n\nAI Teacher:`;
+
+  try{
+    const response = await fetch('/api/ask-ai', {
+      method:'POST', headers: await aiHeaders(sb),
+      body: JSON.stringify({ prompt, maxTokens:300 })
+    });
+    const data = await response.json();
+    if(data.error) throw new Error(data.error);
+
+    dashChatHistory.push({ role:'ai', text: data.text });
+    LNE_HIST.log(sb, 'teacher', transcript, data.text);
+    renderDashChat();
+    document.getElementById('dashMicStatus').textContent = 'Tap the mic and ask a question';
+    speakDashAi(data.text);
+  } catch(err){
+    dashChatHistory.push({ role:'ai', text: 'Error: ' + err.message });
+    renderDashChat();
+    document.getElementById('dashMicStatus').textContent = 'Tap the mic and ask a question';
+  }
+}
+
+function speakDashAi(text){
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.onend = () => {
+    // Hands-free: automatically start listening again once the AI
+    // finishes speaking, where the browser allows it.
+    if(dashHandsFree){
+      setTimeout(() => {
+        if(!dashRecognition) initDashSpeechRecognition();
+        try{ dashRecognition.start(); } catch(e){ /* ignore */ }
+      }, 400);
+    }
+  };
+  window.speechSynthesis.speak(utterance);
+}
+</script>
+<script src="js/nav.js" defer></script>
+<script src="js/voice2.js"></script>
+<script>
+/* connects the shared Voice Mode 2 screen to this page's AI Teacher */
+if(window.LNE_VOICE2){ LNE_VOICE2.init({
+  sb: sb,
+  histLen: function(){ return dashChatHistory.length; },
+  trim: function(n){ dashChatHistory.length = n; },
+  clear: function(){ dashChatHistory.length = 0; },
+  refresh: function(){ try{ renderDashChat(); }catch(e){} },
+  ask: async function(said){
+    dashChatHistory.push({ role:'user', text: said });
+    const conversation = dashChatHistory.map(m => (m.role === 'user' ? 'Student: ' : 'AI Teacher: ') + m.text).join('\n');
+    let memoryContext = ''; try{ memoryContext = await getDashLearningProfileContext(); }catch(e){}
+    const prompt = `You are a friendly AI teacher talking with a student on their dashboard. ${memoryContext} Pitch your explanation at the right level for them when relevant. Keep responses conversational and under 100 words since this will be spoken aloud.\n\nConversation so far:\n${conversation}\n\nAI Teacher:`;
+    try{
+      const response = await fetch('/api/ask-ai', { method:'POST', headers: await aiHeaders(sb), body: JSON.stringify({ prompt, maxTokens:300 }) });
+      const data = await response.json();
+      if(data.error || !data.text) throw new Error(data.error || 'No answer');
+      dashChatHistory.push({ role:'ai', text: data.text });
+      try{ LNE_HIST.log(sb, 'teacher', said, data.text); }catch(e){}
+      return data.text;
+    }catch(err){ dashChatHistory.pop(); return null; }
+  }
+}); }
+</script>
+
+<script>
+(function(){
+  var T=[['book','Learn','skillstream-hub-learn.html','eme'],['compass','Discover','skillstream-hub-discover.html','eme'],['games','Games','skillstream-games.html','rose'],['star','Opportunities','skillstream-opportunities.html','amb'],['chat','Community','skillstream-hub-community.html','oce']];
+  function go(){
+    var root=document.getElementById('exRow'); if(!root||root.children.length) return;
+    var ic=window.LNE_ICONS||{};
+    T.forEach(function(t){
+      var a=document.createElement('a'); a.className='hub-card'; a.href=t[2];
+      var i=document.createElement('span'); i.className='hub-ic'; i.setAttribute('data-c',t[3]); i.setAttribute('aria-hidden','true'); i.innerHTML=ic[t[0]]||'';
+      var b=document.createElement('b'); b.textContent=t[1];
+      a.appendChild(i); a.appendChild(b); root.appendChild(a);
+    });
+  }
+  if(document.readyState==='loading') addEventListener('DOMContentLoaded',function(){setTimeout(go,0)}); else setTimeout(go,0);
+  addEventListener('load',go);
+})();
+</script>
+</body>
+</html>
