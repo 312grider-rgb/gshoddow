@@ -129,7 +129,7 @@
   }
   function open() {
     if (!ov) {
-      ov = mk('div', 'position:fixed;inset:0;z-index:2147483000;background:#F8EFE0;display:none;overflow:auto;padding:12px 14px 80px;box-sizing:border-box');
+      ov = mk('div', 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483000;background:#F8EFE0;display:none;overflow:auto;padding:12px 14px 80px;box-sizing:border-box');
       ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', L[0]);
       var row = mk('div', 'display:flex;gap:8px;align-items:center;margin:0 0 12px');
       input = mk('input', 'flex:1;min-width:0;box-sizing:border-box;min-height:48px;padding:0 14px;border:2px solid #8A4B1C;border-radius:14px;background:#fff;color:#5A3214;font:600 17px system-ui,sans-serif');
